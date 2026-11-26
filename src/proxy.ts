@@ -18,6 +18,127 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/env";
+import { getProductUrl } from "@/lib/productShared";
+
+const VALID_CATALOG_SECTORS = new Set([
+  "scrubs",
+  "escolar",
+  "corporativo",
+  "deportivo",
+  "accesorios",
+  "lenceria",
+  "sublimacion",
+  "ropa-calzado",
+  "tops",
+  "limpiapipas",
+]);
+
+const VALID_UNIVERSITY_SLUGS = new Set([
+  "univo",
+  "ieproes",
+  "ugb",
+  "unab",
+  "ues",
+  "uma",
+]);
+
+let productRoutesCache: { routes: Set<string>; expiresAt: number } = {
+  routes: new Set(),
+  expiresAt: 0,
+};
+
+type ProxyProductRow = {
+  id: string;
+  slug: string | null;
+  sector: string | null;
+  category: string | null;
+  categories:
+    | { name: string; catalog: string }
+    | { name: string; catalog: string }[]
+    | null;
+};
+
+function rowToCanonicalPath(r: ProxyProductRow): string {
+  const catObj = Array.isArray(r.categories)
+    ? (r.categories[0] ?? null)
+    : r.categories;
+  return getProductUrl({
+    id: r.id,
+    slug: r.slug,
+    sector: r.sector,
+    category: r.category,
+    categories: catObj,
+  });
+}
+
+async function isActiveProductRoute(
+  expectedCanonicalPath: string,
+  rawSlug: string
+): Promise<boolean> {
+  let slug: string;
+  try {
+    slug = decodeURIComponent(rawSlug).trim();
+  } catch {
+    return false;
+  }
+  if (!slug) return false;
+
+  const now = Date.now();
+  try {
+    const supabase = createClient(
+      env.NEXT_PUBLIC_SUPABASE_URL,
+      env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    );
+
+    if (now >= productRoutesCache.expiresAt) {
+      const { data, error } = await supabase
+        .from("products")
+        .select("id, slug, sector, category, categories(name, catalog)")
+        .eq("is_active", true)
+        .not("slug", "is", null);
+
+      if (error) {
+        return true; // fail-open on DB error so cached SSG pages remain reachable
+      }
+
+      const nextSet = new Set<string>();
+      for (const row of (data ?? []) as unknown as ProxyProductRow[]) {
+        nextSet.add(rowToCanonicalPath(row));
+      }
+      productRoutesCache = { routes: nextSet, expiresAt: now + 30_000 };
+    }
+
+    if (productRoutesCache.routes.has(expectedCanonicalPath)) {
+      return true;
+    }
+
+    // Cache miss: check single slug directly in case a new product was just saved in /admin
+    const { data: single, error: singleErr } = await supabase
+      .from("products")
+      .select("id, slug, sector, category, categories(name, catalog)")
+      .eq("slug", slug)
+      .eq("is_active", true)
+      .maybeSingle();
+
+    if (singleErr) {
+      return true; // fail-open
+    }
+    if (!single) {
+      return false;
+    }
+
+    const canonical = rowToCanonicalPath(
+      single as unknown as ProxyProductRow
+    );
+    if (canonical === expectedCanonicalPath) {
+      productRoutesCache.routes.add(canonical);
+      return true;
+    }
+    return false;
+  } catch {
+    return true; // fail-open on unexpected network error
+  }
+}
 
 // ── Killswitch: caché en memoria con TTL de 30 segundos ──────────
 // Patrón stale-while-revalidate: se sirve el valor cacheado inmediatamente
@@ -96,6 +217,48 @@ export async function proxy(request: NextRequest) {
       env.NODE_ENV === "production" &&
       env.NEXT_PUBLIC_ENABLE_BLOG !== "true"
     ) {
+      url.pathname = "/not-found";
+      return NextResponse.rewrite(url, { status: 404 });
+    }
+  }
+
+  // ── 1.6. VALIDACIÓN HTTP 404 REAL EN RUTAS DE CATÁLOGO (ANTI-SOFT-404) ──
+  // Evita que los loading.tsx padres transmitan HTTP 200 (Soft 404) cuando
+  // dynamicParams = true evalúa sectores, universidades o slugs inexistentes,
+  // preservando SSG puro (PRERENDER/HIT) y soporte inmediato a productos nuevos.
+  if (pathname.startsWith("/catalogo/")) {
+    const cleanPath = pathname.replace(/\/+$/, "");
+    const segments = cleanPath.split("/").filter(Boolean); // ["catalogo", ...]
+    let isValidCatalogPath = true;
+
+    if (segments.length === 2) {
+      const seg1 = segments[1];
+      isValidCatalogPath =
+        seg1 === "universidades" || VALID_CATALOG_SECTORS.has(seg1);
+    } else if (segments.length === 3) {
+      const seg1 = segments[1];
+      const seg2 = segments[2];
+      if (seg1 === "universidades") {
+        isValidCatalogPath = VALID_UNIVERSITY_SLUGS.has(seg2);
+      } else if (!VALID_CATALOG_SECTORS.has(seg1)) {
+        isValidCatalogPath = false;
+      } else {
+        isValidCatalogPath = await isActiveProductRoute(cleanPath, seg2);
+      }
+    } else if (segments.length === 4) {
+      const seg1 = segments[1];
+      const seg2 = segments[2];
+      const seg3 = segments[3];
+      if (seg1 !== "universidades" || !VALID_UNIVERSITY_SLUGS.has(seg2)) {
+        isValidCatalogPath = false;
+      } else {
+        isValidCatalogPath = await isActiveProductRoute(cleanPath, seg3);
+      }
+    } else if (segments.length > 4) {
+      isValidCatalogPath = false;
+    }
+
+    if (!isValidCatalogPath) {
       url.pathname = "/not-found";
       return NextResponse.rewrite(url, { status: 404 });
     }
