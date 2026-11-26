@@ -303,11 +303,12 @@ export async function getRelatedProducts(
   return directList.slice(0, limit);
 }
 
-// ── Obtener slug + sector de todos los productos activos (para sitemap) ───────
+// ── Obtener slug + sector + universidad de todos los productos activos (SSG + sitemap) ──
 export async function getAllProductsForSitemap(): Promise<
   {
     slug: string;
     sector: string;
+    university: string | null;
     updated_at: string | null;
     category: string | null;
   }[]
@@ -316,7 +317,7 @@ export async function getAllProductsForSitemap(): Promise<
 
   const { data, error } = await supabase
     .from("products")
-    .select("slug, sector, category, updated_at, categories(catalog)")
+    .select("slug, sector, category, updated_at, categories(name, catalog)")
     .eq("is_active", true)
     .not("slug", "is", null);
 
@@ -326,21 +327,38 @@ export async function getAllProductsForSitemap(): Promise<
   }
 
   return (data ?? []).map((row) => {
-    const r = row as {
+    const r = row as unknown as {
       slug: string | null;
       sector: string | null;
       category: string | null;
       updated_at: string | null;
-      categories: { catalog: string } | { catalog: string }[] | null;
+      categories:
+        | { name: string; catalog: string }
+        | { name: string; catalog: string }[]
+        | null;
     };
+    const catObj = Array.isArray(r.categories)
+      ? (r.categories[0] ?? null)
+      : r.categories;
+    const detectedUniv = sharedGetProductUniversity({
+      sector: r.sector,
+      category: r.category,
+      categories: catObj,
+    });
+    const university =
+      detectedUniv ?? (r.sector === "universitario" ? "univo" : null);
     let sectorVal = r.sector;
-    if (!sectorVal && r.categories) {
-      const cat = Array.isArray(r.categories) ? r.categories[0] : r.categories;
-      sectorVal = cat?.catalog ?? null;
+    if (!sectorVal && catObj) {
+      sectorVal = catObj.catalog ?? null;
+    }
+    let cleanSlug = (r.slug ?? "").trim();
+    if (cleanSlug.includes("/")) {
+      cleanSlug = cleanSlug.split("/").pop() || cleanSlug;
     }
     return {
-      slug: r.slug ?? "",
-      sector: sectorVal ?? "scrubs",
+      slug: cleanSlug,
+      sector: university ? "universitario" : (sectorVal ?? "scrubs"),
+      university,
       updated_at: r.updated_at,
       category: r.category ?? null,
     };

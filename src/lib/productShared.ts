@@ -201,9 +201,9 @@ export function getProductUrl(
     slug = slug.split("/").pop() || slug;
   }
 
-  if (sector === "universitario") {
-    const universitySlug = getProductUniversity(product) ?? "univo";
-    return `/catalogo/universidades/${universitySlug}/${slug}`;
+  const universitySlug = getProductUniversity(product);
+  if (sector === "universitario" || universitySlug) {
+    return `/catalogo/universidades/${universitySlug ?? "univo"}/${slug}`;
   }
   return `/catalogo/${sector}/${slug}`;
 }

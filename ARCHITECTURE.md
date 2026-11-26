@@ -16,6 +16,18 @@ This document tracks important architectural decisions made during the project l
 
 ## Logged Decisions
 
+**Date:** 2026-11-26
+**Decision:** Corrección de Error 404 en Fichas de Productos Universitarias (`/catalogo/universidades/[universidad]/[id]`) y Preservación de SSG Puro + Revalidación On-Demand
+**Context:** Tras el commit `49d8a39` (`dynamicParams = false`), el 100% de las páginas de detalle de productos universitarios (74 de 91 productos en producción) pasaron a responder **HTTP 404**. La causa raíz fue que `generateStaticParams()` en `src/app/(public)/catalogo/universidades/[universidad]/[id]/page.tsx` importaba `@/lib/supabaseClient` (marcado con `"use client"`): en Next.js 16, invocarlo en servidor durante el build lanza un error de *Client Reference* capturado por `catch { return []; }`, generando 0 rutas estáticas y provocando rechazo inmediato 404 en el router con `dynamicParams = false`. Adicionalmente, `getProductUrl()`, `getAllProductsForSitemap()` y `sitemap.ts` diferían al resolver productos universitarios asignados por `categories.catalog`.
+**Decision:**
+
+- **SSG en Servidor para Todos los Productos Universitarios:** Se reemplazó `@/lib/supabaseClient` en `generateStaticParams()` de `universidades/[universidad]/[id]/page.tsx` por `getAllProductsForSitemap()` de `@/lib/catalogService` (cliente servidor `@supabase/supabase-js`).
+- **SSG Puro + SSG Diferido + HTTP 404 Real (Cero SSR / Cero Soft 404):** Se fijó `export const revalidate = false;` y `export const dynamicParams = true;` en ambas rutas de detalle (`[sector]/[id]/page.tsx` y `universidades/[universidad]/[id]/page.tsx`), manteniendo eliminados los `loading.tsx` y validando `VALID_UNIVERSITY_SLUGS`, `CATEGORIES` y `notFound()` en `generateMetadata()` y `page.tsx`. Así, las 91 fichas existentes se pre-generan en build time, los productos nuevos creados en `/admin/products` se generan estáticamente en su primer acceso sin requerir redeploy, y toda URL inexistente retorna **HTTP 404 real**. Los listados fijos (`[sector]/page.tsx`, `[universidad]/page.tsx`, `servicios/[slug]/page.tsx`) conservan `dynamicParams = false`.
+- **Resolución Canónica Unificada:** Se unificó `getProductUniversity()` en `src/lib/productShared.ts` (`getProductUrl`), `src/lib/catalogService.ts` (`getAllProductsForSitemap`), `src/app/sitemap.ts` y `src/actions/catalog.ts` (incluyendo revalidación de `/sitemap.xml`).
+**Consequences:** Se restaura el 100% de las fichas universitarias en SSG estático con HTTP 200 y caché permanente en CDN, preservando intacta la interfaz visual, CSP y seguridad.
+
+---
+
 **Date:** 2026-11-17
 **Decision:** Erradicación Absoluta de Streaming Soft 404 mediante `dynamicParams = false` y Eliminación de Skeletons Prematuros en Fichas de Producto
 **Context:** En la auditoría de códigos de estado HTTP en producción, se descubrió que URLs dinámicas inexistentes (ej. `/catalogo/scrubs/producto-falso`, `/catalogo/sector-falso`, `/catalogo/universidades/universidad-falsa`) devolvían **HTTP 200 OK** a Googlebot con el contenido de la página de error. La causa raíz técnica radicaba en que:

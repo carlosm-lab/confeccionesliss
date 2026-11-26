@@ -7,20 +7,24 @@ import {
   getRelatedProducts,
   getProductMainImage,
   getProductUniversity,
+  getAllProductsForSitemap,
 } from "@/lib/catalogService";
+import { logger } from "@/lib/logger";
 import { getProductReviews } from "@/lib/reviewsService";
 import { SHIPPING_DETAILS_SV, MERCHANT_RETURN_POLICY } from "@/lib/schemas";
 import { CATEGORIES } from "@/data/categories";
 import type { Sector } from "@/data/types";
 
 // ── SSG puro + On-Demand Revalidation ──────────────────────────────────────
-// No ISR por tiempo. Revalidación on-demand vía src/actions/catalog.ts.
-// ── dynamicParams: false — rutas no pre-generadas retornan 404 real a nivel de router ──
-export const dynamicParams = false;
+// No ISR por tiempo (revalidate = false) ni SSR dinámico por petición.
+// Pre-genera el 100% de productos universitarios en build time (SSG) vía catalogService (servidor).
+// dynamicParams = true habilita SSG diferido (cacheado indefinidamente en Full Route Cache)
+// para productos nuevos creados en /admin sin requerir redeploy; sin loading.tsx y con
+// notFound() en generateMetadata(), cualquier ruta inexistente retorna HTTP 404 real.
+export const dynamicParams = true;
+export const revalidate = false;
 
 // ── Static params: pre-genera páginas de detalle para cada universidad ─────────
-// Una sola query a Supabase en lugar de 6. Deriva la universidad del slug
-// compuesto de categoría: "ieproes-enfermeria" → "ieproes".
 const VALID_UNIVERSITY_SLUGS = new Set([
   "univo",
   "ieproes",
@@ -34,31 +38,23 @@ export async function generateStaticParams(): Promise<
   { universidad: string; id: string }[]
 > {
   try {
-    const { getSupabaseClient } = await import("@/lib/supabaseClient");
-    const supabase = getSupabaseClient();
-
-    const { data } = await supabase
-      .from("products")
-      .select("slug, category")
-      .eq("is_active", true)
-      .eq("sector", "universitario")
-      .not("slug", "is", null)
-      .not("category", "is", null);
-
-    if (!data) return [];
-
-    const params: { universidad: string; id: string }[] = [];
-    for (const p of data as { slug: string; category: string }[]) {
-      // Slug compuesto: "ieproes-enfermeria" → universidad = "ieproes"
-      // Slug simple:    "ieproes"            → universidad = "ieproes"
-      const universitySlug = p.category.split("-")[0];
-      if (VALID_UNIVERSITY_SLUGS.has(universitySlug)) {
-        params.push({ universidad: universitySlug, id: p.slug });
-      }
-    }
-    return params;
-  } catch {
-    // Si Supabase no está disponible, dynamicParams = true genera on-demand
+    const products = await getAllProductsForSitemap();
+    return products
+      .filter(
+        (p): p is typeof p & { university: string } =>
+          Boolean(p.slug) &&
+          typeof p.university === "string" &&
+          VALID_UNIVERSITY_SLUGS.has(p.university)
+      )
+      .map((p) => ({
+        universidad: p.university,
+        id: p.slug,
+      }));
+  } catch (error) {
+    logger.error(
+      "[universidades/[universidad]/[id]] Error pre-generando rutas SSG:",
+      error
+    );
     return [];
   }
 }
@@ -70,11 +66,17 @@ export async function generateMetadata({
   params: Promise<{ universidad: string; id: string }>;
 }): Promise<Metadata> {
   const { universidad, id } = await params;
+  if (!VALID_UNIVERSITY_SLUGS.has(universidad)) {
+    notFound();
+  }
+
   const product = await getProductBySlug(id);
   if (!product) notFound();
 
-  const productUniv = getProductUniversity(product);
-  if (productUniv && productUniv !== universidad) {
+  const productUniv =
+    getProductUniversity(product) ??
+    (product.sector === "universitario" ? "univo" : null);
+  if (!productUniv || productUniv !== universidad) {
     notFound();
   }
 
@@ -162,13 +164,19 @@ export default async function UniversityProductDetailPage({
   params: Promise<{ universidad: string; id: string }>;
 }) {
   const { universidad, id } = await params;
+  if (!VALID_UNIVERSITY_SLUGS.has(universidad)) {
+    notFound();
+  }
+
   const product = await getProductBySlug(id);
   const config = CATEGORIES["universitario" as Sector];
 
   if (!product || !config) notFound();
 
-  const productUniv = getProductUniversity(product);
-  if (productUniv && productUniv !== universidad) {
+  const productUniv =
+    getProductUniversity(product) ??
+    (product.sector === "universitario" ? "univo" : null);
+  if (!productUniv || productUniv !== universidad) {
     notFound();
   }
 

@@ -157,7 +157,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const products = await getAllProductsForSitemap();
     productPages = products
-      .filter((p) => p.slug && p.sector !== "universitario")
+      .filter(
+        (p) =>
+          Boolean(p.slug) &&
+          !p.university &&
+          p.sector !== "universitario" &&
+          Boolean(CATEGORIES[p.sector as Sector])
+      )
       .map((p) => ({
         url: `${siteConfig.url}/catalogo/${p.sector}/${p.slug}`,
         lastModified: p.updated_at ? new Date(p.updated_at) : now,
@@ -166,18 +172,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }));
 
     // Productos universitarios — ruta: /catalogo/universidades/[universidad]/[slug]
-    // CRÍTICO SEO: solo incluir si category sigue el formato "universidad-carrera".
-    // Si category es null, vacío, o el prefijo no es una universidad conocida,
-    // el producto se EXCLUYE del sitemap (mejor sin URL que con URL incorrecta).
     universityProductPages = products
-      .filter((p) => {
-        if (!p.slug || p.sector !== "universitario" || !p.category)
-          return false;
-        const universitySlug = p.category.split("-")[0];
-        return UNIVERSITY_SLUGS_SET.has(universitySlug);
-      })
+      .filter(
+        (p): p is typeof p & { university: string } =>
+          Boolean(p.slug) &&
+          typeof p.university === "string" &&
+          UNIVERSITY_SLUGS_SET.has(p.university)
+      )
       .map((p) => ({
-        url: `${siteConfig.url}/catalogo/universidades/${p.category!.split("-")[0]}/${p.slug}`,
+        url: `${siteConfig.url}/catalogo/universidades/${p.university}/${p.slug}`,
         lastModified: p.updated_at ? new Date(p.updated_at) : now,
         changeFrequency: "weekly" as const,
         priority: 0.8,

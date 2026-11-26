@@ -8,17 +8,22 @@ import {
   getProductBySlug,
   getRelatedProducts,
   getProductSector,
+  getProductUniversity,
   getProductMainImage,
   getAllProductsForSitemap,
 } from "@/lib/catalogService";
+import { logger } from "@/lib/logger";
 import { getProductReviews } from "@/lib/reviewsService";
 import { SHIPPING_DETAILS_SV, MERCHANT_RETURN_POLICY } from "@/lib/schemas";
 
 // ── SSG puro + On-Demand Revalidation ──────────────────────────────────────
-// No ISR por tiempo. Revalidación on-demand vía src/actions/catalog.ts.
-
-// ── dynamicParams: false — rutas no pre-generadas retornan 404 real a nivel de router ──
-export const dynamicParams = false;
+// No ISR por tiempo (revalidate = false) ni SSR dinámico por petición.
+// Pre-genera el 100% de productos de sectores estándar en build time (SSG).
+// dynamicParams = true habilita SSG diferido (cacheado indefinidamente en Full Route Cache)
+// para productos nuevos creados en /admin sin requerir redeploy; sin loading.tsx y con
+// notFound() en generateMetadata(), cualquier ruta inexistente retorna HTTP 404 real.
+export const dynamicParams = true;
+export const revalidate = false;
 
 // ── generateStaticParams: pre-genera TODAS las páginas de producto en build ──
 // Google recibe HTML pre-construido → SSG real, sin SSR on-demand
@@ -28,14 +33,22 @@ export async function generateStaticParams(): Promise<
   try {
     const products = await getAllProductsForSitemap();
     return products
-      .filter((p) => p.slug && p.sector)
+      .filter(
+        (p) =>
+          Boolean(p.slug) &&
+          !p.university &&
+          p.sector !== "universitario" &&
+          Boolean(CATEGORIES[p.sector as Sector])
+      )
       .map((p) => ({
         sector: p.sector,
         id: p.slug,
       }));
-  } catch {
-    // Si Supabase no está disponible en build time, Next.js caerá en
-    // dynamicParams = true y generará on-demand (sin romper el build)
+  } catch (error) {
+    logger.error(
+      "[catalogo/[sector]/[id]] Error pre-generando rutas SSG:",
+      error
+    );
     return [];
   }
 }
@@ -47,6 +60,11 @@ export async function generateMetadata({
   params: Promise<{ sector: string; id: string }>;
 }): Promise<Metadata> {
   const { sector, id } = await params;
+  const config = CATEGORIES[sector as Sector];
+  if (!config || sector === "universitario") {
+    notFound();
+  }
+
   const product = await getProductBySlug(id);
 
   if (!product) {
@@ -54,11 +72,10 @@ export async function generateMetadata({
   }
 
   const productSector = getProductSector(product);
-  if (productSector !== sector || sector === "universitario") {
+  const productUniv = getProductUniversity(product);
+  if (productUniv || productSector !== sector) {
     notFound();
   }
-
-  const config = CATEGORIES[sector as Sector];
   const PAGE_URL = `${siteConfig.url}/catalogo/${sector}/${id}`;
 
   // ── Valores automáticos (comportamiento pre-existente) ──
@@ -149,15 +166,20 @@ export default async function ProductDetailPage({
   const { sector, id } = await params;
   const config = CATEGORIES[sector as Sector];
 
+  if (!config || sector === "universitario") {
+    notFound();
+  }
+
   // Fetch product from Supabase by slug
   const product = await getProductBySlug(id);
 
-  if (!config || !product || sector === "universitario") {
+  if (!product) {
     notFound();
   }
 
   const productSector = getProductSector(product);
-  if (productSector !== sector) {
+  const productUniv = getProductUniversity(product);
+  if (productUniv || productSector !== sector) {
     notFound();
   }
 

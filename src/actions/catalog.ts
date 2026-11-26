@@ -75,12 +75,25 @@ export async function revalidateAfterProductSave({
   // Invalidar Full Route Cache de las páginas principales.
   revalidatePath("/");
   revalidatePath("/catalogo");
+  revalidatePath("/sitemap.xml");
   revalidatePath("/(public)", "page");
   revalidatePath("/(public)/catalogo", "page");
   revalidatePath("/", "layout");
   refresh();
 
-  if (sector === "universitario") {
+  const validUniversitySlugs = [
+    "univo",
+    "ieproes",
+    "ugb",
+    "unab",
+    "ues",
+    "uma",
+  ];
+
+  if (
+    sector === "universitario" ||
+    validUniversitySlugs.includes(sector.toLowerCase())
+  ) {
     // Rutas URL literales
     revalidatePath("/catalogo/universidades");
     if (category) {
@@ -88,14 +101,6 @@ export async function revalidateAfterProductSave({
       revalidatePath(`/catalogo/universidades/${category}/${slug}`);
     }
 
-    const validUniversitySlugs = [
-      "univo",
-      "ieproes",
-      "ugb",
-      "unab",
-      "ues",
-      "uma",
-    ];
     // Revalidar TODAS las universidades para garantizar que si un producto fue movido
     // de una universidad a otra (ej. de UNAB a UNIVO), la página de la universidad anterior
     // se limpie y no muestre duplicados en la caché de Next.js.
