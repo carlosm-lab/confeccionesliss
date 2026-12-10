@@ -17,12 +17,12 @@ import { Icon } from "@/components/ui/icons/Icon";
  */
 
 import {
-  createContext,
   useContext,
   useEffect,
   useRef,
   useState,
   useCallback,
+  useMemo,
   type ReactNode,
 } from "react";
 import { useAuth } from "@/context/AuthContext";
@@ -33,32 +33,14 @@ import type {
   RealtimePostgresInsertPayload,
   RealtimeChannel,
 } from "@supabase/supabase-js";
+import {
+  NotificationContext,
+  type AppNotification,
+  type NotificationContextValue,
+  type PushPermissionStatus,
+} from "@/providers/deferredContextBridge";
 
-// ── Tipos ──────────────────────────────────────────────────────
-
-export type NotifType =
-  | "push_permission"
-  | "favorites_hint"
-  | "cart_hint"
-  | "auth_hint"
-  | "new_product"
-  | "new_offer"
-  | "manual"
-  | "info";
-
-export interface AppNotification {
-  id: string;
-  type: NotifType | string;
-  title: string;
-  message: string;
-  image_url: string | null;
-  target_url: string | null;
-  cta_label: string | null;
-  read: boolean;
-  created_at: string;
-}
-
-type PushPermissionStatus = "default" | "granted" | "denied" | "unsupported";
+export type { AppNotification };
 
 // Tipos que SOLO se marcan leidos al hacer login, nunca al hacer click
 const HINT_TYPES: string[] = [
@@ -136,24 +118,6 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
 }
 
 // ── Contexto ───────────────────────────────────────────────────
-
-interface NotificationContextValue {
-  notifications: AppNotification[];
-  unreadCount: number;
-  markRead: (id: string) => void;
-  markAllHintsRead: () => void;
-  dismissNotification: (id: string) => void;
-  addLocalNotification: (
-    notif: Pick<AppNotification, "type" | "title" | "message" | "target_url">
-  ) => void;
-  subscribeToPush: () => Promise<boolean>;
-  pushPermissionStatus: PushPermissionStatus;
-  pushPromptDismissed: boolean;
-}
-
-const NotificationContext = createContext<NotificationContextValue | null>(
-  null
-);
 
 // Estado por defecto — sin notificaciones cuando el provider aún no está montado
 const NOTIF_EMPTY_DEFAULT: NotificationContextValue = {
@@ -826,37 +790,58 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   }, [subscribeToPush]);
 
   // ── Combinar notificaciones — ordenadas por fecha desc ────────
-  const allNotifications: AppNotification[] = mounted
-    ? [
-        ...localNotifs.map((n) => ({
-          ...n,
-          read: n.read || readIds.has(n.id),
-        })),
-        ...dbNotifs
-          .filter((n) => !dismissedIds.has(n.id))
-          .map((n) => ({ ...n, read: n.read || readIds.has(n.id) })),
-      ].sort(
-        (a, b) =>
-          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-      )
-    : [];
+  const allNotifications: AppNotification[] = useMemo(
+    () =>
+      mounted
+        ? [
+            ...localNotifs.map((n) => ({
+              ...n,
+              read: n.read || readIds.has(n.id),
+            })),
+            ...dbNotifs
+              .filter((n) => !dismissedIds.has(n.id))
+              .map((n) => ({ ...n, read: n.read || readIds.has(n.id) })),
+          ].sort(
+            (a, b) =>
+              new Date(b.created_at).getTime() -
+              new Date(a.created_at).getTime()
+          )
+        : [],
+    [mounted, localNotifs, dbNotifs, readIds, dismissedIds]
+  );
 
-  const unreadCount = allNotifications.filter((n) => !n.read).length;
+  const unreadCount = useMemo(
+    () => allNotifications.filter((n) => !n.read).length,
+    [allNotifications]
+  );
+
+  const contextValue = useMemo<NotificationContextValue>(
+    () => ({
+      notifications: allNotifications,
+      unreadCount,
+      markRead,
+      markAllHintsRead,
+      dismissNotification,
+      addLocalNotification,
+      subscribeToPush,
+      pushPermissionStatus,
+      pushPromptDismissed,
+    }),
+    [
+      allNotifications,
+      unreadCount,
+      markRead,
+      markAllHintsRead,
+      dismissNotification,
+      addLocalNotification,
+      subscribeToPush,
+      pushPermissionStatus,
+      pushPromptDismissed,
+    ]
+  );
 
   return (
-    <NotificationContext.Provider
-      value={{
-        notifications: allNotifications,
-        unreadCount,
-        markRead,
-        markAllHintsRead,
-        dismissNotification,
-        addLocalNotification,
-        subscribeToPush,
-        pushPermissionStatus,
-        pushPromptDismissed,
-      }}
-    >
+    <NotificationContext.Provider value={contextValue}>
       {children}
     </NotificationContext.Provider>
   );

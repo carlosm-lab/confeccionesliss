@@ -17,6 +17,18 @@ This document tracks important architectural decisions made during the project l
 ## Logged Decisions
 
 **Date:** 2026-12-10
+**Decision:** Eliminación del Parpadeo en Blanco y Doble Carga Global mediante Shell de Contextos de Profundidad Fija (`DeferredContextShell` + Hermano Perezoso `DeferredProviders`)
+**Context:** Todas las páginas del sitio (envueltas en `RootLayout` -> `<Providers>`) sufrían un parpadeo en blanco seguido de una segunda carga completa instantes después del render inicial. En `src/providers/index.tsx`, `DeferredProviders` (cargado con `next/dynamic(..., { ssr: false, loading: () => null })`) envolvía directamente a `{children}` bajo la condición `{mounted ? <DeferredProviders>{children}</DeferredProviders> : children}`, disparada en `requestIdleCallback`. Al pasar `mounted` a `true`, React desmontaba el árbol completo de `{children}` mientras `next/dynamic` mostraba `loading: () => null` (pantalla en blanco), y al resolverse el chunk volvía a montar toda la página desde cero (doble carga).
+**Decision:**
+
+- **Shell Permanente de Contextos (`src/providers/deferredContextBridge.ts` + `src/providers/index.tsx`):** Se extrajeron las instancias compartidas de los 5 contextos diferidos (`AuthContext`, `NotificationContext`, `CartContext`, `FavoritesContext`, `ConfirmContext`) y sus tipos a `deferredContextBridge.ts` (sin dependencias de runtime) junto con un store `useSyncExternalStore` (`createDeferredBridgeStore`). `<DeferredContextShell>` envuelve permanentemente a `{children}` en el slot 0 de `<ThemeProvider>` sin cambiar nunca la profundidad ni la identidad del árbol Fiber.
+- **Montaje Perezoso como Hermano (`src/providers/DeferredProviders.tsx`):** `DeferredProviders` se monta como hermano invisible en el slot 1 (`{mounted ? <DeferredProviders store={bridgeStore} /> : null}`) cuando dispara `requestIdleCallback` (con limpieza correcta vía `cancelIdleCallback`). Mientras el chunk descarga, `loading: () => null` afecta únicamente al slot hermano. Una vez montado, `<DeferredBridgePublisher>` publica los valores memorizados (`useMemo`/`useCallback`) de los 5 contextos hacia el store, actualizando in-place a los consumidores sin desmontar el DOM ni afectar el bundle crítico ni las métricas FCP/LCP.
+
+**Consequences:** Se elimina el 100% del parpadeo en blanco y el doble montaje en todas las rutas manteniendo intactos el diferimiento de Supabase/Toast post-LCP, las reglas SSG/revalidación bajo demanda y la estrategia híbrida de imágenes (`ResilientImage` + `next.config.mjs`).
+
+---
+
+**Date:** 2026-12-10
 **Decision:** Remediación de Cuota Vercel Image Optimization (5K/5K) mediante Estrategia Híbrida (`ResilientImage` + Circuit Breaker `402`) y Optimización de `next.config.mjs` Preservando SSG Puro
 **Context:** El sitio en producción agotó el límite mensual de 5,000 transformaciones de `Vercel Image Optimization - Transformations` (HTTP `402 Payment Required` en `/_next/image` sin caché), rompiendo imágenes de catálogo, editoriales y avatares. La auditoría confirmó que el esquema `SSG pages only` + `Revalidation On Demand Only` **NO** es la causa (solo regenera HTML/RSC; las transformaciones se facturan por combinaciones únicas `/_next/image?url=...&w=...&q=...`). La causa raíz fue la explosión combinatoria en `next.config.mjs` (`17` anchos × `2` formatos AVIF/WebP × `3+` calidades, más call sites con `quality={70/80/85}`), 42 archivos usando `next/image` sin fallback ante HTTP `402`, y `ServiciosPrincipales.tsx` pasando 3 WebP pre-optimizados (`/images/categorias/*.webp`) por `/_next/image` en cada visita a `/`.
 **Decision:**

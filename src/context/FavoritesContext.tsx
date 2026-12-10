@@ -25,7 +25,6 @@
 // Al iniciar sesión, los favoritos locales se fusionan con DB.
 // ──────────────────────────────────────────────────────────────
 import {
-  createContext,
   useContext,
   useState,
   useEffect,
@@ -38,19 +37,13 @@ import { useAuth } from "./AuthContext";
 import { useNotificationsSafe } from "@/context/NotificationContext";
 import { logger } from "@/lib/logger";
 import { STORAGE_FAVORITES_KEY } from "@/lib/constants";
+import {
+  FavoritesContext,
+  type FavoritesContextValue,
+} from "@/providers/deferredContextBridge";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-interface FavoritesContextValue {
-  favorites: string[];
-  toggleFavorite: (productId: string) => Promise<void>;
-  isFavorite: (productId: string) => boolean;
-}
-
-const FavoritesContext = createContext<FavoritesContextValue | undefined>(
-  undefined
-);
 
 // Estado por defecto — favoritos vacíos cuando el provider no está montado
 const FAVORITES_EMPTY_DEFAULT: FavoritesContextValue = {
@@ -291,10 +284,13 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     [favoritesSet]
   );
 
+  const contextValue = useMemo<FavoritesContextValue>(
+    () => ({ favorites, toggleFavorite, isFavorite }),
+    [favorites, toggleFavorite, isFavorite]
+  );
+
   return (
-    <FavoritesContext.Provider
-      value={{ favorites, toggleFavorite, isFavorite }}
-    >
+    <FavoritesContext.Provider value={contextValue}>
       {children}
     </FavoritesContext.Provider>
   );

@@ -2,26 +2,13 @@
 // ──────────────────────────────────────────────────────────────
 // CONTEXTO DE CONFIRMACIÓN (Diálogo global Promise-based)
 // ──────────────────────────────────────────────────────────────
-import {
-  createContext,
-  useContext,
-  useState,
-  useCallback,
-  ReactNode,
-} from "react";
+import { useContext, useState, useCallback, ReactNode } from "react";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
-
-interface ConfirmOptions {
-  title?: string;
-  message?: string;
-  confirmText?: string;
-  cancelText?: string;
-  type?: "danger" | "warning" | "info";
-}
-
-type ConfirmFn = (options: ConfirmOptions) => Promise<boolean>;
-
-const ConfirmContext = createContext<ConfirmFn | undefined>(undefined);
+import {
+  ConfirmContext,
+  type ConfirmFn,
+  type ConfirmOptions,
+} from "@/providers/deferredContextBridge";
 
 interface ConfirmState {
   isOpen: boolean;

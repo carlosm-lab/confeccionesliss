@@ -23,11 +23,11 @@
 // por el admin, se elimina del carrito con una notificación.
 // ──────────────────────────────────────────────────────────────
 import {
-  createContext,
   useContext,
   useState,
   useEffect,
   useCallback,
+  useMemo,
   useRef,
   ReactNode,
 } from "react";
@@ -44,64 +44,12 @@ import {
 } from "@/lib/constants";
 import type { ShippingInfo } from "@/lib/shipping";
 import { useNotifications } from "@/context/NotificationContext";
-
-// ── Tipos ─────────────────────────────────────────────────────
-
-interface CartProduct {
-  id: string;
-  name: string;
-  price: number;
-  old_price?: number | null;
-  image_path?: string | null;
-  images?: string[] | null;
-  slug?: string | null;
-  offer_ends_at?: string | null;
-  offer_starts_at?: string | null;
-  is_active?: boolean;
-  sector?: string | null;
-  category?: string | null;
-  categories?: { name: string; catalog: string } | null;
-  /** Talla seleccionada por el usuario */
-  selectedSize?: string | null;
-  /** Modo de precio: 'normal' | 'wholesale' | 'labor' */
-  priceMode?: "normal" | "wholesale" | "labor";
-  price_by_size?: Record<string, number> | null;
-  offer_by_size?: Record<string, number> | null;
-}
-
-interface CartItem {
-  id: string; // UUID local de la línea del carrito
-  product: CartProduct;
-  quantity: number;
-  color: string | null;
-  note: string;
-}
-
-interface CartContextValue {
-  cartItems: CartItem[];
-  addToCart: (
-    product: CartProduct,
-    quantity?: number,
-    color?: string | null,
-    note?: string
-  ) => void;
-  removeFromCart: (itemId: string) => void;
-  updateQuantity: (itemId: string, quantity: number) => void;
-  clearCart: () => void;
-  cartTotal: number;
-  cartCount: number;
-  isCartOpen: boolean;
-  setIsCartOpen: (open: boolean) => void;
-  refreshCartPrices: () => Promise<void>;
-  isRefreshingPrices: boolean;
-  arePricesStale: boolean;
-  consecutiveRefreshFailures: number;
-  /** Información de envío seleccionada por el usuario */
-  shippingInfo: ShippingInfo | null;
-  setShippingInfo: (info: ShippingInfo | null) => void;
-}
-
-const CartContext = createContext<CartContextValue | undefined>(undefined);
+import {
+  CartContext,
+  type CartContextValue,
+  type CartItem,
+  type CartProduct,
+} from "@/providers/deferredContextBridge";
 
 // Estado por defecto — carrito vacío para cuando CartProvider aún no se ha montado
 const CART_EMPTY_DEFAULT: CartContextValue = {
@@ -611,117 +559,130 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [cartItems.length, refreshCartPrices]);
 
   // ── API del carrito ───────────────────────────────────────────
-  const addToCart = (
-    product: CartProduct,
-    quantity = 1,
-    color: string | null = null,
-    note = ""
-  ) => {
-    setCartItems((prev) => {
-      const existing = prev.find(
-        (item) =>
-          item.product.id === product.id &&
-          item.product.selectedSize === product.selectedSize &&
-          item.product.priceMode === product.priceMode &&
-          item.color === color &&
-          item.note === note
-      );
+  const addToCart = useCallback(
+    (
+      product: CartProduct,
+      quantity = 1,
+      color: string | null = null,
+      note = ""
+    ) => {
+      setCartItems((prev) => {
+        const existing = prev.find(
+          (item) =>
+            item.product.id === product.id &&
+            item.product.selectedSize === product.selectedSize &&
+            item.product.priceMode === product.priceMode &&
+            item.color === color &&
+            item.note === note
+        );
 
-      if (existing) {
-        if (existing.quantity + quantity > MAX_CART_QUANTITY) {
+        if (existing) {
+          if (existing.quantity + quantity > MAX_CART_QUANTITY) {
+            toastRef.current?.error(
+              `Límite máximo por producto: ${MAX_CART_QUANTITY} unidades`
+            );
+            return prev;
+          }
+          return prev.map((item) =>
+            item.id === existing.id
+              ? { ...item, quantity: item.quantity + quantity }
+              : item
+          );
+        }
+
+        if (quantity > MAX_CART_QUANTITY) {
           toastRef.current?.error(
             `Límite máximo por producto: ${MAX_CART_QUANTITY} unidades`
           );
           return prev;
         }
-        return prev.map((item) =>
-          item.id === existing.id
-            ? { ...item, quantity: item.quantity + quantity }
-            : item
-        );
+
+        if (prev.length >= MAX_TOTAL_ITEMS) {
+          toastRef.current?.error(
+            `Límite máximo en el carrito: ${MAX_TOTAL_ITEMS} productos diferentes`
+          );
+          return prev;
+        }
+
+        const newItem: CartItem = {
+          id: generateId(),
+          product,
+          quantity,
+          color,
+          note,
+        };
+
+        return [...prev, newItem];
+      });
+
+      // Timestamp de actividad (para expiración de 7 días)
+      localStorage.setItem(STORAGE_CART_TIMESTAMP_KEY, Date.now().toString());
+
+      // Notificación guest — solo para usuarios no autenticados
+      if (!user) {
+        addLocalNotification({
+          type: "cart_hint",
+          title: "Articulos en el carrito",
+          message:
+            "Inicia sesión para guardar tu carrito y acceder desde cualquier dispositivo.",
+
+          target_url: null,
+        });
       }
 
+      toastRef.current?.success(
+        `${quantity}x ${product.name} agregado al carrito`,
+        {
+          id: "cart-add-toast",
+          icon: "🛍️",
+        }
+      );
+    },
+    [user, addLocalNotification]
+  );
+
+  const removeFromCart = useCallback((itemId: string) => {
+    setCartItems((prev) => prev.filter((item) => item.id !== itemId));
+  }, []);
+
+  const updateQuantity = useCallback(
+    (itemId: string, quantity: number) => {
+      if (quantity < 1) {
+        removeFromCart(itemId);
+        return;
+      }
       if (quantity > MAX_CART_QUANTITY) {
         toastRef.current?.error(
-          `Límite máximo por producto: ${MAX_CART_QUANTITY} unidades`
+          `Límite máximo por producto es ${MAX_CART_QUANTITY} unidades`
         );
-        return prev;
+        return;
       }
-
-      if (prev.length >= MAX_TOTAL_ITEMS) {
-        toastRef.current?.error(
-          `Límite máximo en el carrito: ${MAX_TOTAL_ITEMS} productos diferentes`
-        );
-        return prev;
-      }
-
-      const newItem: CartItem = {
-        id: generateId(),
-        product,
-        quantity,
-        color,
-        note,
-      };
-
-      return [...prev, newItem];
-    });
-
-    // Timestamp de actividad (para expiración de 7 días)
-    localStorage.setItem(STORAGE_CART_TIMESTAMP_KEY, Date.now().toString());
-
-    // Notificación guest — solo para usuarios no autenticados
-    if (!user) {
-      addLocalNotification({
-        type: "cart_hint",
-        title: "Articulos en el carrito",
-        message:
-          "Inicia sesión para guardar tu carrito y acceder desde cualquier dispositivo.",
-
-        target_url: null,
-      });
-    }
-
-    toastRef.current?.success(
-      `${quantity}x ${product.name} agregado al carrito`,
-      {
-        id: "cart-add-toast",
-        icon: "🛍️",
-      }
-    );
-  };
-
-  const removeFromCart = (itemId: string) => {
-    setCartItems((prev) => prev.filter((item) => item.id !== itemId));
-  };
-
-  const updateQuantity = (itemId: string, quantity: number) => {
-    if (quantity < 1) {
-      removeFromCart(itemId);
-      return;
-    }
-    if (quantity > MAX_CART_QUANTITY) {
-      toastRef.current?.error(
-        `Límite máximo por producto es ${MAX_CART_QUANTITY} unidades`
+      setCartItems((prev) =>
+        prev.map((item) => {
+          if (item.id === itemId) {
+            return { ...item, quantity };
+          }
+          return item;
+        })
       );
-      return;
-    }
-    setCartItems((prev) =>
-      prev.map((item) => {
-        if (item.id === itemId) {
-          return { ...item, quantity };
-        }
-        return item;
-      })
-    );
-  };
-
-  const clearCart = () => setCartItems([]);
-
-  const cartTotal = cartItems.reduce(
-    (total, item) => total + item.product.price * item.quantity,
-    0
+    },
+    [removeFromCart]
   );
-  const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
+
+  const clearCart = useCallback(() => setCartItems([]), []);
+
+  const cartTotal = useMemo(
+    () =>
+      cartItems.reduce(
+        (total, item) => total + item.product.price * item.quantity,
+        0
+      ),
+    [cartItems]
+  );
+  const cartCount = useMemo(
+    () => cartItems.reduce((count, item) => count + item.quantity, 0),
+    [cartItems]
+  );
 
   // Precios se consideran stale si: 3+ fallos consecutivos
   // O más de 5 minutos sin refresh exitoso.
@@ -732,27 +693,42 @@ export function CartProvider({ children }: { children: ReactNode }) {
     consecutiveRefreshFailures >= 3 ||
     Date.now() - lastSuccessfulRefresh > 5 * 60 * 1000;
 
+  const contextValue = useMemo<CartContextValue>(
+    () => ({
+      cartItems,
+      addToCart,
+      removeFromCart,
+      updateQuantity,
+      clearCart,
+      cartTotal,
+      cartCount,
+      isCartOpen,
+      setIsCartOpen,
+      refreshCartPrices,
+      isRefreshingPrices,
+      arePricesStale,
+      consecutiveRefreshFailures,
+      shippingInfo,
+      setShippingInfo,
+    }),
+    [
+      cartItems,
+      addToCart,
+      removeFromCart,
+      updateQuantity,
+      clearCart,
+      cartTotal,
+      cartCount,
+      isCartOpen,
+      refreshCartPrices,
+      isRefreshingPrices,
+      arePricesStale,
+      consecutiveRefreshFailures,
+      shippingInfo,
+    ]
+  );
+
   return (
-    <CartContext.Provider
-      value={{
-        cartItems,
-        addToCart,
-        removeFromCart,
-        updateQuantity,
-        clearCart,
-        cartTotal,
-        cartCount,
-        isCartOpen,
-        setIsCartOpen,
-        refreshCartPrices,
-        isRefreshingPrices,
-        arePricesStale,
-        consecutiveRefreshFailures,
-        shippingInfo,
-        setShippingInfo,
-      }}
-    >
-      {children}
-    </CartContext.Provider>
+    <CartContext.Provider value={contextValue}>{children}</CartContext.Provider>
   );
 }

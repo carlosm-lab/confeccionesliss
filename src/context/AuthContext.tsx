@@ -3,11 +3,11 @@
 // CONTEXTO DE AUTENTICACIÓN
 // ──────────────────────────────────────────────────────────────
 import {
-  createContext,
   useContext,
   useEffect,
   useState,
   useCallback,
+  useMemo,
   useRef,
   ReactNode,
 } from "react";
@@ -19,27 +19,11 @@ import type {
 } from "@supabase/supabase-js";
 import { clientEnv } from "@/lib/clientEnv";
 import { logger } from "@/lib/logger";
-
-interface Profile {
-  id: string;
-  role: "admin" | "user";
-  email?: string;
-}
-
-interface AuthContextValue {
-  user: User | null;
-  session: Session | null;
-  profile: Profile | null;
-  isAdmin: boolean;
-  loading: boolean;
-  signInWithGoogle: () => Promise<void>;
-  signOut: () => Promise<void>;
-  // ── Auth Modal contextual ─────────────────────────────────────
-  // null = cerrado, string = contexto ('cart', 'favorites', 'contact', 'generic')
-  authModalContext: string | null;
-  showAuthModal: (context?: string) => void;
-  hideAuthModal: () => void;
-}
+import {
+  AuthContext,
+  type AuthContextValue,
+  type Profile,
+} from "@/providers/deferredContextBridge";
 
 // Estado por defecto para cuando AuthProvider aún no se ha montado
 // (durante la ventana de DeferredProviders antes del primer frame)
@@ -55,8 +39,6 @@ const AUTH_GUEST_DEFAULT: AuthContextValue = {
   showAuthModal: () => {},
   hideAuthModal: () => {},
 };
-
-const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export const useAuth = (): AuthContextValue => {
   const ctx = useContext(AuthContext);
@@ -411,7 +393,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [user?.id, fetchProfile, loading]);
 
-  const signInWithGoogle = async () => {
+  const signInWithGoogle = useCallback(async () => {
     try {
       const { getSupabaseClient } = await import("@/lib/supabaseClient");
       const supabase = getSupabaseClient();
@@ -430,9 +412,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       logger.error("Error logging in with Google:", error);
     }
-  };
+  }, []);
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     setUser(null);
     setSession(null);
     setProfile(null);
@@ -452,24 +434,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       logger.warn("signOut failed:", err);
     }
-  };
+  }, []);
+
+  const combinedLoading = loading || profileLoading;
+  const contextValue = useMemo<AuthContextValue>(
+    () => ({
+      user,
+      session,
+      profile,
+      isAdmin,
+      loading: combinedLoading,
+      signInWithGoogle,
+      signOut,
+      authModalContext,
+      showAuthModal,
+      hideAuthModal,
+    }),
+    [
+      user,
+      session,
+      profile,
+      isAdmin,
+      combinedLoading,
+      signInWithGoogle,
+      signOut,
+      authModalContext,
+      showAuthModal,
+      hideAuthModal,
+    ]
+  );
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        session,
-        profile,
-        isAdmin,
-        loading: loading || profileLoading,
-        signInWithGoogle,
-        signOut,
-        authModalContext,
-        showAuthModal,
-        hideAuthModal,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+    <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
   );
 }
