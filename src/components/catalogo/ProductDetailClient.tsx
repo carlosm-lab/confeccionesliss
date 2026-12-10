@@ -14,7 +14,7 @@ import { Icon } from "@/components/ui/icons/Icon";
  */
 
 import { useState } from "react";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import Link from "next/link";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { CatalogProductCard } from "./CatalogProductCard";
@@ -430,7 +430,7 @@ export function ProductDetailClient({
                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 55vw, 45vw"
                   className="object-cover object-center"
                   priority
-                  quality={80}
+                  quality={75}
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-slate-100 text-slate-300">
@@ -1053,7 +1053,7 @@ export function ProductDetailClient({
               sizes="90vw"
               className="object-contain"
               priority
-              quality={85}
+              quality={75}
             />
           </div>
         </div>

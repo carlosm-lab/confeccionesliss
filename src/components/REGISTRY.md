@@ -117,6 +117,16 @@ Este archivo documenta los componentes UI disponibles en el proyecto, sus props 
   - `priority?: boolean` — Si se debe priorizar la carga de la primera imagen.
 - **Ejemplo:** `<HeroImageCarousel sizes="40vw" priority />`
 
+### ResilientImage
+
+- **Ruta:** `src/components/ui/ResilientImage.tsx`
+- **Descripción:** Wrapper `"use client"` compatible drop-in con `next/image` que implementa la estrategia híbrida de optimización de imágenes respaldada por `src/lib/imageFallback.ts`. Sirve imágenes optimizadas vía `/_next/image` cuando la optimización está disponible/cacheada, y ante fallo del proxy (ej. HTTP `402 Payment Required` por cuota agotada en Vercel) hace fallback automático al origen directo (`unoptimized`) manteniendo intacta la geometría (cero CLS), sin bucles infinitos en `onError` y sin desajustes de hidratación SSR/CSR (`useSyncExternalStore` + `useEffect` post-hidratación). Sondea `/_next/image` de forma deduplicada y activa un circuit breaker de 15 minutos en `sessionStorage` únicamente ante HTTP `402`, además de omitir el proxy automáticamente para `.svg`, `data:` y `blob:`.
+- **Exportaciones:** Exportación nombrada `ResilientImage` (la interfaz interna de props extiende `ImageProps` con `fallbackSrc?: string`).
+- **Props:**
+  - Extiende todas las props de `ImageProps` de `next/image` (`src`, `alt`, `fill`, `width`, `height`, `sizes`, `quality`, `priority`, `unoptimized`, `placeholder`, `blurDataURL`, `onError`, `ref`, etc.).
+  - `fallbackSrc?: string` — URL secundaria opcional si tanto `/_next/image` como el origen directo `src` fallan (maneja automáticamente `width`/`height` y `placeholder="blur"` cuando el `src` original es un `StaticImport`).
+- **Ejemplo:** `<ResilientImage src={product.image_path} alt={product.name} fill sizes="(max-width: 768px) 50vw, 25vw" quality={75} fallbackSrc="/images/placeholder.webp" />`
+
 ## Catálogo Components
 
 ### FilterSidebar

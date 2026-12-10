@@ -2,7 +2,7 @@
 
 import { Icon } from "@/components/ui/icons/Icon";
 import { useState, useEffect, useRef, useMemo, useTransition } from "react";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import { useRouter } from "next/navigation";
 import { CATEGORIES } from "@/data/categories";
 import type { Sector } from "@/data/types";
@@ -376,7 +376,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                             fill
                             sizes="56px"
                             className="object-cover"
-                            quality={70}
+                            quality={75}
                           />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center">

@@ -6,7 +6,7 @@ import { getSupabaseClient } from "@/lib/supabaseClient";
 import { logger } from "@/lib/logger";
 import { useConfirm } from "@/context/ConfirmContext";
 import { SUPER_ADMIN_EMAIL } from "@/config/site";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import toast from "react-hot-toast";
 
 // ── Tipos ─────────────────────────────────────────────────────

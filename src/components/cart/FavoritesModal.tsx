@@ -2,7 +2,7 @@
 
 import { Icon } from "@/components/ui/icons/Icon";
 import { useEffect, useState, useCallback, useRef } from "react";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFavorites } from "@/context/FavoritesContext";

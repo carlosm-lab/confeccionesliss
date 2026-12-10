@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 
 interface HeroImageCarouselProps {
   sizes: string;
@@ -163,7 +163,7 @@ export function HeroImageCarousel({
                     alt={item.alt}
                     className="rounded-xl object-cover object-center"
                     sizes={sizes}
-                    quality={80}
+                    quality={75}
                     priority={false}
                     loading="lazy"
                   />

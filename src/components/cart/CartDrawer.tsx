@@ -2,7 +2,7 @@
 
 import { Icon } from "@/components/ui/icons/Icon";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/formatPrice";
@@ -744,7 +744,7 @@ export function CartDrawer() {
                             width={100}
                             height={125}
                             className="h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover/item:scale-105"
-                            quality={70}
+                            quality={75}
                           />
                         </Link>
 

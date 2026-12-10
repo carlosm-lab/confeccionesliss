@@ -3,7 +3,7 @@
 import { Icon } from "@/components/ui/icons/Icon";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import Link from "next/link";
 
 interface DocumentFolder {

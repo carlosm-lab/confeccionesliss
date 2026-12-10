@@ -7,7 +7,7 @@ import {
   useScroll,
   useTransform,
 } from "framer-motion";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import Link from "next/link";
 import TextilePatternCanvas from "./TextilePatternCanvas";

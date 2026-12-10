@@ -2,7 +2,7 @@
 
 import { Icon } from "@/components/ui/icons/Icon";
 import { motion, Variants } from "framer-motion";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import Link from "next/link";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 

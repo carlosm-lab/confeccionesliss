@@ -1,6 +1,6 @@
 ﻿import { Icon } from "@/components/ui/icons/Icon";
 import type { Metadata } from "next";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 
 export const metadata: Metadata = {
   title: "Mantenimiento | Confecciones Liss",

@@ -3,7 +3,7 @@
 import { Icon } from "@/components/ui/icons/Icon";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 
 export default function CertificacionesClient() {
   const blockVariants = {

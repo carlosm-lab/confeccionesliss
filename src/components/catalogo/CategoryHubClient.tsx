@@ -1,5 +1,5 @@
 import { Icon } from "@/components/ui/icons/Icon";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import Link from "next/link";
 import { CATEGORIES } from "@/data/categories";
 import type { Sector } from "@/data/types";

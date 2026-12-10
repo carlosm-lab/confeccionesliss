@@ -3,7 +3,7 @@
 import { Icon } from "@/components/ui/icons/Icon";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { motion, useScroll, useTransform, Variants } from "framer-motion";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import Link from "next/link";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 

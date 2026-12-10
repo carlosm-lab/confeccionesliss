@@ -2,7 +2,7 @@
 
 import { Icon } from "@/components/ui/icons/Icon";
 import { useState, useRef, useEffect } from "react";
-import NextImage from "next/image";
+import { ResilientImage as NextImage } from "@/components/ui/ResilientImage";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import { logger } from "@/lib/logger";
 

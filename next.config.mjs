@@ -151,13 +151,15 @@ const nextConfig = {
     ];
   },
   images: {
-    formats: ["image/avif", "image/webp"],
-    qualities: [75, 80, 90],
-    // Cachear imágenes optimizadas por 1 año en el servidor
+    // 1 solo formato moderno (WebP: ~97% soporte en browserslist) — reduce transformaciones en 50%
+    formats: ["image/webp"],
+    // 1 sola calidad permitida — elimina variantes duplicadas por q=70/80/85/90
+    qualities: [75],
+    // Máxima duración de caché soportada (1 año = 31,536,000s)
     minimumCacheTTL: 31536000,
-    // Tamaños de dispositivo mobile-first optimizados
-    deviceSizes: [360, 414, 480, 640, 750, 828, 1080, 1200, 1920],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    // Breakpoints podados (4 deviceSizes + 4 imageSizes; todos imageSizes < min(deviceSizes))
+    deviceSizes: [480, 750, 1080, 1920],
+    imageSizes: [48, 96, 256, 384],
     remotePatterns: [
       {
         protocol: "https",

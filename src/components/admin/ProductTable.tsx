@@ -2,7 +2,7 @@
 
 import { Icon } from "@/components/ui/icons/Icon";
 import { useState } from "react";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import { formatPrice } from "@/lib/formatPrice";
 import type { Product } from "@/lib/productUtils";
 

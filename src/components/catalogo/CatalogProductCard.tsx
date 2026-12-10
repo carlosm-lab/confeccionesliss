@@ -7,7 +7,7 @@ import { Icon } from "@/components/ui/icons/Icon";
  * Compatible con el catálogo dinámico conectado a la BD.
  */
 
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useFavorites } from "@/context/FavoritesContext";

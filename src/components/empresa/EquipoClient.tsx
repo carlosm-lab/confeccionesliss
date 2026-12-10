@@ -2,7 +2,7 @@
 
 import { motion, Variants } from "framer-motion";
 import Link from "next/link";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import { teamData, TeamMember } from "@/data/team";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 

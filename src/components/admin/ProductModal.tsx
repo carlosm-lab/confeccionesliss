@@ -9,7 +9,7 @@ import { Icon } from "@/components/ui/icons/Icon";
  * Todo pedido se concreta vía WhatsApp.
  */
 import { useState, useEffect, useCallback, useRef } from "react";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import ImageUploader from "./ImageUploader";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import { sanitizeUrl } from "@/lib/sanitize";

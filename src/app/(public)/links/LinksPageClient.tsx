@@ -1,7 +1,7 @@
 // SERVER COMPONENT — sin "use client", sin JavaScript en el navegador
 // Los links son <a> puros: el navegador maneja el deep-link nativo.
 
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 

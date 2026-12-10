@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import { siteConfig } from "@/config/site";
 import { universities } from "@/lib/seo-data";
 

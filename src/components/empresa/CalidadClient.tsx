@@ -3,7 +3,7 @@
 import { Icon } from "@/components/ui/icons/Icon";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import Link from "next/link";
 
 // Estructura de datos para el flujo interactivo de trabajo en equipo

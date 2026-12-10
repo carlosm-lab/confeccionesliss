@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { Icon } from "@/components/ui/icons/Icon";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import { formatPrice } from "@/lib/formatPrice";
 
 interface FavoriteProduct {

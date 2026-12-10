@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/ui/icons/Icon";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import { siteConfig } from "@/config/site";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 

@@ -1,7 +1,7 @@
 import { siteConfig } from "@/config/site";
 import { clientEnv } from "@/lib/clientEnv";
 import { Icon } from "@/components/ui/icons/Icon";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import Link from "next/link";
 import {
   SiFacebook,

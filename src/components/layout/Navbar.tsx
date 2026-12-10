@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import dynamic from "next/dynamic";
@@ -594,7 +594,7 @@ export function Navbar() {
                           height={40}
                           className="h-full w-full object-cover"
                           referrerPolicy="no-referrer"
-                          quality={70}
+                          quality={75}
                         />
                       ) : (
                         <Icon

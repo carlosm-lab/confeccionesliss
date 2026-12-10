@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import Link from "next/link";
 
 export default function MediaKitClient() {

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import { services } from "@/lib/seo-data";
 import { siteConfig } from "@/config/site";
 
@@ -44,6 +44,7 @@ export function ServiciosPrincipales() {
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover"
+                  unoptimized
                 />
               </div>
               <div className="flex flex-col p-6">

@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui/icons/Icon";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/formatPrice";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import Link from "next/link";
 
 export default function CuentaPageClient() {

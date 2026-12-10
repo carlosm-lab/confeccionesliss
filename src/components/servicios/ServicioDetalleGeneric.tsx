@@ -3,7 +3,7 @@
 import { ServicioHero } from "./ServicioHero";
 import { ServicioFAQ } from "./ServicioFAQ";
 import { ServicioCTABanner } from "./ServicioCTABanner";
-import Image from "next/image";
+import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 
 import { ServicePage } from "@/data/services";
 
