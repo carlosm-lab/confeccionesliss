@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clientEnv } from "@/lib/clientEnv";
-import { cn } from "@/lib/utils";
+import { cn, normalizePathname } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 
@@ -19,7 +19,7 @@ const ITEMS = [
 ] as const;
 
 export function MobileBottomNav() {
-  const pathname = usePathname();
+  const pathname = normalizePathname(usePathname());
   const [scrollVisible, setScrollVisible] = useState(true);
   const lastScrollY = useRef(0);
   const [isMounted, setIsMounted] = useState(false);
@@ -94,8 +94,8 @@ export function MobileBottomNav() {
         {visibleItems.map((item) => {
           const isActive =
             item.href === "/"
-              ? !pathname || pathname === "/" || pathname === ""
-              : pathname?.startsWith(item.href);
+              ? pathname === "/"
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
           const isCartTab = (item.href as string) === "/carrito";
           const isProfileTab = (item.href as string) === "/cuenta";

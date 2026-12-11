@@ -4,6 +4,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import AdminSidebar from "@/components/admin/Sidebar";
 import AdminFooterBar from "@/components/admin/AdminFooterBar";
+import { normalizePathname } from "@/lib/utils";
 
 // Spinner reutilizable
 function LoadingScreen() {
@@ -26,7 +27,7 @@ export default function AdminLayout({
 }) {
   const { user, isAdmin, loading } = useAuth();
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = normalizePathname(usePathname());
   const isLoginPage = pathname === "/admin/login";
 
   // Evita hydration mismatch: servidor y cliente renderizan lo mismo

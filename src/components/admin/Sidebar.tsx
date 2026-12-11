@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui/icons/Icon";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ResilientImage as Image } from "@/components/ui/ResilientImage";
-import { cn } from "@/lib/utils";
+import { cn, normalizePathname } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 
 const navItems = [
@@ -18,7 +18,7 @@ const navItems = [
 ];
 
 export default function AdminSidebar() {
-  const pathname = usePathname();
+  const pathname = normalizePathname(usePathname());
   const { user, signOut } = useAuth();
 
   const isActive = (to: string, exact?: boolean) => {

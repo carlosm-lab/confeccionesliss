@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
+import { cn, normalizePathname } from "@/lib/utils";
 import { Icon } from "@/components/ui/icons/Icon";
 
 const navItems = [
@@ -14,7 +14,7 @@ const navItems = [
 ];
 
 export default function AdminFooterBar() {
-  const pathname = usePathname();
+  const pathname = normalizePathname(usePathname());
 
   const isActive = (to: string, exact?: boolean) => {
     if (exact) return pathname === to;

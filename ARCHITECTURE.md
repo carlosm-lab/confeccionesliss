@@ -17,6 +17,18 @@ This document tracks important architectural decisions made during the project l
 ## Logged Decisions
 
 **Date:** 2026-12-10
+**Decision:** Normalización de `usePathname()` (`normalizePathname`) para Estado Activo de "Inicio" en Carga Inicial ISR de Vercel
+**Context:** En producción sobre Vercel, la ruta raíz `/` (`export const revalidate = 3600`, pre-generada como `index.html` / `index.rsc`) serializa `canonicalUrl` en el flight payload de Next.js App Router como `["", "index"]`. Como resultado, durante el render inicial ISR y la hidratación inicial de `/`, `usePathname()` devolvía `"/index"` en lugar de `"/"`, dejando el enlace "Inicio" sin el estado activo en desktop, tablet (`Navbar.tsx`) y móvil (`MobileBottomNav.tsx`) hasta que una navegación SPA actualizaba `canonicalUrl` a `"/"`.
+**Decision:**
+
+- **Helper Centralizado (`src/lib/utils.ts` — `normalizePathname`):** Convierte `""`, `null`, `undefined`, `"/index"` y sufijos `"/index"` o `/` finales a su ruta canónica (`"/"` para el root).
+- **Consumidores de Navegación y Layout:** Se aplicó `normalizePathname(usePathname())` en `Navbar.tsx`, `MobileBottomNav.tsx`, `ScrollToTop.tsx`, `AdminFooterBar.tsx`, `Sidebar.tsx` y `src/app/(admin)/admin/layout.tsx`, usando coincidencia de segmento (`pathname === href || pathname.startsWith(href + "/")`) para rutas hijas.
+
+**Consequences:** El botón "Inicio" muestra su estilo activo desde el primer render HTML y tras hidratar en desktop, tablet y móvil sin alterar las rutas SSG/ISR ni las optimizaciones previas.
+
+---
+
+**Date:** 2026-12-10
 **Decision:** Eliminación del Parpadeo en Blanco y Doble Carga Global mediante Shell de Contextos de Profundidad Fija (`DeferredContextShell` + Hermano Perezoso `DeferredProviders`)
 **Context:** Todas las páginas del sitio (envueltas en `RootLayout` -> `<Providers>`) sufrían un parpadeo en blanco seguido de una segunda carga completa instantes después del render inicial. En `src/providers/index.tsx`, `DeferredProviders` (cargado con `next/dynamic(..., { ssr: false, loading: () => null })`) envolvía directamente a `{children}` bajo la condición `{mounted ? <DeferredProviders>{children}</DeferredProviders> : children}`, disparada en `requestIdleCallback`. Al pasar `mounted` a `true`, React desmontaba el árbol completo de `{children}` mientras `next/dynamic` mostraba `loading: () => null` (pantalla en blanco), y al resolverse el chunk volvía a montar toda la página desde cero (doble carga).
 **Decision:**

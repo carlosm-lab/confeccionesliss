@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import { usePathname, useRouter } from "next/navigation";
-import { cn } from "@/lib/utils";
+import { cn, normalizePathname } from "@/lib/utils";
 import dynamic from "next/dynamic";
 
 const SearchModal = dynamic(
@@ -124,7 +124,7 @@ export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
-  const pathname = usePathname();
+  const pathname = normalizePathname(usePathname());
   const router = useRouter();
   const menuRef = useRef<HTMLDivElement>(null);
   const [scrollVisible, setScrollVisible] = useState(true);
@@ -429,8 +429,9 @@ export function Navbar() {
                 {visiblePills.map((link) => {
                   const isActive =
                     link.href === "/"
-                      ? !pathname || pathname === "/" || pathname === ""
-                      : pathname?.startsWith(link.href);
+                      ? pathname === "/"
+                      : pathname === link.href ||
+                        pathname.startsWith(`${link.href}/`);
 
                   return (
                     <Link
@@ -613,8 +614,9 @@ export function Navbar() {
                     {navLinks.map((link) => {
                       const isActive =
                         link.href === "/"
-                          ? !pathname || pathname === "/" || pathname === ""
-                          : pathname?.startsWith(link.href);
+                          ? pathname === "/"
+                          : pathname === link.href ||
+                            pathname.startsWith(`${link.href}/`);
 
                       const isOnBottomBar = [
                         "/",
@@ -659,8 +661,9 @@ export function Navbar() {
                     {hiddenPills.map((link) => {
                       const isActive =
                         link.href === "/"
-                          ? !pathname || pathname === "/" || pathname === ""
-                          : pathname?.startsWith(link.href);
+                          ? pathname === "/"
+                          : pathname === link.href ||
+                            pathname.startsWith(`${link.href}/`);
 
                       return (
                         <li

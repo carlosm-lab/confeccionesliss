@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { normalizePathname } from "@/lib/utils";
 
 /**
  * ScrollToTop Component — Confecciones Liss
@@ -10,7 +11,7 @@ import { usePathname } from "next/navigation";
  * la vista cargue desplazada hacia el medio o hacia el final de la página.
  */
 export function ScrollToTop() {
-  const pathname = usePathname();
+  const pathname = normalizePathname(usePathname());
 
   useEffect(() => {
     if (typeof window !== "undefined") {
