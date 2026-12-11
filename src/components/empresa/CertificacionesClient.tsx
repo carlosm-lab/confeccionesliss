@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Icon } from "@/components/ui/icons/Icon";
 import { motion } from "framer-motion";
@@ -193,10 +193,10 @@ export default function CertificacionesClient() {
                 trayectoria.&rdquo;
               </p>
               <p>
-                Nuestra experiencia comenzó en 2005 confeccionando prendas desde
-                casa. Desde entonces, cada proyecto ha representado una
-                oportunidad para perfeccionar técnicas, conocer nuevos procesos
-                y elevar nuestros estándares.
+                Nuestra trayectoria comenzó en 2005 con la práctica dedicada de
+                un oficio familiar. Desde entonces, cada proyecto ha
+                representado una oportunidad para perfeccionar técnicas, dominar
+                nuevos procesos y elevar nuestros estándares.
               </p>
               <p>
                 Hoy esa experiencia acumulada forma parte de cada uniforme que
@@ -350,9 +350,9 @@ export default function CertificacionesClient() {
                         Experiencia en Producción de Gran Volumen
                       </strong>
                       <span>
-                        Trayectoria en maquilas de San Miguel entre 2012 y 2019,
-                        donde adquirió práctica en estandarización de procesos y
-                        producción en serie.
+                        Trayectoria en plantas de confección industrial de San
+                        Miguel entre 2012 y 2019, donde consolidó práctica en
+                        estandarización de procesos y producción en serie.
                       </span>
                     </div>
                   </div>
@@ -513,9 +513,10 @@ export default function CertificacionesClient() {
                 Inicio del oficio de confección
               </span>
               <p className="text-sm leading-relaxed text-[#444650]">
-                Nuestra fundadora inicia un pequeño taller familiar desde el
-                hogar, confeccionando y reparando prendas para la familia y,
-                poco después, para vecinos del cantón.
+                Nuestra fundadora inicia su trayectoria en el oficio textil con
+                enfoque familiar, estableciendo desde el primer momento un
+                estándar de precisión, perfección y compromiso en cada prenda
+                confeccionada.
               </p>
             </div>
           </div>
@@ -533,13 +534,14 @@ export default function CertificacionesClient() {
                 2012 — Confección Institucional
               </span>
               <span className="hidden font-serif text-lg font-bold text-[#143067] md:block">
-                Confección institucional y experiencia en maquilas
+                Confección institucional y experiencia industrial
               </span>
               <p className="text-sm leading-relaxed text-[#444650]">
                 El taller asume la confección completa de uniformes para el
                 Centro Escolar Profesor Jorge Salomón Granados. Posteriormente,
-                la fundadora trabaja en maquilas industriales de San Miguel,
-                donde adquiere experiencia en producción a gran escala.
+                la fundadora se desempeña en talleres de producción industrial
+                en San Miguel, consolidando su dominio en manufactura a gran
+                escala.
               </p>
             </div>
           </div>
@@ -560,8 +562,10 @@ export default function CertificacionesClient() {
                 Nacimiento oficial de Confecciones Liss
               </span>
               <p className="text-sm leading-relaxed text-[#444650]">
-                Apertura formal del taller en Barrio La Merced, San Miguel, con
-                una inversión inicial de USD 2,000 en equipamiento básico.
+                Apertura formal del taller en Barrio La Merced, San Miguel,
+                iniciando operaciones de manera independiente con un presupuesto
+                limitado y equipamiento propio seleccionado para confección
+                especializada.
               </p>
             </div>
           </div>

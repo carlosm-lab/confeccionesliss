@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     description: PAGE_DESCRIPTION,
     creator: siteConfig.twitterHandle,
   },
-  robots: { index: false, follow: true },
+  robots: { index: true, follow: true },
 };
 
 export default function CertificacionesPage() {

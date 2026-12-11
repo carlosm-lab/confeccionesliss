@@ -20,7 +20,7 @@ export const teamData: TeamMember[] = [
     name: "Iris Lisseth Villacorta de Molina",
     role: "Fundadora y Directora General",
     initials: "IV",
-    bio: "Técnico certificado en Corte y Confección con más de dos décadas de experiencia práctica en confección y patronaje. Inició su trayectoria en 2005 confeccionando prendas desde su hogar y fue contratada por el Ministerio de Educación entre 2009 y 2011 para la confección de uniformes escolares institucionales. Posteriormente trabajó en talleres de confección industrial en San Miguel entre 2012 y 2019, donde adquirió dominio de maquinaria industrial avanzada y procesos de producción en serie.",
+    bio: "Técnico certificado en Corte y Confección con más de dos décadas de experiencia práctica en confección y patronaje. Inició su trayectoria en el oficio textil en 2005 bajo una visión de tradición familiar y fue contratada por el Ministerio de Educación entre 2009 y 2011 para la confección de uniformes escolares institucionales. Posteriormente se especializó en talleres de confección industrial en San Miguel entre 2012 y 2019, donde consolidó su dominio de maquinaria industrial avanzada y procesos de producción en serie.",
     quote:
       "La costura no es solo una tela; es dar forma a la identidad de un profesional con respeto e integridad.",
     details:

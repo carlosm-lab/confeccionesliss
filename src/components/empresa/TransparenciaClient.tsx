@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Icon } from "@/components/ui/icons/Icon";
 import { useState } from "react";
@@ -213,10 +213,10 @@ export default function TransparenciaClient() {
                     uniformes escolares, empresariales y médicos.
                   </p>
                   <p>
-                    Nuestra historia comenzó en 2005 confeccionando prendas
-                    desde casa, y desde entonces hemos construido nuestro
-                    crecimiento a partir del trabajo constante, la
-                    especialización y la confianza de nuestros clientes.
+                    Nuestra historia comenzó en 2005 perfeccionando un oficio de
+                    tradición familiar, y desde entonces hemos construido
+                    nuestro crecimiento a partir del trabajo constante, la
+                    especialización técnica y la confianza de nuestros clientes.
                   </p>
                 </div>
 

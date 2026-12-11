@@ -52,14 +52,14 @@ export const AYUDA_CATEGORIES: AyudaCategory[] = [
         n: 5,
         question: "¿Quién fundó Confecciones Liss?",
         answer:
-          "La fundadora es Iris Lisseth de Molina, técnico en corte y confección. El taller nació formalmente el 20 de enero de 2021, aunque ella confecciona prendas desde 2005.",
+          "La fundadora es Iris Lisseth Villacorta de Molina, técnico certificado en Corte y Confección. El taller abrió formalmente el 20 de enero de 2021, respaldado por una trayectoria en el oficio textil iniciada en 2005.",
       },
       {
         id: "faq-6",
         n: 6,
         question: "¿Desde cuándo existe Confecciones Liss?",
         answer:
-          "Como marca formal, desde el 20 de enero de 2021. La experiencia detrás del taller viene de más de dos décadas: la fundadora también confeccionó uniformes para el Ministerio de Educación y trabajó con maquilas de San Miguel antes de abrir su propio local.",
+          "Como marca formal, desde el 20 de enero de 2021. La experiencia detrás de la firma proviene de más de dos décadas en el oficio textil, incluyendo contratos de confección para el Ministerio de Educación y trayectoria en producción industrial a gran escala en San Miguel antes de establecer el taller actual.",
       },
       {
         id: "faq-7",

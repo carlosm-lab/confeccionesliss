@@ -59,7 +59,7 @@ const MUSEUM_PANELS: MuseumPanel[] = [
     num: "07",
     value: "Orgullo por el origen",
     description:
-      "Nunca olvidamos que comenzamos con una sola máquina de coser confeccionando prendas para la familia.",
+      "Honramos nuestra tradición familiar y la disciplina artesanal con la que forjamos nuestro oficio desde el primer día.",
   },
 ];
 
@@ -158,7 +158,7 @@ export default function FilosofiaClient() {
                     <Image
                       fill
                       src="/images/empresa/filosofia/hero.jpg"
-                      alt="La primera máquina de coser en nuestro taller"
+                      alt="Tradición y oficio textil en Confecciones Liss"
                       className="rounded-2xl object-cover object-center"
                       sizes="(max-width:768px) 80vw, 40vw"
                       priority
@@ -194,7 +194,7 @@ export default function FilosofiaClient() {
                 <Image
                   fill
                   src="/images/empresa/filosofia/hero.jpg"
-                  alt="La primera máquina de coser en nuestro taller"
+                  alt="Tradición y oficio textil en Confecciones Liss"
                   className="rounded-2xl object-cover object-center"
                   sizes="40vw"
                   priority
@@ -222,7 +222,7 @@ export default function FilosofiaClient() {
               >
                 <Image
                   src="/images/empresa/filosofia/no-fabricamos-prendas.avif"
-                  alt="La primera máquina de coser en nuestro taller"
+                  alt="Tradición y oficio textil en Confecciones Liss"
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 40vw"
@@ -260,11 +260,11 @@ export default function FilosofiaClient() {
                 estudiantes, profesionales, empresas e instituciones.
               </p>
               <p>
-                Nuestra forma de trabajar nació mucho antes de tener un taller.
-                Nació confeccionando y reparando ropa para la familia,
-                aprendiendo que cada puntada representa una responsabilidad y
-                que los pequeños detalles son los que realmente marcan la
-                diferencia.
+                Nuestra forma de trabajar nació mucho antes de consolidar una
+                firma comercial. Nació en el seno de una tradición familiar
+                dedicada al oficio textil, entendiendo que cada puntada
+                representa una responsabilidad y que la precisión en los
+                detalles es lo que realmente marca la diferencia.
               </p>
             </motion.div>
           </div>
@@ -641,10 +641,10 @@ export default function FilosofiaClient() {
                 </div>
                 <div className="h-px w-full bg-[#c4c6d1] sm:h-12 sm:w-px"></div>
                 <div className="max-w-xs font-sans text-xs leading-relaxed text-[#757781]">
-                  Comenzamos con una sola persona confeccionando desde casa. Hoy
-                  diseñamos, cortamos y ensamblamos uniformes con procesos
-                  técnicos definidos y un equipo especializado en cada etapa de
-                  producción.
+                  Comenzamos perfeccionando un oficio con vocación familiar y
+                  rigor técnico. Hoy diseñamos, cortamos y ensamblamos uniformes
+                  con procesos estandarizados y un equipo especializado en cada
+                  etapa de producción.
                 </div>
               </div>
             </motion.div>

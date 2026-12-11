@@ -87,11 +87,11 @@ export default function ResponsabilidadSocialClient() {
 
             <div className="space-y-4 text-base leading-relaxed text-[#444650]">
               <p>
-                Nuestra historia comenzó en 2005 dentro de un hogar,
-                confeccionando y reparando prendas para familiares. Poco a poco,
-                vecinos del cantón comenzaron a confiar en el trabajo, y esa
-                confianza permitió que el oficio creciera de forma orgánica, sin
-                publicidad ni inversión externa.
+                Nuestra historia comenzó en 2005 como una iniciativa de
+                tradición familiar cimentada en el respeto por el oficio textil.
+                Poco a poco, la calidad de cada entrega despertó la confianza de
+                nuestro entorno cercano, permitiendo que el proyecto creciera de
+                forma orgánica, sin publicidad ni inversión externa.
               </p>
               <p className="font-semibold text-[#143067]">
                 Antes de existir como empresa formal, ya existía un compromiso
@@ -152,12 +152,12 @@ export default function ResponsabilidadSocialClient() {
                   2005
                 </div>
                 <h4 className="font-serif text-base font-bold text-[#143067]">
-                  Un taller de una sola persona
+                  Cimientos del oficio familiar
                 </h4>
                 <p className="max-w-lg text-xs leading-relaxed text-[#444650]">
-                  La fundadora trabaja de manera individual desde casa,
-                  realizando trabajos de costura a medida y remiendos para la
-                  comunidad.
+                  La fundadora inicia su práctica independiente en confección a
+                  medida, sentando las bases técnicas y el estándar de atención
+                  personalizada que hoy distinguen a la firma.
                 </p>
               </div>
 

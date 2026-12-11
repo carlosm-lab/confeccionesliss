@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Icon } from "@/components/ui/icons/Icon";
 import { motion, Variants } from "framer-motion";
@@ -190,14 +190,13 @@ export default function SobreNosotrosClient() {
                   style={{ animationDelay: "150ms" }}
                 >
                   <p>
-                    En 2005, Iris Lisseth Villacorta de Molina comenzó
-                    confeccionando prendas para su familia desde su hogar en el
-                    cantón donde residía, con una sola máquina de coser mecanica
-                    y formación técnica certificada en Corte y Confección. Lo
-                    que nació como una solución doméstica se convirtió en un
-                    taller con presencia institucional, equipo especializado y
-                    más de dos décadas de experiencia verificable en el sector
-                    textil de El Salvador.
+                    En 2005, Iris Lisseth Villacorta de Molina inició su
+                    trayectoria textil impulsada por una vocación familiar y una
+                    formación técnica certificada en Corte y Confección. Lo que
+                    comenzó como el dominio riguroso de un oficio se transformó
+                    en una empresa de tradición familiar con presencia
+                    institucional, equipo especializado y más de dos décadas de
+                    experiencia verificable en el sector textil de El Salvador.
                   </p>
                 </div>
               </div>
@@ -261,10 +260,11 @@ export default function SobreNosotrosClient() {
               </h2>
               <p className="font-sans text-base leading-relaxed text-[#444650]">
                 La reputación de Confecciones Liss no se construyó con
-                publicidad. Se construyó prenda a prenda, entrega a entrega. Los
-                habitantes del cantón comenzaron a solicitar el servicio después
-                de ver la calidad del trabajo. Cada cliente satisfecho generó el
-                siguiente, sin necesidad de intermediarios ni campañas.
+                publicidad. Se construyó prenda a prenda, entrega a entrega.
+                Quienes conocían de cerca el acabado de cada costura comenzaron
+                a recomendar nuestro trabajo de forma natural. Cada cliente
+                satisfecho generó el siguiente, sin necesidad de intermediarios
+                ni campañas.
               </p>
               <blockquote className="relative border-l-4 border-[#143067] pl-6 font-serif text-xl leading-relaxed text-[#143067] italic md:text-2xl">
                 &ldquo;Su reputación no se construyó con campañas de publicidad.
@@ -400,7 +400,7 @@ export default function SobreNosotrosClient() {
             >
               <span className="font-mono text-xs font-bold tracking-[0.2em] text-[#143067] uppercase" />
               <h2 className="font-serif text-4xl leading-tight font-bold text-[#143067] md:text-5xl">
-                Producción industrial: la etapa de las maquilas
+                Producción industrial: dominio a gran escala
               </h2>
               <p className="font-sans text-base leading-relaxed text-[#444650]">
                 Entre 2012 y 2019, la calidad del trabajo de la fundadora captó
@@ -450,12 +450,12 @@ export default function SobreNosotrosClient() {
               <span className="font-bold text-white italic">se detuvo</span>
             </h2>
             <p className="mx-auto max-w-[62ch] font-sans text-base leading-relaxed text-slate-300">
-              La pandemia del COVID-19 en 2020 eliminó los ingresos familiares
-              de un día para otro. Las maquilas cerraron. Los encargos se
-              detuvieron. La familia sostuvo el período con apoyo gubernamental
-              y un fondo de emergencia acumulado durante años. Cuando la crisis
-              comenzó a ceder, el empleo previo ya no existía. La decisión fue
-              clara: reiniciar desde cero o no reiniciar.
+              En 2020, la paralización global transformó por completo el
+              panorama productivo del sector textil. Los talleres industriales
+              se detuvieron y los esquemas tradicionales cambiaron de un día
+              para otro. Cuando la actividad comenzó a reactivarse, el escenario
+              exigía tomar una determinación definitiva: esperar condiciones
+              favorables o dar el paso hacia una visión propia e independiente.
             </p>
             <div className="pt-4">
               <span className="inline-block border-y border-white/40 px-8 py-3 font-serif text-xl text-slate-200 italic">
@@ -485,11 +485,12 @@ export default function SobreNosotrosClient() {
                 El nacimiento oficial de Confecciones Liss
               </h3>
               <p className="font-sans text-base leading-relaxed text-[#444650]">
-                Con los últimos USD 2,000 del fondo de emergencia familiar se
-                alquiló un pequeño local en San Miguel y se adquirió el
-                equipamiento mínimo necesario para abrir. Sin inversores
-                externos. Sin financiamiento bancario. Con lo justo para
-                comenzar.
+                Con un presupuesto limitado y respaldo exclusivamente familiar,
+                abrimos nuestras puertas en San Miguel con la maquinaria
+                esencial para operar bajo nuestros propios estándares. Sin
+                inversores externos. Sin financiamiento bancario. Con la
+                convicción y el oficio necesarios para construir una firma
+                propia.
               </p>
             </motion.div>
 
@@ -504,8 +505,8 @@ export default function SobreNosotrosClient() {
                 <span className="font-mono text-[10px] tracking-widest text-[#444650] uppercase">
                   Capital Fundacional
                 </span>
-                <div className="mt-1 font-serif text-5xl font-bold text-[#143067]">
-                  $2,000 USD
+                <div className="mt-1 font-serif text-3xl font-bold text-[#143067] sm:text-4xl">
+                  Presupuesto Limitado
                 </div>
               </div>
 
