@@ -24,6 +24,8 @@ export const env = createEnv({
     // Upstash Redis REST (rate limiting distribuido server-side)
     UPSTASH_REDIS_REST_URL: z.string().url().optional(),
     UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
+    // Resend API key (server-side only — envíos transaccionales)
+    RESEND_API_KEY: z.string().min(1).optional(),
   },
   client: {
     NEXT_PUBLIC_SUPABASE_URL: z

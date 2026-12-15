@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { isValidRelativeUrl } from "@/lib/sanitize";
+import { sendWelcomeEmail } from "@/lib/welcomeEmailService";
+import { logger } from "@/lib/logger";
 
 function normalizeAuthCookieOptions(options?: CookieOptions): CookieOptions {
   return {
@@ -64,6 +66,42 @@ export async function GET(request: NextRequest) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error && data.user) {
+      if (data.user.email) {
+        try {
+          const { data: claimed, error: claimError } = await supabase.rpc(
+            "claim_welcome_email"
+          );
+          if (claimError) {
+            logger.warn(
+              "[auth/callback] claim_welcome_email error:",
+              claimError.message
+            );
+          } else if (claimed === true) {
+            const meta = data.user.user_metadata as
+              | Record<string, unknown>
+              | undefined;
+            const rawName =
+              typeof meta?.full_name === "string"
+                ? meta.full_name
+                : typeof meta?.name === "string"
+                  ? meta.name
+                  : null;
+            const sendResult = await sendWelcomeEmail({
+              to: data.user.email,
+              fullName: rawName,
+            });
+            if (!sendResult.ok) {
+              await supabase.rpc("release_welcome_email");
+            }
+          }
+        } catch (welcomeErr) {
+          logger.warn(
+            "[auth/callback] Non-blocking welcome email failure:",
+            welcomeErr
+          );
+        }
+      }
+
       const userRole = data.user.app_metadata?.role;
       let redirectTo = userRole === "admin" ? "/admin" : "/";
 
