@@ -35,7 +35,7 @@ describe("Welcome Email template & Resend service", () => {
     global.fetch = originalFetch;
   });
 
-  it("renders flat mobile-first executive design with official palette, PNG logo, both receiving inboxes, and no nested cards", () => {
+  it("renders Stitch-based email template without client header chrome, keeping official palette, logo, and both receiving inboxes", () => {
     const { subject, html, text } = buildWelcomeEmail({
       fullName: "María López",
       email: "maria@example.com",
@@ -43,22 +43,22 @@ describe("Welcome Email template & Resend service", () => {
 
     expect(subject).toContain("Confecciones Liss");
     expect(html).toContain("#143067");
-    expect(html).toContain("#f8f9fb");
-    expect(html).toContain("#ffffff");
-    expect(html).toContain("#444650");
-    expect(html).toContain("@media only screen and (max-width: 600px)");
-    expect(html).toContain("font-size:16px");
-    expect(html).not.toContain("border-radius:12px");
-    expect(html).not.toContain("border-radius:8px");
+    expect(html).toContain("#8B4F26");
+    expect(html).toContain("#EEF0FF");
+    expect(html).toContain("#FEFBFF");
+    expect(html).toContain("#F7F7FC");
     expect(html).toContain("https://www.confeccionesliss.com/logo-white.png");
     expect(html).toContain("https://www.confeccionesliss.com/catalogo");
     expect(html).toContain("María López");
+    expect(html).not.toContain("Recibidos");
+    expect(html).not.toContain("09:45 a.m.");
+    expect(html).not.toContain("camila.mendez@gmail.com");
 
     // Dos correos oficiales de recepción + aviso de canal solo envío
     expect(html).toContain("soporte@confeccionesliss.com");
     expect(html).toContain("negocios@confeccionesliss.com");
     expect(html).toContain("notificaciones@confeccionesliss.com");
-    expect(html).toContain("no admite respuestas");
+    expect(html).toContain("no recibe respuestas");
 
     expect(text).toContain("María López");
     expect(text).toContain("soporte@confeccionesliss.com");
@@ -77,8 +77,8 @@ describe("Welcome Email template & Resend service", () => {
     );
 
     const empty = buildWelcomeEmail({ fullName: " ", email: "a@b.com" });
-    expect(empty.html).toContain("Estimado/a cliente,");
-    expect(empty.text).toContain("Estimado/a cliente,");
+    expect(empty.html).toContain("¡Hola! Bienvenido/a a Confecciones Liss");
+    expect(empty.text).toContain("¡Hola! Bienvenido/a a Confecciones Liss.");
   });
 
   it("sends Resend REST payload with official notifications sender and soporte reply_to", async () => {

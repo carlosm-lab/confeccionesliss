@@ -11,16 +11,20 @@ export interface WelcomeEmailContent {
   text: string;
 }
 
-// Paleta oficial extraída de src/app/globals.css
-const BRAND_COLORS = {
-  primary: "#143067",
-  primaryContainer: "#d7dffc",
-  onPrimary: "#ffffff",
-  surface: "#f8f9fb",
-  surfaceLowest: "#ffffff",
-  onSurface: "#191c1e",
-  onSurfaceVariant: "#444650",
-  outlineVariant: "#e1e2e4",
+// Paleta y tokens tomados de la plantilla Stitch aprobada
+const STITCH_TOKENS = {
+  navy: "#143067",
+  navySoft: "#EEF0FF",
+  bronze: "#8B4F26",
+  onPrimary: "#FFFFFF",
+  primaryContainer: "#D9E2FF",
+  onPrimaryContainer: "#001946",
+  surface: "#FEFBFF",
+  surfaceContainer: "#F1F0F5",
+  surfaceContainerLow: "#F7F7FC",
+  onSurface: "#1A1B1F",
+  onSurfaceVariant: "#5E5E63",
+  outlineVariant: "#E3E2E7",
 } as const;
 
 function escapeHtml(value: string): string {
@@ -41,12 +45,12 @@ export function buildWelcomeEmail({
   fullName,
 }: WelcomeEmailInput): WelcomeEmailContent {
   const safeDisplayName = resolveDisplayName(fullName);
-  const greetingHtml = safeDisplayName
-    ? `Estimado/a <strong>${escapeHtml(safeDisplayName)}</strong>,`
-    : "Estimado/a cliente,";
+  const headlineHtml = safeDisplayName
+    ? `¡Hola, ${escapeHtml(safeDisplayName)}! Bienvenido/a a Confecciones Liss`
+    : "¡Hola! Bienvenido/a a Confecciones Liss";
   const greetingText = safeDisplayName
-    ? `Estimado/a ${safeDisplayName},`
-    : "Estimado/a cliente,";
+    ? `¡Hola, ${safeDisplayName}! Bienvenido/a a Confecciones Liss.`
+    : "¡Hola! Bienvenido/a a Confecciones Liss.";
 
   const supportEmail = siteConfig.emails.support;
   const businessEmail = siteConfig.emails.business;
@@ -55,126 +59,118 @@ export function buildWelcomeEmail({
   const catalogUrl = `${siteConfig.url}/catalogo`;
   const contactUrl = `${siteConfig.url}/contacto`;
 
-  const subject = "Bienvenido/a a Confecciones Liss — Tu cuenta está activa";
+  const subject = "Bienvenido/a a Confecciones Liss — Tu cuenta fue creada";
 
   const html = `<!DOCTYPE html>
 <html lang="es">
   <head>
-    <meta charset="utf-8" />
+    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="x-apple-disable-message-reformatting" />
     <title>${escapeHtml(subject)}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Alike&family=Lato:wght@400;700&family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet" />
     <style>
-      @media only screen and (max-width: 600px) {
-        .email-header,
-        .email-section,
-        .email-footer {
+      @media only screen and (max-width: 480px) {
+        .stitch-pad {
           padding-left: 20px !important;
           padding-right: 20px !important;
-        }
-        .email-title {
-          font-size: 22px !important;
-          line-height: 1.28 !important;
-        }
-        .email-cta {
-          display: block !important;
-          width: 100% !important;
-          box-sizing: border-box !important;
-          text-align: center !important;
         }
       }
     </style>
   </head>
-  <body style="margin:0;padding:0;background-color:${BRAND_COLORS.surfaceLowest};font-family:'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${BRAND_COLORS.onSurface};-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${BRAND_COLORS.surfaceLowest};">
+  <body style="margin:0;padding:0;background-color:${STITCH_TOKENS.surfaceContainer};color:${STITCH_TOKENS.onSurface};font-family:'Lato',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${STITCH_TOKENS.surfaceContainer};">
       <tr>
         <td align="center" style="padding:0;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background-color:${BRAND_COLORS.surfaceLowest};">
-            <!-- Header Full-Bleed en una sola columna (óptimo en móvil y escritorio) -->
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:448px;width:100%;background-color:${STITCH_TOKENS.surface};">
+            <!-- Encabezado institucional azul marino #143067 con el logo -->
             <tr>
-              <td class="email-header" style="background-color:${BRAND_COLORS.primary};padding:24px 28px;text-align:left;">
-                <img src="${logoUrl}" alt="Confecciones Liss" width="148" style="display:block;height:auto;max-width:148px;border:0;margin:0 0 8px 0;" />
-                <p style="margin:0;font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:${BRAND_COLORS.primaryContainer};">
-                  San Miguel · El Salvador
+              <td class="stitch-pad" align="center" style="background-color:${STITCH_TOKENS.navy};padding:32px 20px;text-align:center;">
+                <img src="${logoUrl}" alt="Emblema de Confecciones Liss" width="112" style="display:block;width:112px;height:auto;border:0;margin:0 auto 10px auto;" />
+                <p style="margin:0;font-family:'Lato',Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${STITCH_TOKENS.primaryContainer};">
+                  San Miguel · Desde 2005
                 </p>
               </td>
             </tr>
 
-            <!-- Bienvenida -->
+            <!-- Saludo y bienvenida -->
             <tr>
-              <td class="email-section" style="padding:28px 28px 24px 28px;">
-                <p style="margin:0 0 8px 0;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${BRAND_COLORS.primary};">
-                  Registro confirmado
+              <td class="stitch-pad" style="padding:32px 20px 24px 20px;">
+                <p style="margin:0 0 8px 0;font-family:'Lato',Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${STITCH_TOKENS.bronze};">
+                  Cuenta creada con Google
                 </p>
-                <h1 class="email-title" style="margin:0 0 18px 0;font-size:24px;line-height:1.25;font-weight:700;color:${BRAND_COLORS.onSurface};">
-                  Bienvenido/a a Confecciones Liss
+                <h1 style="margin:0 0 12px 0;font-family:'Alike',Georgia,'Times New Roman',serif;font-size:28px;line-height:34px;letter-spacing:-0.25px;font-weight:400;color:${STITCH_TOKENS.onSurface};">
+                  ${headlineHtml}
                 </h1>
-                <p style="margin:0 0 14px 0;font-size:16px;line-height:1.65;color:${BRAND_COLORS.onSurface};">
-                  ${greetingHtml}
-                </p>
-                <p style="margin:0 0 14px 0;font-size:16px;line-height:1.65;color:${BRAND_COLORS.onSurfaceVariant};">
-                  Su cuenta ha quedado habilitada correctamente. Desde ahora puede explorar nuestra línea de scrubs médicos, uniformes universitarios y prendas confeccionadas a la medida con altos estándares de calidad.
-                </p>
-                <p style="margin:0 0 24px 0;font-size:16px;line-height:1.65;color:${BRAND_COLORS.onSurfaceVariant};">
-                  También podrá guardar sus modelos favoritos, gestionar cotizaciones en su carrito y coordinar pedidos individuales o institucionales directamente con nuestro taller.
+                <p style="margin:0 0 24px 0;font-family:'Lato',Arial,sans-serif;font-size:15px;line-height:23px;font-weight:400;color:${STITCH_TOKENS.onSurfaceVariant};">
+                  Tu cuenta ya fue creada correctamente con Google. Nos alegra tenerte aquí: desde hoy puedes explorar nuestro catálogo de scrubs médicos y uniformes a la medida, y solicitar cotizaciones cuando lo necesites.
                 </p>
 
-                <!-- CTA único ancho completo en móvil -->
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <!-- Acción principal única -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;">
                   <tr>
-                    <td>
-                      <a href="${catalogUrl}" target="_blank" rel="noopener noreferrer" class="email-cta" style="display:inline-block;background-color:${BRAND_COLORS.primary};color:${BRAND_COLORS.onPrimary};font-size:15px;font-weight:600;line-height:1.2;text-decoration:none;padding:15px 26px;border-radius:6px;letter-spacing:0.01em;">
-                        Explorar catálogo oficial
+                    <td align="center" style="background-color:${STITCH_TOKENS.navy};border-radius:10px;">
+                      <a href="${catalogUrl}" target="_blank" rel="noopener noreferrer" style="display:block;width:100%;box-sizing:border-box;padding:16px 24px;font-family:'Lato',Arial,sans-serif;font-size:15px;line-height:20px;letter-spacing:0.2px;font-weight:700;color:${STITCH_TOKENS.onPrimary};text-decoration:none;text-align:center;">
+                        Explorar catálogo de uniformes
                       </a>
                     </td>
                   </tr>
                 </table>
-              </td>
-            </tr>
 
-            <!-- Divisor plano -->
-            <tr>
-              <td class="email-section" style="padding:0 28px;">
-                <div style="height:1px;line-height:1px;font-size:1px;background-color:${BRAND_COLORS.outlineVariant};">&nbsp;</div>
-              </td>
-            </tr>
-
-            <!-- Canales oficiales planos (sin tarjetas anidadas) -->
-            <tr>
-              <td class="email-section" style="padding:24px 28px 8px 28px;">
-                <p style="margin:0 0 16px 0;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${BRAND_COLORS.primary};">
-                  Canales oficiales de recepción por correo
-                </p>
-
-                <!-- Fila 1: Clientes y soporte -->
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid ${BRAND_COLORS.outlineVariant};">
+                <!-- Tarjeta tonal de canales de atención por correo -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${STITCH_TOKENS.surfaceContainerLow};border:1px solid ${STITCH_TOKENS.outlineVariant};border-radius:16px;margin:0 0 24px 0;">
                   <tr>
-                    <td style="padding:0 0 16px 0;">
-                      <p style="margin:0 0 4px 0;font-size:15px;font-weight:700;color:${BRAND_COLORS.onSurface};">
-                        Clientes y soporte
+                    <td style="padding:24px;">
+                      <h2 style="margin:0 0 4px 0;font-family:'Lato',Arial,sans-serif;font-size:16px;line-height:22px;font-weight:700;color:${STITCH_TOKENS.onSurface};">
+                        ¿Necesitas ayuda o una cotización?
+                      </h2>
+                      <p style="margin:0 0 16px 0;font-family:'Lato',Arial,sans-serif;font-size:13px;line-height:19px;color:${STITCH_TOKENS.onSurfaceVariant};">
+                        Escríbenos directamente al área correspondiente:
                       </p>
-                      <p style="margin:0 0 6px 0;font-size:15px;line-height:1.5;">
-                        <a href="mailto:${supportEmail}" style="color:${BRAND_COLORS.primary};font-weight:600;text-decoration:underline;display:inline-block;padding:2px 0;">${supportEmail}</a>
-                      </p>
-                      <p style="margin:0;font-size:14px;line-height:1.55;color:${BRAND_COLORS.onSurfaceVariant};">
-                        Consultas generales, asesoría de tallas, seguimiento de pedidos y atención al cliente.
-                      </p>
+
+                      <!-- Clientes y soporte -->
+                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid ${STITCH_TOKENS.outlineVariant};">
+                        <tr>
+                          <td style="padding:0 0 12px 0;">
+                            <p style="margin:0 0 4px 0;font-family:'Lato',Arial,sans-serif;font-size:15px;line-height:20px;font-weight:700;color:${STITCH_TOKENS.onSurface};">
+                              Clientes y soporte
+                            </p>
+                            <p style="margin:0 0 4px 0;font-family:'Source Code Pro',Consolas,Monaco,monospace;font-size:14px;line-height:20px;font-weight:600;word-break:break-all;">
+                              <a href="mailto:${supportEmail}" style="color:${STITCH_TOKENS.navy};text-decoration:none;">${supportEmail}</a>
+                            </p>
+                            <p style="margin:0;font-family:'Lato',Arial,sans-serif;font-size:13px;line-height:19px;color:${STITCH_TOKENS.onSurfaceVariant};">
+                              Consultas, seguimiento de pedidos y atención al cliente.
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
+
+                      <!-- Alianzas y ventas corporativas -->
+                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                        <tr>
+                          <td style="padding:12px 0 0 0;">
+                            <p style="margin:0 0 4px 0;font-family:'Lato',Arial,sans-serif;font-size:15px;line-height:20px;font-weight:700;color:${STITCH_TOKENS.onSurface};">
+                              Alianzas y ventas corporativas
+                            </p>
+                            <p style="margin:0 0 4px 0;font-family:'Source Code Pro',Consolas,Monaco,monospace;font-size:14px;line-height:20px;font-weight:600;word-break:break-all;">
+                              <a href="mailto:${businessEmail}" style="color:${STITCH_TOKENS.navy};text-decoration:none;">${businessEmail}</a>
+                            </p>
+                            <p style="margin:0;font-family:'Lato',Arial,sans-serif;font-size:13px;line-height:19px;color:${STITCH_TOKENS.onSurfaceVariant};">
+                              Proveedores, convenios institucionales y cotizaciones empresariales.
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
                     </td>
                   </tr>
                 </table>
 
-                <!-- Fila 2: Alianzas y ventas corporativas -->
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <!-- Aviso de buzón no monitoreado -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${STITCH_TOKENS.navySoft};border-radius:16px;">
                   <tr>
-                    <td style="padding:16px 0 20px 0;">
-                      <p style="margin:0 0 4px 0;font-size:15px;font-weight:700;color:${BRAND_COLORS.onSurface};">
-                        Alianzas y ventas corporativas
-                      </p>
-                      <p style="margin:0 0 6px 0;font-size:15px;line-height:1.5;">
-                        <a href="mailto:${businessEmail}" style="color:${BRAND_COLORS.primary};font-weight:600;text-decoration:underline;display:inline-block;padding:2px 0;">${businessEmail}</a>
-                      </p>
-                      <p style="margin:0;font-size:14px;line-height:1.55;color:${BRAND_COLORS.onSurfaceVariant};">
-                        Convenios institucionales, cotizaciones al mayoreo, clínicas, universidades y proveedores.
+                    <td style="padding:10px 16px;">
+                      <p style="margin:0;font-family:'Lato',Arial,sans-serif;font-size:13px;line-height:19px;color:${STITCH_TOKENS.onPrimaryContainer};">
+                        Este correo electrónico es solo informativo; <strong>${notificationsEmail}</strong> es un canal de envío que no recibe respuestas.
                       </p>
                     </td>
                   </tr>
@@ -182,19 +178,20 @@ export function buildWelcomeEmail({
               </td>
             </tr>
 
-            <!-- Pie plano en superficie suave -->
+            <!-- Pie de correo -->
             <tr>
-              <td class="email-footer" style="padding:20px 28px 28px 28px;background-color:${BRAND_COLORS.surface};border-top:1px solid ${BRAND_COLORS.outlineVariant};">
-                <p style="margin:0 0 6px 0;font-size:13px;line-height:1.55;color:${BRAND_COLORS.onSurface};font-weight:600;">
-                  Confecciones Liss · ${escapeHtml(siteConfig.address.full)}
+              <td class="stitch-pad" align="center" style="background-color:${STITCH_TOKENS.surfaceContainerLow};border-top:1px solid ${STITCH_TOKENS.outlineVariant};padding:24px 20px;text-align:center;">
+                <p style="margin:0 0 8px 0;font-family:'Lato',Arial,sans-serif;font-size:12px;line-height:16px;letter-spacing:0.4px;font-weight:700;color:${STITCH_TOKENS.onSurface};">
+                  Confecciones Liss · Taller de Uniformes y Scrubs
                 </p>
-                <p style="margin:0 0 12px 0;font-size:13px;line-height:1.55;color:${BRAND_COLORS.onSurfaceVariant};">
-                  WhatsApp: ${escapeHtml(siteConfig.phone)}<br />
-                  Horario: ${escapeHtml(siteConfig.schedule)}<br />
-                  <a href="${contactUrl}" style="color:${BRAND_COLORS.primary};font-weight:600;text-decoration:underline;display:inline-block;padding-top:4px;">Ver ubicación y contacto</a>
+                <p style="margin:0 0 8px 0;font-family:'Lato',Arial,sans-serif;font-size:13px;line-height:19px;color:${STITCH_TOKENS.onSurfaceVariant};">
+                  ${escapeHtml(siteConfig.address.full)} · ${escapeHtml(siteConfig.schedule)}
                 </p>
-                <p style="margin:0;font-size:12px;line-height:1.55;color:${BRAND_COLORS.onSurfaceVariant};">
-                  Aviso: Este correo fue enviado desde <strong>${notificationsEmail}</strong>, un canal oficial exclusivo de envío que no admite respuestas. Para atención personalizada, escriba a <a href="mailto:${supportEmail}" style="color:${BRAND_COLORS.primary};text-decoration:underline;">${supportEmail}</a> o <a href="mailto:${businessEmail}" style="color:${BRAND_COLORS.primary};text-decoration:underline;">${businessEmail}</a>.
+                <p style="margin:0 0 8px 0;font-family:'Lato',Arial,sans-serif;font-size:13px;line-height:19px;color:${STITCH_TOKENS.onSurfaceVariant};">
+                  Por favor no respondas a este mensaje. Si necesitas comunicarte con nosotros, escribe a <a href="mailto:${supportEmail}" style="color:${STITCH_TOKENS.navy};text-decoration:underline;">${supportEmail}</a> o consulta <a href="${contactUrl}" style="color:${STITCH_TOKENS.navy};text-decoration:underline;">nuestra página de contacto</a>.
+                </p>
+                <p style="margin:0;font-family:'Lato',Arial,sans-serif;font-size:12px;line-height:16px;letter-spacing:0.4px;font-weight:700;color:${STITCH_TOKENS.onSurfaceVariant};">
+                  © 2026 Confecciones Liss
                 </p>
               </td>
             </tr>
@@ -206,23 +203,23 @@ export function buildWelcomeEmail({
 </html>`;
 
   const text = [
-    "CONFECCIONES LISS — San Miguel, El Salvador",
+    "CONFECCIONES LISS — San Miguel · Desde 2005",
     "",
     greetingText,
     "",
-    "Bienvenido/a a Confecciones Liss. Su cuenta ha quedado habilitada correctamente en nuestra plataforma.",
-    `Puede explorar nuestro catálogo oficial en: ${catalogUrl}`,
+    "Tu cuenta ya fue creada correctamente con Google. Nos alegra tenerte aquí: desde hoy puedes explorar nuestro catálogo de scrubs médicos y uniformes a la medida, y solicitar cotizaciones cuando lo necesites.",
+    `Explorar catálogo de uniformes: ${catalogUrl}`,
     "",
-    "CANALES OFICIALES DE RECEPCIÓN POR CORREO:",
-    `- Clientes y soporte: ${supportEmail} (consultas, asesoría de tallas, seguimiento de pedidos y atención al cliente)`,
-    `- Alianzas y ventas corporativas: ${businessEmail} (convenios institucionales, cotizaciones al mayoreo, clínicas, universidades y proveedores)`,
+    "¿NECESITAS AYUDA O UNA COTIZACIÓN?",
+    `- Clientes y soporte: ${supportEmail} — Consultas, seguimiento de pedidos y atención al cliente.`,
+    `- Alianzas y ventas corporativas: ${businessEmail} — Proveedores, convenios institucionales y cotizaciones empresariales.`,
     "",
-    `WhatsApp: ${siteConfig.phone}`,
-    `Dirección: ${siteConfig.address.full}`,
-    `Horario: ${siteConfig.schedule}`,
-    `Más información: ${contactUrl}`,
+    `Aviso: ${notificationsEmail} es un canal exclusivo de envío que no recibe respuestas. Escríbenos a ${supportEmail} o ${businessEmail}.`,
     "",
-    `Aviso: ${notificationsEmail} es un canal oficial exclusivo de envío que no admite respuestas. Escríbanos a ${supportEmail} o ${businessEmail}.`,
+    `Confecciones Liss · Taller de Uniformes y Scrubs`,
+    `${siteConfig.address.full} · ${siteConfig.schedule}`,
+    `Contacto: ${contactUrl}`,
+    "© 2026 Confecciones Liss",
   ].join("\n");
 
   return { subject, html, text };
