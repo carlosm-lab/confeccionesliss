@@ -9,7 +9,7 @@ import {
   getProductUniversity,
   getAllProductsForSitemap,
 } from "@/lib/catalogService";
-import { toBrandedMediaUrl } from "@/lib/productShared";
+import { toBrandedMediaPath, toBrandedMediaUrl } from "@/lib/productShared";
 import { logger } from "@/lib/logger";
 import { getProductReviews } from "@/lib/reviewsService";
 import { SHIPPING_DETAILS_SV, MERCHANT_RETURN_POLICY } from "@/lib/schemas";
@@ -234,11 +234,7 @@ export default async function UniversityProductDetailPage({
         <link
           rel="preload"
           as="image"
-          href={
-            imageUrl.startsWith("http")
-              ? imageUrl
-              : `${siteConfig.url}${imageUrl}`
-          }
+          href={toBrandedMediaPath(imageUrl)}
           fetchPriority="high"
         />
       )}

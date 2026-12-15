@@ -164,15 +164,6 @@ const nextConfig = {
       },
     ];
   },
-  async rewrites() {
-    return [
-      {
-        source: "/media/:path*",
-        destination:
-          "https://cvbdqsxjfrbwovzpydng.supabase.co/storage/v1/object/public/product-images/:path*",
-      },
-    ];
-  },
   async redirects() {
     return [
       {

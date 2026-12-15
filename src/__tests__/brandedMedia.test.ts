@@ -156,20 +156,12 @@ describe("Tarea 3 — Ruta propia /media/*, rewrites, cache, proxy, SEO y fallba
     mockAllProductsForSitemap.mockResolvedValue([]);
   });
 
-  describe("1. next.config.mjs rewrites, headers, CSP, images & SSG preservation", () => {
-    it("configures /media/:path* rewrite to Supabase product-images, immutable edge headers, Rule 5 exclusion, and intact images/CSP", async () => {
+  describe("1. next.config.mjs Route Handler /media/* ownership, headers, CSP, images & SSG preservation", () => {
+    it("delegates /media/:path* to Route Handler (no external rewrite), preserves Rule 3.5 immutable edge headers, Rule 5 exclusion, and intact images/CSP", async () => {
       const nextConfigModule = await import("../../next.config.mjs");
       const nextConfig = nextConfigModule.default;
 
-      expect(typeof nextConfig.rewrites).toBe("function");
-      const rewrites = await nextConfig.rewrites();
-      expect(rewrites).toEqual([
-        {
-          source: "/media/:path*",
-          destination:
-            "https://cvbdqsxjfrbwovzpydng.supabase.co/storage/v1/object/public/product-images/:path*",
-        },
-      ]);
+      expect("rewrites" in nextConfig).toBe(false);
 
       const headers = await nextConfig.headers();
       const mediaRule = headers.find(
@@ -561,8 +553,8 @@ describe("Tarea 3 — Ruta propia /media/*, rewrites, cache, proxy, SEO y fallba
     });
   });
 
-  describe("5. Product detail pages OG, Twitter, JSON-LD & preload guard", () => {
-    it("uses toBrandedMediaUrl in og:image, twitter:image, and JSON-LD Product.image on [sector]/[id] without pointing preload link to /media/", async () => {
+  describe("5. Product detail pages OG, Twitter, JSON-LD & /media/* preload alignment", () => {
+    it("uses toBrandedMediaUrl in og:image, twitter:image, JSON-LD Product.image and /media/* in preload link on [sector]/[id]", async () => {
       const product = createProductFixture();
       const spyBySlug = vi
         .spyOn(catalogService, "getProductBySlug")
@@ -605,13 +597,16 @@ describe("Tarea 3 — Ruta propia /media/*, rewrites, cache, proxy, SEO y fallba
       const { container } = render(jsx);
 
       // React 19 hoists <link rel="preload"> to document.head
-      const preloadLinks = Array.from(
-        document.head.querySelectorAll('link[rel="preload"][as="image"]')
+      const sectorPreload = document.head.querySelector(
+        'link[rel="preload"][as="image"][href="/media/1770000-scrub.webp"]'
       );
-      expect(preloadLinks.length).toBeGreaterThanOrEqual(1);
-      for (const link of preloadLinks) {
-        expect(link.getAttribute("href")).not.toContain("/media/");
-      }
+      expect(sectorPreload).not.toBeNull();
+      const rawSupaPreloads = Array.from(
+        document.head.querySelectorAll('link[rel="preload"][as="image"]')
+      ).filter((link) =>
+        (link.getAttribute("href") ?? "").includes("supabase.co")
+      );
+      expect(rawSupaPreloads).toEqual([]);
 
       const scripts = Array.from(
         container.querySelectorAll('script[type="application/ld+json"]')
@@ -627,7 +622,7 @@ describe("Tarea 3 — Ruta propia /media/*, rewrites, cache, proxy, SEO y fallba
       spyRelated.mockRestore();
     });
 
-    it("uses toBrandedMediaUrl in og:image, twitter:image, and JSON-LD Product.image on universidades/[universidad]/[id] without pointing preload link to /media/", async () => {
+    it("uses toBrandedMediaUrl in og:image, twitter:image, JSON-LD Product.image and /media/* in preload link on universidades/[universidad]/[id]", async () => {
       const univProduct = createProductFixture({
         slug: "uniforme-enfermeria-univo",
         sector: "universitario",
@@ -673,13 +668,16 @@ describe("Tarea 3 — Ruta propia /media/*, rewrites, cache, proxy, SEO y fallba
       const { container } = render(jsx);
 
       // React 19 hoists <link rel="preload"> to document.head
-      const preloadLinks = Array.from(
-        document.head.querySelectorAll('link[rel="preload"][as="image"]')
+      const univPreload = document.head.querySelector(
+        'link[rel="preload"][as="image"][href="/media/univo-enf.webp"]'
       );
-      expect(preloadLinks.length).toBeGreaterThanOrEqual(1);
-      for (const link of preloadLinks) {
-        expect(link.getAttribute("href")).not.toContain("/media/");
-      }
+      expect(univPreload).not.toBeNull();
+      const rawSupaPreloads = Array.from(
+        document.head.querySelectorAll('link[rel="preload"][as="image"]')
+      ).filter((link) =>
+        (link.getAttribute("href") ?? "").includes("supabase.co")
+      );
+      expect(rawSupaPreloads).toEqual([]);
 
       const scripts = Array.from(
         container.querySelectorAll('script[type="application/ld+json"]')

@@ -12,7 +12,7 @@ import {
   getProductMainImage,
   getAllProductsForSitemap,
 } from "@/lib/catalogService";
-import { toBrandedMediaUrl } from "@/lib/productShared";
+import { toBrandedMediaPath, toBrandedMediaUrl } from "@/lib/productShared";
 import { logger } from "@/lib/logger";
 import { getProductReviews } from "@/lib/reviewsService";
 import { SHIPPING_DETAILS_SV, MERCHANT_RETURN_POLICY } from "@/lib/schemas";
@@ -245,16 +245,12 @@ export default async function ProductDetailPage({
 
   return (
     <>
-      {/* LCP preload: main product image — evita el warning de Next.js y mejora Core Web Vitals */}
+      {/* LCP preload: main product image — alineado a /media/* cacheado en Edge sin cookies de origen */}
       {imageUrl && (
         <link
           rel="preload"
           as="image"
-          href={
-            imageUrl.startsWith("http")
-              ? imageUrl
-              : `${siteConfig.url}${imageUrl}`
-          }
+          href={toBrandedMediaPath(imageUrl)}
           fetchPriority="high"
         />
       )}
