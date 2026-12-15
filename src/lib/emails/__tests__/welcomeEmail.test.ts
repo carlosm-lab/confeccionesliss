@@ -35,7 +35,7 @@ describe("Welcome Email template & Resend service", () => {
     global.fetch = originalFetch;
   });
 
-  it("renders executive design with official palette, PNG logo, both receiving inboxes, and no-reply notice", () => {
+  it("renders flat mobile-first executive design with official palette, PNG logo, both receiving inboxes, and no nested cards", () => {
     const { subject, html, text } = buildWelcomeEmail({
       fullName: "María López",
       email: "maria@example.com",
@@ -46,6 +46,10 @@ describe("Welcome Email template & Resend service", () => {
     expect(html).toContain("#f8f9fb");
     expect(html).toContain("#ffffff");
     expect(html).toContain("#444650");
+    expect(html).toContain("@media only screen and (max-width: 600px)");
+    expect(html).toContain("font-size:16px");
+    expect(html).not.toContain("border-radius:12px");
+    expect(html).not.toContain("border-radius:8px");
     expect(html).toContain("https://www.confeccionesliss.com/logo-white.png");
     expect(html).toContain("https://www.confeccionesliss.com/catalogo");
     expect(html).toContain("María López");
