@@ -12,6 +12,7 @@ import {
   getProductMainImage,
   getAllProductsForSitemap,
 } from "@/lib/catalogService";
+import { toBrandedMediaUrl } from "@/lib/productShared";
 import { logger } from "@/lib/logger";
 import { getProductReviews } from "@/lib/reviewsService";
 import { SHIPPING_DETAILS_SV, MERCHANT_RETURN_POLICY } from "@/lib/schemas";
@@ -94,11 +95,11 @@ export async function generateMetadata({
     product.description ||
     product.name;
   const imageUrl = getProductMainImage(product);
-  const absoluteImage = imageUrl
-    ? imageUrl.startsWith("http")
-      ? imageUrl
-      : `${siteConfig.url}${imageUrl}`
-    : undefined;
+  const brandedImage = toBrandedMediaUrl(imageUrl);
+  const absoluteImage =
+    brandedImage.startsWith("http://") || brandedImage.startsWith("https://")
+      ? brandedImage
+      : undefined;
 
   // ── Campos SEO manuales (prioridad sobre automático si no son null/empty) ──
   const seoTitle = product.seo_title?.trim() || autoTitle;
@@ -208,11 +209,11 @@ export default async function ProductDetailPage({
     product.description ||
     product.name;
   const imageUrl = getProductMainImage(product);
-  const productImageAbsolute = imageUrl
-    ? imageUrl.startsWith("http")
-      ? imageUrl
-      : `${siteConfig.url}${imageUrl}`
-    : undefined;
+  const brandedImage = toBrandedMediaUrl(imageUrl);
+  const productImageAbsolute =
+    brandedImage.startsWith("http://") || brandedImage.startsWith("https://")
+      ? brandedImage
+      : undefined;
 
   const hasRealReviews = reviewData.totalCount > 0;
 

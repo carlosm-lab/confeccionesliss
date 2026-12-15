@@ -336,34 +336,39 @@ export default function ContactoPage() {
                     </div>
                   </div>
                 ))}
-              </div>
 
-              <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs leading-relaxed text-amber-950">
-                <p className="font-semibold">
-                  Aviso sobre correos de notificaciones (
-                  <span className="font-mono">
-                    {siteConfig.emails.notifications}
-                  </span>
-                  )
-                </p>
-                <p className="mt-1 text-amber-900">
-                  La dirección{" "}
-                  <span className="font-mono font-medium">
-                    {siteConfig.emails.notifications}
-                  </span>{" "}
-                  es un canal oficial{" "}
-                  <strong>
-                    solo de envío de notificaciones que no admite respuestas
-                  </strong>
-                  . Para consultas, soporte o seguimiento de pedidos, escribe a{" "}
-                  <a
-                    href={`mailto:${siteConfig.emails.support}`}
-                    className="text-primary font-semibold underline-offset-2 hover:underline"
-                  >
-                    {siteConfig.emails.support}
-                  </a>
-                  .
-                </p>
+                <div className="flex gap-4 py-5 first:pt-0 last:pb-0">
+                  <div className="bg-primary/10 text-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-full">
+                    <Icon
+                      name="notifications_none"
+                      size={20}
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-on-surface text-sm font-bold">
+                      Aviso sobre correos de notificaciones
+                    </h3>
+                    <p className="text-on-surface mt-0.5 text-sm font-medium break-all">
+                      {siteConfig.emails.notifications}
+                    </p>
+                    <p className="text-on-surface-variant mt-0.5 text-xs leading-relaxed">
+                      Canal oficial{" "}
+                      <strong className="text-on-surface font-semibold">
+                        solo de envío de notificaciones que no admite respuestas
+                      </strong>
+                      . Para consultas, soporte o seguimiento de pedidos,
+                      escribe a{" "}
+                      <a
+                        href={`mailto:${siteConfig.emails.support}`}
+                        className="text-primary font-semibold break-all hover:underline"
+                      >
+                        {siteConfig.emails.support}
+                      </a>
+                      .
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -426,34 +431,6 @@ export default function ContactoPage() {
                     </div>
                   </a>
                 ))}
-              </div>
-
-              <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs leading-relaxed text-amber-950">
-                <p className="font-semibold">
-                  Aviso sobre correos de notificaciones (
-                  <span className="font-mono">
-                    {siteConfig.emails.notifications}
-                  </span>
-                  )
-                </p>
-                <p className="mt-1 text-amber-900">
-                  La dirección{" "}
-                  <span className="font-mono font-medium">
-                    {siteConfig.emails.notifications}
-                  </span>{" "}
-                  es un canal oficial{" "}
-                  <strong>
-                    solo de envío de notificaciones que no admite respuestas
-                  </strong>
-                  . Para consultas, soporte o seguimiento de pedidos, escribe a{" "}
-                  <a
-                    href={`mailto:${siteConfig.emails.support}`}
-                    className="text-primary font-semibold underline-offset-2 hover:underline"
-                  >
-                    {siteConfig.emails.support}
-                  </a>
-                  .
-                </p>
               </div>
             </div>
 

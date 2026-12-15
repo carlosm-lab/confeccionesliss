@@ -21,6 +21,7 @@ function getRenderedSrc(img: HTMLElement): string {
 describe("ResilientImage", () => {
   const originSrc =
     "https://cvbdqsxjfrbwovzpydng.supabase.co/storage/v1/object/public/product-images/scrub-azul.webp";
+  const brandedOriginPath = "/media/scrub-azul.webp";
 
   beforeEach(() => {
     resetOptimizationCircuitBreakerForTesting();
@@ -79,7 +80,7 @@ describe("ResilientImage", () => {
     fireEvent.error(initialImg);
 
     const fallbackImg = screen.getByRole("img", { name: "Gabacha clínica" });
-    expect(fallbackImg.getAttribute("src")).toBe(originSrc);
+    expect(getRenderedSrc(fallbackImg)).toBe(brandedOriginPath);
     expect(fallbackImg.getAttribute("srcset")).toBeNull();
     expect(fallbackImg).toHaveClass("object-cover", "object-center");
     expect(fallbackImg).toHaveAttribute("width", "400");
@@ -134,7 +135,7 @@ describe("ResilientImage", () => {
     );
 
     const secondImg = screen.getByRole("img", { name: "Segundo uniforme" });
-    expect(secondImg.getAttribute("src")).toBe(secondOriginSrc);
+    expect(getRenderedSrc(secondImg)).toBe("/media/bata-blanca.webp");
     expect(secondImg.getAttribute("srcset")).toBeNull();
   });
 
@@ -198,14 +199,14 @@ describe("ResilientImage", () => {
       />
     );
 
-    // 1. Proxy /_next/image fails -> swaps to direct origin src
+    // 1. Proxy /_next/image fails -> swaps to branded /media/* origin path
     fireEvent.error(screen.getByRole("img", { name: "Uniforme con respaldo" }));
     await waitFor(() => {
       expect(getOptimizationFallbackSnapshot()).toBe(true);
     });
     expect(
       getRenderedSrc(screen.getByRole("img", { name: "Uniforme con respaldo" }))
-    ).toBe(originSrc);
+    ).toBe(brandedOriginPath);
     expect(onErrorSpy).not.toHaveBeenCalled();
 
     // 2. Direct origin fails -> swaps to fallbackSrc
@@ -240,22 +241,18 @@ describe("ResilientImage", () => {
       />
     );
 
-    // 1. Proxy error -> switches to direct origin
+    // 1. Proxy error -> switches to branded /media/* origin path
     fireEvent.error(screen.getByRole("img", { name: "Uniforme sin respaldo" }));
     expect(
-      screen
-        .getByRole("img", { name: "Uniforme sin respaldo" })
-        .getAttribute("src")
-    ).toBe(originSrc);
+      getRenderedSrc(screen.getByRole("img", { name: "Uniforme sin respaldo" }))
+    ).toBe(brandedOriginPath);
     expect(onErrorSpy).not.toHaveBeenCalled();
 
     // 2. Direct origin error -> terminal failure fires caller onError once
     fireEvent.error(screen.getByRole("img", { name: "Uniforme sin respaldo" }));
     expect(
-      screen
-        .getByRole("img", { name: "Uniforme sin respaldo" })
-        .getAttribute("src")
-    ).toBe(originSrc);
+      getRenderedSrc(screen.getByRole("img", { name: "Uniforme sin respaldo" }))
+    ).toBe(brandedOriginPath);
     expect(onErrorSpy).toHaveBeenCalledTimes(1);
   });
 

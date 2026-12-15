@@ -128,6 +128,14 @@ const nextConfig = {
         ],
       },
       {
+        // 3.5. Imágenes públicas del catálogo bajo ruta propia de marca (/media/* -> Supabase Storage)
+        source: '/media/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, s-maxage=31536000, immutable' },
+          { key: 'X-Robots-Tag', value: 'all' },
+        ],
+      },
+      {
         // 4. Rutas dinámicas / privadas / interactivas (evitar cache por completo)
         source: '/(admin|cuenta|api|auth)/:path*',
         headers: [
@@ -141,7 +149,7 @@ const nextConfig = {
       },
       {
         // 5. Rutas públicas (SSG optimizado para CDNs y navegadores) — Next.js maneja Cache-Control para no romper ISR
-        source: '/((?!admin|cuenta|api|auth|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|eot|otf|css|js|map)).*)',
+        source: '/((?!admin|cuenta|api|auth|media|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|eot|otf|css|js|map)).*)',
         headers: [
           ...alwaysOnHeaders,
           ...securityHeaders,
@@ -153,6 +161,15 @@ const nextConfig = {
         headers: [
           { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
         ],
+      },
+    ];
+  },
+  async rewrites() {
+    return [
+      {
+        source: "/media/:path*",
+        destination:
+          "https://cvbdqsxjfrbwovzpydng.supabase.co/storage/v1/object/public/product-images/:path*",
       },
     ];
   },

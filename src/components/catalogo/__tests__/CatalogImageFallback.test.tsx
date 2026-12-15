@@ -107,7 +107,7 @@ describe("CatalogProductCard image fallback integration", () => {
     });
 
     const recoveredImg = screen.getByRole("img", { name: firstProduct.name });
-    expect(recoveredImg.getAttribute("src")).toBe(firstProduct.images![0]);
+    expect(getRenderedSrc(recoveredImg)).toBe("/media/scrub-antifluido.webp");
     expect(recoveredImg.getAttribute("srcset")).toBeNull();
     expect(recoveredImg).toHaveAttribute("data-nimg", "fill");
     expect(recoveredImg).toHaveClass("object-cover", "object-center");
@@ -120,7 +120,7 @@ describe("CatalogProductCard image fallback integration", () => {
     );
 
     const secondImg = screen.getByRole("img", { name: secondProduct.name });
-    expect(secondImg.getAttribute("src")).toBe(secondProduct.images![0]);
+    expect(getRenderedSrc(secondImg)).toBe("/media/gabacha-blanca.webp");
     expect(secondImg.getAttribute("srcset")).toBeNull();
   });
 

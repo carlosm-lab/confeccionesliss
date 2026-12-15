@@ -2,6 +2,7 @@ import { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 import { env } from "@/env";
 import { getAllProductsForSitemap } from "@/lib/catalogService";
+import { toBrandedMediaUrl } from "@/lib/productShared";
 import { CATEGORIES } from "@/data/categories";
 import { SERVICE_PAGES } from "@/data/services";
 import type { Sector } from "@/data/types";
@@ -190,6 +191,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const UNIVERSITY_SLUGS = ["univo", "ieproes", "ugb", "unab", "ues", "uma"];
   const UNIVERSITY_SLUGS_SET = new Set(UNIVERSITY_SLUGS);
 
+  const getSitemapImages = (mainImg?: string | null): string[] | undefined => {
+    if (!mainImg) return undefined;
+    const branded = toBrandedMediaUrl(mainImg);
+    if (!branded.startsWith("https://") && !branded.startsWith("http://")) {
+      return undefined;
+    }
+    const xmlSafeUrl = branded
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    return [xmlSafeUrl];
+  };
+
   // Páginas de productos individuales (desde Supabase)
   // Los productos universitarios (sector = "universitario") van a /universidades/[universidad]/[slug]
   // El resto va a /catalogo/[sector]/[slug]
@@ -206,12 +220,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           Boolean(CATEGORIES[p.sector as Sector]) &&
           isCatalogSectorEnabled(p.sector, env.NODE_ENV)
       )
-      .map((p) => ({
-        url: `${siteConfig.url}/catalogo/${p.sector}/${p.slug}`,
-        lastModified: p.updated_at ? new Date(p.updated_at) : now,
-        changeFrequency: "weekly" as const,
-        priority: 0.75,
-      }));
+      .map((p) => {
+        const images = getSitemapImages(p.mainImage);
+        return {
+          url: `${siteConfig.url}/catalogo/${p.sector}/${p.slug}`,
+          lastModified: p.updated_at ? new Date(p.updated_at) : now,
+          changeFrequency: "weekly" as const,
+          priority: 0.75,
+          ...(images ? { images } : {}),
+        };
+      });
 
     // Productos universitarios — ruta: /catalogo/universidades/[universidad]/[slug]
     universityProductPages = products
@@ -221,12 +239,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           typeof p.university === "string" &&
           UNIVERSITY_SLUGS_SET.has(p.university)
       )
-      .map((p) => ({
-        url: `${siteConfig.url}/catalogo/universidades/${p.university}/${p.slug}`,
-        lastModified: p.updated_at ? new Date(p.updated_at) : now,
-        changeFrequency: "weekly" as const,
-        priority: 0.8,
-      }));
+      .map((p) => {
+        const images = getSitemapImages(p.mainImage);
+        return {
+          url: `${siteConfig.url}/catalogo/universidades/${p.university}/${p.slug}`,
+          lastModified: p.updated_at ? new Date(p.updated_at) : now,
+          changeFrequency: "weekly" as const,
+          priority: 0.8,
+          ...(images ? { images } : {}),
+        };
+      });
   } catch {
     // Si Supabase no está disponible en build time, omitir productos del sitemap
     logger.warn("[sitemap] Could not fetch products for sitemap");

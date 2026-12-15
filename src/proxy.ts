@@ -197,7 +197,8 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/admin/") ||
     pathname.startsWith("/auth/") ||
     pathname.startsWith("/_next/") ||
-    pathname.startsWith("/api/");
+    pathname.startsWith("/api/") ||
+    pathname.startsWith("/media/");
 
   // ── 0. KILLSWITCH ────────────────────────────────────────────
   // Solo verificar en producción y para rutas que no son siempre permitidas
@@ -211,7 +212,11 @@ export async function proxy(request: NextRequest) {
 
   // ── 1. HOME_ONLY mode ────────────────────────────────────────
   if (env.NEXT_PUBLIC_HOME_ONLY === "true") {
-    if (pathname !== "/" && pathname !== "/links") {
+    if (
+      pathname !== "/" &&
+      pathname !== "/links" &&
+      !pathname.startsWith("/media/")
+    ) {
       url.pathname = "/";
       return NextResponse.redirect(url, 307);
     }
@@ -382,6 +387,6 @@ export const config = {
      * - favicon, logo, icon, apple-icon
      * - Archivos con extensiones de asset (png, jpg, webp, svg, css, js, xml, txt)
      */
-    "/((?!api|_next/static|_next/image|favicon.ico|logo.png|icon.png|apple-icon.png|.*\\.png|.*\\.jpg|.*\\.webp|.*\\.svg|.*\\.css|.*\\.js|.*\\.xml|.*\\.txt).*)",
+    "/((?!api|media|_next/static|_next/image|favicon.ico|logo.png|icon.png|apple-icon.png|.*\\.png|.*\\.jpg|.*\\.webp|.*\\.svg|.*\\.css|.*\\.js|.*\\.xml|.*\\.txt).*)",
   ],
 };

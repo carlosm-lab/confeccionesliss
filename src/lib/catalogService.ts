@@ -343,13 +343,16 @@ export async function getAllProductsForSitemap(): Promise<
     university: string | null;
     updated_at: string | null;
     category: string | null;
+    mainImage?: string | null;
   }[]
 > {
   const supabase = createServerClient(["products"]);
 
   const { data, error } = await supabase
     .from("products")
-    .select("slug, sector, category, updated_at, categories(name, catalog)")
+    .select(
+      "slug, sector, category, updated_at, image_path, images, categories(name, catalog)"
+    )
     .eq("is_active", true)
     .not("slug", "is", null);
 
@@ -364,6 +367,8 @@ export async function getAllProductsForSitemap(): Promise<
       sector: string | null;
       category: string | null;
       updated_at: string | null;
+      image_path: string | null;
+      images: string[] | null;
       categories:
         | { name: string; catalog: string }
         | { name: string; catalog: string }[]
@@ -387,12 +392,18 @@ export async function getAllProductsForSitemap(): Promise<
     if (cleanSlug.includes("/")) {
       cleanSlug = cleanSlug.split("/").pop() || cleanSlug;
     }
+    const mainImage =
+      sharedGetProductMainImage({
+        images: r.images,
+        image_path: r.image_path,
+      }) || null;
     return {
       slug: cleanSlug,
       sector: university ? "universitario" : (sectorVal ?? "scrubs"),
       university,
       updated_at: r.updated_at,
       category: r.category ?? null,
+      mainImage,
     };
   });
 }

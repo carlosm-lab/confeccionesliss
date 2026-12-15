@@ -19,6 +19,7 @@ import {
   subscribeOptimizationFallback,
   syncCircuitBreakerFromStorage,
 } from "@/lib/imageFallback";
+import { toBrandedMediaPath } from "@/lib/productShared";
 
 interface ResilientImageProps extends ImageProps {
   /** Optional secondary image URL if both /_next/image AND direct origin src fail. */
@@ -85,8 +86,14 @@ export const ResilientImage = forwardRef<HTMLImageElement, ResilientImageProps>(
       failedOriginSrc === normalizedSrc
     );
 
+    const originFallbackSrc =
+      typeof src === "string" ? toBrandedMediaPath(src) : src;
     const effectiveSrc =
-      isUsingSecondaryFallback && fallbackSrc ? fallbackSrc : src;
+      isUsingSecondaryFallback && fallbackSrc
+        ? fallbackSrc
+        : isUsingOriginFallback
+          ? originFallbackSrc
+          : src;
     const effectiveUnoptimized =
       isUsingOriginFallback || isUsingSecondaryFallback;
 
