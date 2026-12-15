@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { buildWebPageSchema, buildBreadcrumbSchema } from "@/lib/schemas";
 import LegalArticleReader from "@/components/legal/LegalArticleReader";
-import LegalHubBackground from "@/components/legal/LegalHubBackground";
 import Link from "next/link";
 import { Section, Hr, P, LegalFootnote } from "@/components/legal/LegalContent";
 
@@ -31,7 +30,14 @@ export const metadata: Metadata = {
       "Política de comunicaciones de Confecciones Liss: WhatsApp, redes sociales, horarios de atención, conductas prohibidas y validez de acuerdos digitales.",
     creator: siteConfig.twitterHandle,
   },
-  robots: { index: false, follow: true },
+  robots: {
+    index: false,
+    follow: true,
+    googleBot: {
+      index: false,
+      follow: true,
+    },
+  },
   other: {
     publisher: siteConfig.name,
   },
@@ -72,13 +78,6 @@ export default function PoliticaComunicacionesPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      {/* Hub background — only shown on desktop where the blur overlay exists. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden select-none lg:block"
-      >
-        <LegalHubBackground animated={false} />
-      </div>
 
       <LegalArticleReader
         title="Política de Comunicaciones Comerciales (WhatsApp, Redes Sociales y Canales Digitales Oficiales)"
@@ -448,6 +447,59 @@ export default function PoliticaComunicacionesPage() {
             atención, las conductas prohibidas y las causales de terminación de
             la comunicación establecidas en los artículos correspondientes.
           </P>
+          <P>
+            3.7 <strong>CORREOS ELECTRÓNICOS OFICIALES.</strong> Confecciones
+            Liss habilita y diferencia exclusivamente las siguientes direcciones
+            institucionales bajo su dominio oficial según la naturaleza de cada
+            gestión:
+          </P>
+          <div style={{ paddingLeft: "1.5rem" }}>
+            <P>
+              a) <strong>Atención a clientes y soporte:</strong>{" "}
+              <a
+                href="mailto:soporte@confeccionesliss.com"
+                className="text-blue-600 hover:underline"
+              >
+                soporte@confeccionesliss.com
+              </a>{" "}
+              — canal oficial para consultas generales, soporte al consumidor,
+              dudas sobre pedidos, devoluciones, disputas, términos y ejercicio
+              de derechos sobre datos personales.
+            </P>
+            <P>
+              b) <strong>Alianzas, proveedores y corporativo:</strong>{" "}
+              <a
+                href="mailto:negocios@confeccionesliss.com"
+                className="text-blue-600 hover:underline"
+              >
+                negocios@confeccionesliss.com
+              </a>{" "}
+              — canal oficial para propuestas comerciales, alianzas
+              estratégicas, proveedores, relaciones institucionales y ventas
+              corporativas o al mayoreo.
+            </P>
+            <P>
+              c) <strong>Notificaciones automáticas (solo envío):</strong>{" "}
+              <span className="font-semibold">
+                notificaciones@confeccionesliss.com
+              </span>{" "}
+              — canal oficial{" "}
+              <strong>
+                exclusivamente de envío de notificaciones automáticas o
+                informativas que no admite respuestas (no-reply)
+              </strong>
+              . Los mensajes enviados a esta dirección no son monitoreados ni
+              atendidos; cualquier consulta o solicitud de atención deberá
+              dirigirse a{" "}
+              <a
+                href="mailto:soporte@confeccionesliss.com"
+                className="text-blue-600 hover:underline"
+              >
+                soporte@confeccionesliss.com
+              </a>
+              .
+            </P>
+          </div>
         </Section>
         <Hr />
 
@@ -535,8 +587,8 @@ export default function PoliticaComunicacionesPage() {
               marginBottom: "0.75rem",
             }}
           >
-            Lunes a Sábado: 8:00 AM – 5:00 PM (hora oficial de El Salvador,
-            UTC-6)
+            Lunes a Viernes, 8:00 a.m. – 5:00 p.m. · Sábados, 8:00 a.m. – 12:00
+            p.m. (hora oficial de El Salvador, UTC-6)
           </div>
           <P>
             5.2 Los mensajes recibidos fuera del horario de atención establecido
@@ -1316,6 +1368,32 @@ export default function PoliticaComunicacionesPage() {
             <span style={{ fontWeight: "600" }}>Contacto del Encargado:</span>
             <span>+503 7329-4499 (mediación y conflictos)</span>
 
+            <span style={{ fontWeight: "600" }}>Correo de soporte:</span>
+            <a
+              href="mailto:soporte@confeccionesliss.com"
+              className="text-blue-600 hover:underline"
+            >
+              soporte@confeccionesliss.com
+            </a>
+
+            <span style={{ fontWeight: "600" }}>
+              Correo de negocios y alianzas:
+            </span>
+            <a
+              href="mailto:negocios@confeccionesliss.com"
+              className="text-blue-600 hover:underline"
+            >
+              negocios@confeccionesliss.com
+            </a>
+
+            <span style={{ fontWeight: "600" }}>
+              Notificaciones (no-reply):
+            </span>
+            <span>
+              notificaciones@confeccionesliss.com (solo envío, no admite
+              respuestas; consultas a soporte@confeccionesliss.com)
+            </span>
+
             <span style={{ fontWeight: "600" }}>
               Política de Comunicaciones:
             </span>
@@ -1384,7 +1462,8 @@ export default function PoliticaComunicacionesPage() {
             <strong>Dirección:</strong> Barrio La Merced, 5ª Calle Poniente y 1ª
             Avenida Sur, Casa #402, San Miguel, El Salvador.
             <br />
-            <strong>Horario:</strong> Lunes a Sábado, 8:00 AM – 5:00 PM
+            <strong>Horario:</strong> Lunes a Viernes, 8:00 a.m. – 5:00 p.m. ·
+            Sábados, 8:00 a.m. – 12:00 p.m.
             <br />
             <strong>Vigente desde su publicación — Versión:</strong> Junio 2026
           </div>

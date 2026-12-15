@@ -256,18 +256,26 @@ export default function AdminProductsPage() {
           if (notifError) throw notifError;
 
           if (notif?.id) {
-            const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL;
-            const session = (await supabase.auth.getSession()).data.session;
-            fetch(`${supabaseUrl}/functions/v1/send-push`, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${session?.access_token ?? ""}`,
-              },
-              body: JSON.stringify({ notification_id: notif.id }),
-            }).catch(() => {
-              /* silencioso — push best-effort */
-            });
+            const {
+              data: { user: verifiedUser },
+            } = await supabase.auth.getUser();
+
+            if (verifiedUser && verifiedUser.app_metadata?.role === "admin") {
+              const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL;
+              const session = (await supabase.auth.getSession()).data.session;
+              if (session?.access_token) {
+                fetch(`${supabaseUrl}/functions/v1/send-push`, {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${session.access_token}`,
+                  },
+                  body: JSON.stringify({ notification_id: notif.id }),
+                }).catch(() => {
+                  /* silencioso — push best-effort */
+                });
+              }
+            }
           }
         } catch (notifErr) {
           logger.error("Error creando notificación de producto:", notifErr);

@@ -49,7 +49,7 @@ export default function PublicNotFound() {
           </div>
 
           <a
-            href="https://wa.me/50378063903"
+            href="https://wa.me/50373317181"
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary hover:text-primary/80 inline-flex items-center gap-1 font-sans text-sm font-semibold transition hover:underline"

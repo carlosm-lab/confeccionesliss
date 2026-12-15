@@ -1,7 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import Script from "next/script";
+import {
+  COOKIE_CONSENT_STORAGE_KEY,
+  COOKIE_CONSENT_UPDATED_EVENT,
+  readCookieConsent,
+} from "@/lib/cookieConsent";
 
 interface GoogleCustomerReviewsOptInProps {
   merchantId?: number;
@@ -10,6 +15,34 @@ interface GoogleCustomerReviewsOptInProps {
   deliveryCountry?: string;
   estimatedDeliveryDate: string; // YYYY-MM-DD
   products?: Array<{ gtin: string }>;
+}
+
+function subscribeToAnalyticsConsent(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") {
+    return () => {};
+  }
+
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === COOKIE_CONSENT_STORAGE_KEY) {
+      onStoreChange();
+    }
+  };
+
+  window.addEventListener(COOKIE_CONSENT_UPDATED_EVENT, onStoreChange);
+  window.addEventListener("storage", handleStorage);
+
+  return () => {
+    window.removeEventListener(COOKIE_CONSENT_UPDATED_EVENT, onStoreChange);
+    window.removeEventListener("storage", handleStorage);
+  };
+}
+
+function getAnalyticsConsentSnapshot(): boolean {
+  return readCookieConsent().analytics;
+}
+
+function getAnalyticsConsentServerSnapshot(): boolean {
+  return false;
 }
 
 export function GoogleCustomerReviewsOptIn({
@@ -21,9 +54,16 @@ export function GoogleCustomerReviewsOptIn({
   products,
 }: GoogleCustomerReviewsOptInProps) {
   const isRenderedRef = useRef(false);
+  const hasAnalyticsConsent = useSyncExternalStore(
+    subscribeToAnalyticsConsent,
+    getAnalyticsConsentSnapshot,
+    getAnalyticsConsentServerSnapshot
+  );
 
   useEffect(() => {
-    if (!orderId || !email || !estimatedDeliveryDate) {
+    if (!hasAnalyticsConsent || !orderId || !email || !estimatedDeliveryDate) {
+      isRenderedRef.current = false;
+      window.renderOptIn = undefined;
       return;
     }
 
@@ -65,6 +105,7 @@ export function GoogleCustomerReviewsOptIn({
       renderSurvey();
     }
   }, [
+    hasAnalyticsConsent,
     merchantId,
     orderId,
     email,
@@ -73,7 +114,7 @@ export function GoogleCustomerReviewsOptIn({
     products,
   ]);
 
-  if (!orderId || !email || !estimatedDeliveryDate) {
+  if (!hasAnalyticsConsent || !orderId || !email || !estimatedDeliveryDate) {
     return null;
   }
 

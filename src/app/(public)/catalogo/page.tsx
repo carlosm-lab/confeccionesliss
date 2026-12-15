@@ -4,6 +4,7 @@ import { siteConfig } from "@/config/site";
 import { getProductCountsBySector } from "@/lib/catalogService";
 import { OffersReadTracker } from "@/components/ui/OffersReadTracker";
 import { buildBreadcrumbSchema } from "@/lib/schemas";
+import { isCatalogSectorEnabled } from "@/config/catalogs";
 
 const PAGE_URL = `${siteConfig.url}/catalogo`;
 const PAGE_TITLE = "Catálogo de Uniformes por Categoría";
@@ -43,8 +44,8 @@ export const metadata: Metadata = {
 export default async function CatalogoPage() {
   // Fetch product counts from Supabase server-side
   const productCounts = await getProductCountsBySector();
-  const totalProducts = Object.values(productCounts).reduce(
-    (sum, n) => sum + n,
+  const totalProducts = Object.entries(productCounts).reduce(
+    (sum, [sector, n]) => (isCatalogSectorEnabled(sector) ? sum + n : sum),
     0
   );
 

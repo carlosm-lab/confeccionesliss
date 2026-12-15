@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { buildWebPageSchema, buildBreadcrumbSchema } from "@/lib/schemas";
 import LegalArticleReader from "@/components/legal/LegalArticleReader";
-import LegalHubBackground from "@/components/legal/LegalHubBackground";
 import Link from "next/link";
 import {
   Section,
@@ -39,7 +38,14 @@ export const metadata: Metadata = {
       "Condiciones de uso de fotografías de Confecciones Liss: captación de imágenes de prendas, consentimiento de modelos y protección de derechos visuales.",
     creator: siteConfig.twitterHandle,
   },
-  robots: { index: false, follow: true },
+  robots: {
+    index: false,
+    follow: true,
+    googleBot: {
+      index: false,
+      follow: true,
+    },
+  },
   other: {
     publisher: siteConfig.name,
   },
@@ -80,12 +86,6 @@ export default function FotografiaPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden select-none lg:block"
-      >
-        <LegalHubBackground animated={false} />
-      </div>
 
       <LegalArticleReader
         title="Política de Fotografía, Uso de Imagen y Derechos"
@@ -890,7 +890,8 @@ export default function FotografiaPage() {
             <strong>Dirección:</strong> Barrio La Merced, 5ª Calle Poniente y 1ª
             Avenida Sur, Casa #402, San Miguel, El Salvador.
             <br />
-            <strong>Horario:</strong> Lunes a Sábado, 8:00 AM – 5:00 PM
+            <strong>Horario:</strong> Lunes a Viernes, 8:00 a.m. – 5:00 p.m. ·
+            Sábados, 8:00 a.m. – 12:00 p.m.
             <br />
             <strong>Vigente desde su publicación — Versión: Junio 2026</strong>
           </div>

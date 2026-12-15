@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { buildWebPageSchema, buildBreadcrumbSchema } from "@/lib/schemas";
 import LegalArticleReader from "@/components/legal/LegalArticleReader";
-import LegalHubBackground from "@/components/legal/LegalHubBackground";
 import Link from "next/link";
 import { Section, Hr, P, Ul } from "@/components/legal/LegalContent";
 
@@ -33,7 +32,14 @@ export const metadata: Metadata = {
       "Política de resolución de disputas de Confecciones Liss: etapas de mediación, plazos de reclamos, validez de acuerdos y la jurisdicción en El Salvador.",
     creator: siteConfig.twitterHandle,
   },
-  robots: { index: false, follow: true },
+  robots: {
+    index: false,
+    follow: true,
+    googleBot: {
+      index: false,
+      follow: true,
+    },
+  },
   other: {
     publisher: siteConfig.name,
   },
@@ -74,12 +80,6 @@ export default function DisputasPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden select-none lg:block"
-      >
-        <LegalHubBackground animated={false} />
-      </div>
 
       <LegalArticleReader
         title="Política de Resolución de Disputas"
@@ -285,7 +285,8 @@ export default function DisputasPage() {
                 +503 7331-7181
               </a>
               <br />
-              <strong>Disponible:</strong> Lunes a Sábado, 8:00 AM – 5:00 PM
+              <strong>Disponible:</strong> Lunes a Viernes, 8:00 a.m. – 5:00
+              p.m. · Sábados, 8:00 a.m. – 12:00 p.m.
             </P>
           </div>
           <P>
@@ -957,6 +958,7 @@ export default function DisputasPage() {
             items={[
               "— Directorio de canales: https://www.confeccionesliss.com/links",
               "— WhatsApp oficial de atención: +503 7331-7181",
+              "— Correo de soporte y disputas: soporte@confeccionesliss.com",
               "— Encargado de Comunicaciones: Carlos José Molina Villacorta",
               "— Canal de Escalamiento del Encargado: +503 7329-4499",
               "— Marco normativo completo: https://www.confeccionesliss.com/legal",

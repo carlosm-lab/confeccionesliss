@@ -2,13 +2,12 @@
 // CHANGELOG DATA — src/data/changelog.ts
 // ─────────────────────────────────────────────────────────────────────────────
 // Fuente única de verdad del historial de cambios públicos del proyecto.
-// Importado en updates/page.tsx (Server Component) y pasado como prop a
-// UpdatesPageClient para garantizar SSG real — Google indexa el HTML completo.
+// Importado en updates/page.tsx y pasado como prop a UpdatesPageClient.
 //
 // ⚠ REGLA DE CONTENIDO — LEER ANTES DE AGREGAR ENTRADAS:
-// Este changelog es público, indexado por Google, y accesible para cualquier
-// visitante. Las descripciones deben ser generales, limpias y enfocadas en la
-// funcionalidad y experiencia de usuario.
+// Este historial es público y accesible para cualquier visitante.
+// Las descripciones deben ser generales, limpias y enfocadas en la
+// funcionalidad y experiencia de usuario, sin detalles técnicos internos.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type ChangeCategory =
@@ -61,7 +60,7 @@ export const CHANGELOG: VersionGroup[] = [
         category: "fix",
         title: "Animación de cálculo localizada y no invasiva",
         description:
-          "Se implementó un spinner interno localizado dentro del bloque de costo de entrega que simula el cálculo durante 900ms antes de revelar la tarifa, evitando la desaparición o recarga de los demás campos del formulario.",
+          "Se implementó un indicador visual localizado dentro del bloque de costo de entrega que muestra el cálculo antes de revelar la tarifa, evitando la desaparición o recarga de los demás campos del formulario.",
       },
       {
         id: "e-171",
@@ -84,7 +83,7 @@ export const CHANGELOG: VersionGroup[] = [
         id: "e-173",
         date: "2026-07-19",
         category: "fix",
-        title: "Inclusión de datos de entrega y destinatario en checkout",
+        title: "Inclusión de datos de entrega y destinatario en el pedido",
         description:
           "Se garantizó que el nombre del destinatario, números de teléfono y dirección completa (colonia, calle, polígono, número y punto de referencia) se adjunten correctamente al mensaje de WhatsApp cuando la orden se procesa desde el carrito.",
       },
@@ -116,9 +115,9 @@ export const CHANGELOG: VersionGroup[] = [
         id: "e-167",
         date: "2026-07-19",
         category: "a11y",
-        title: "Bloqueo de scroll detrás de modales abiertos",
+        title: "Bloqueo de desplazamiento de fondo en ventanas emergentes",
         description:
-          "Se integró el hook useBodyScrollLock en los modales de visualización de imágenes, formularios de entrega y diálogos de confirmación del panel de administración para evitar el desplazamiento no deseado del fondo al interactuar con ellos.",
+          "Se mejoró el comportamiento de las galerías de imágenes, formularios de entrega y ventanas de confirmación para evitar que la página de fondo se desplace al interactuar con ellos.",
       },
       {
         id: "e-168",
@@ -133,130 +132,125 @@ export const CHANGELOG: VersionGroup[] = [
   {
     version: "v1.4.1",
     label:
-      "Rendimiento Móvil PageSpeed 95+ · Carga Paralela · HTTP Link Preload",
+      "Mayor Velocidad en Móviles · Carga Rápida de Portada · Fluidez Visual",
     dateRange: "14 de julio de 2026",
     entries: [
       {
         id: "e-160",
         date: "2026-07-14",
         category: "perf",
-        title:
-          "Optimización integral de carga y renderizado móvil (PageSpeed 95+)",
+        title: "Optimización integral de carga y fluidez en teléfonos móviles",
         description:
-          "Se resolvió la variabilidad en los análisis de rendimiento móvil retrasando el procesamiento de eventos interactivos no críticos y eliminando llamadas redundantes en el hilo principal.",
+          "Se mejoró la estabilidad y rapidez de respuesta en dispositivos móviles priorizando el contenido visible y agilizando la interacción desde el primer segundo.",
       },
       {
         id: "e-161",
         date: "2026-07-14",
         category: "perf",
-        title:
-          "Paralelización de consultas asíncronas en el servidor (TTFB mínimo)",
+        title: "Carga simultánea de productos destacados y reseñas en portada",
         description:
-          "Se optimizó la obtención de datos en la página de inicio agrupando las consultas a la base de datos de productos destacados y las reseñas de clientes a través de solicitudes concurrentes, reduciendo el tiempo de respuesta inicial del servidor (TTFB) a solo 10ms.",
+          "Se optimizó la presentación inicial de productos destacados y reseñas de clientes para que aparezcan de forma simultánea y prácticamente instantánea al abrir la tienda.",
       },
       {
         id: "e-162",
         date: "2026-07-14",
         category: "perf",
-        title: "Montaje perezoso y asíncrono para el carrusel de imágenes",
+        title: "Carga bajo demanda en el carrusel de portada",
         description:
-          "Se rediseñó el carrusel del Hero para posponer su inicialización y carga de imágenes secundarias hasta que se detecte una interacción directa (hover o toque) por parte del usuario, evitando transferencias innecesarias de datos al cargar la página.",
+          "Se optimizó el carrusel principal para cargar las imágenes secundarias únicamente cuando el visitante interactúa con ellas, ahorrando datos móviles y acelerando la apertura inicial.",
       },
       {
         id: "e-163",
         date: "2026-07-14",
         category: "perf",
-        title: "Remoción de dependencias CSS estáticas bloqueantes",
+        title: "Simplificación visual de estados de carga",
         description:
-          "Se retiró la hoja de estilos sintonizada para pre-hidratación de esqueletos de carga que bloqueaba el renderizado inicial, migrando todo el estilo de carga a transiciones fluidas de Tailwind CSS nativas.",
+          "Se optimizaron las transiciones y pantallas de espera durante la carga para ofrecer una aparición más limpia, ligera y sin bloqueos visuales.",
       },
       {
         id: "e-164",
         date: "2026-07-14",
         category: "perf",
-        title: "Precarga acelerada por cabeceras HTTP Link",
+        title: "Priorización de imagen principal en móviles",
         description:
-          "Se configuró el servidor para enviar instrucciones de precarga de la imagen de portada móvil en los primeros bytes de la conexión TCP, logrando que el navegador descargue el recurso LCP de inmediato sin esperar a procesar el HTML completo.",
+          "Se priorizó la descarga de la imagen de portada en teléfonos móviles para que el contenido principal se muestre de inmediato al ingresar al sitio.",
       },
     ],
   },
   {
     version: "v1.4.0",
-    label:
-      "Imagen Hero SSR · Carga de Contextos Diferida · Reducción de Peso HTML",
+    label: "Portada Instantánea · Optimización Móvil · Páginas Más Ligeras",
     dateRange: "13 de julio de 2026",
     entries: [
       {
         id: "e-155",
         date: "2026-07-13",
         category: "perf",
-        title: "Visualización instantánea con imagen hero estática en SSR",
+        title: "Visualización inmediata de la imagen de portada",
         description:
-          "Se incorporó un contenedor de imagen estático optimizado en el servidor para el primer renderizado, asegurando que el contenido principal del Hero se pinte de inmediato en pantalla antes de que el JavaScript de cliente sea descargado.",
+          "Se optimizó la presentación inicial de la portada para que la fotografía principal aparezca al instante en pantalla al abrir el sitio.",
       },
       {
         id: "e-156",
         date: "2026-07-13",
         category: "perf",
-        title: "Inicialización asíncrona de proveedores de contexto globales",
+        title: "Carga progresiva de funciones complementarias",
         description:
-          "Se movió la carga de dependencias de conexión a bases de datos y utilidades de alertas visuales fuera del flujo inicial, montándolas después de que la interfaz de usuario se haya renderizado por completo.",
+          "Se priorizó la aparición del contenido principal de la tienda antes de activar avisos y funciones secundarias, haciendo la navegación inicial más ágil.",
       },
       {
         id: "e-157",
         date: "2026-07-13",
         category: "perf",
-        title: "Compresión y reducción de payload HTML de inicio",
+        title: "Página de inicio más ligera para conexiones móviles",
         description:
-          "Se limitó la entrega de testimonios de Google a las 8 entradas más relevantes y se depuraron campos no utilizados en el catálogo destacado, disminuyendo el peso del HTML de inicio en 66KB para acelerar la velocidad de carga en dispositivos móviles.",
+          "Se depuró la información mostrada inicialmente en la portada, manteniendo los testimonios más relevantes de clientes y acelerando la carga en redes móviles.",
       },
     ],
   },
   {
     version: "v1.3.5",
-    label:
-      "Caché de Datos ISR · API de Revalidación Bajo Demanda · Seguridad OWASP 360",
+    label: "Catálogo Más Ágil · Actualización Instantánea · Mayor Protección",
     dateRange: "6 – 12 de julio de 2026",
     entries: [
       {
         id: "e-150",
         date: "2026-07-12",
         category: "perf",
-        title: "Estrategia avanzada de caché para el catálogo y reseñas",
+        title: "Acceso más rápido al catálogo y opiniones de clientes",
         description:
-          "Se implementó el almacenamiento en caché del servidor mediante etiquetas en las consultas de catálogo y reseñas de Google Maps, minimizando la latencia y la cantidad de lecturas directas a la base de datos.",
+          "Se optimizó la forma en que se muestran los productos y reseñas verificadas para reducir los tiempos de espera al navegar por la tienda.",
       },
       {
         id: "e-151",
         date: "2026-07-12",
         category: "feat",
-        title: "API segura de revalidación de caché bajo demanda",
+        title: "Actualización inmediata de disponibilidad y novedades",
         description:
-          "Se creó un endpoint de revalidación seguro en la ruta `/api/revalidate` que permite forzar la actualización selectiva de páginas específicas (como portada y catálogo) en los servidores del CDN de forma instantánea al actualizar el inventario.",
+          "Se implementó un mecanismo de actualización automática para que los cambios en precios, inventario y nuevos productos se reflejen de forma inmediata en la tienda.",
       },
       {
         id: "e-152",
         date: "2026-07-06",
         category: "seo",
         title:
-          "Metadata de servidor y datos estructurados para el Hub de Universidades",
+          "Información enriquecida en buscadores para el Hub de Universidades",
         description:
-          "Se integraron descripciones automáticas, títulos de búsqueda amigables y esquemas estructurados de catalogación en las secciones de uniformes universitarios para mejorar el posicionamiento en buscadores.",
+          "Se mejoraron los títulos, descripciones y fichas informativas de las secciones universitarias para facilitar que estudiantes y clientes encuentren su uniforme en buscadores.",
       },
       {
         id: "e-153",
         date: "2026-07-05",
         category: "security",
-        title: "Remediación e inmunización de seguridad OWASP de 360 grados",
+        title: "Refuerzo integral de seguridad y privacidad del sitio",
         description:
-          "Se fortalecieron las directivas de seguridad CSP en las cabeceras HTTP, se restringieron accesos en el cargador de imágenes y se limpiaron tokens fallbacks estáticos de la configuración del entorno para garantizar una plataforma robusta.",
+          "Se fortalecieron los controles de protección de navegación, carga segura de imágenes y resguardo de la plataforma para ofrecer una experiencia confiable a cada visitante.",
       },
     ],
   },
   {
     version: "v1.3.0",
-    label:
-      "Catálogo Universitario · Multicarreras · Analíticas · Rendimiento LCP",
+    label: "Catálogo Universitario · Multicarreras · Analíticas · Carga Rápida",
     dateRange: "4 – 5 de julio de 2026",
     entries: [
       {
@@ -273,24 +267,23 @@ export const CHANGELOG: VersionGroup[] = [
         category: "feat",
         title: "Soporte para carreras homónimas en múltiples universidades",
         description:
-          "Se optimizó la gestión de categorías en el panel de administración, permitiendo crear la misma carrera (como Enfermería, Medicina u Odontología) en diferentes universidades con nombres de catálogo y URLs independientes.",
+          "Se amplió la organización del catálogo universitario para diferenciar claramente cada carrera (como Enfermería, Medicina u Odontología) según su institución educativa y reglamento propio.",
       },
       {
         id: "e-142",
         date: "2026-07-05",
         category: "perf",
-        title:
-          "Optimización de velocidad y carga de imágenes principales (LCP)",
+        title: "Carga prioritaria de imágenes principales del catálogo",
         description:
-          "Se mejoró la prioridad de carga en las portadas e imágenes superiores del catálogo y fichas de producto. Esto acelera el tiempo de despliegue visual de la página y mejora la velocidad en conexiones móviles.",
+          "Se mejoró la velocidad de aparición de las portadas y fotografías principales en el catálogo y fichas de producto, especialmente en conexiones móviles.",
       },
       {
         id: "e-143",
         date: "2026-07-05",
         category: "seo",
-        title: "Integración de métricas de analítica y píxeles de conversión",
+        title: "Medición de experiencia de navegación y privacidad",
         description:
-          "Se habilitó el seguimiento de métricas y rendimiento del sitio para comprender el comportamiento de los visitantes, optimizar la experiencia de navegación y garantizar el cumplimiento de normativas de privacidad.",
+          "Se incorporaron herramientas de análisis anónimo de uso para comprender qué secciones ayudan más a nuestros clientes, respetando siempre sus preferencias de privacidad.",
       },
       {
         id: "e-144",
@@ -304,9 +297,9 @@ export const CHANGELOG: VersionGroup[] = [
         id: "e-145",
         date: "2026-07-05",
         category: "fix",
-        title: "Estabilidad en componentes de filtrado y paneles de control",
+        title: "Mayor estabilidad en filtros y selectores del catálogo",
         description:
-          "Se corrigió la asignación de identificadores en los selectores desplegables, barras laterales de filtrado y gráficas del panel administrativo para garantizar una navegación fluida.",
+          "Se perfeccionó la respuesta de los menús desplegables y barras de filtrado para ofrecer una navegación más estable y sin interrupciones.",
       },
     ],
   },
@@ -344,68 +337,64 @@ export const CHANGELOG: VersionGroup[] = [
         id: "e-139",
         date: "2026-06-23",
         category: "refactor",
-        title:
-          "Migración de la ruta del perfil de usuario y control de accesos",
+        title: "Renovación de la sección de perfil y acceso de clientes",
         description:
-          "Se trasladó de forma segura la gestión de cuenta de `/mi-cuenta` a `/cuenta` y se implementaron redirecciones en el servidor para evitar enlaces rotos.",
+          "Se actualizó y simplificó el acceso a la sección `/cuenta` para que los clientes consulten su información con mayor comodidad y seguridad desde cualquier enlace.",
       },
     ],
   },
   {
     version: "v1.2.1",
     label:
-      "Notificaciones GuestBell · Gestos Táctiles Móviles · Killswitch de Seguridad",
+      "Centro de Notificaciones · Gestos Táctiles Móviles · Protección Activa",
     dateRange: "19 – 20 de junio de 2026",
     entries: [
       {
         id: "e-134",
         date: "2026-06-20",
         category: "feat",
-        title:
-          "Buzón de notificaciones en tiempo real para visitantes (GuestBell)",
+        title: "Buzón de notificaciones y avisos para visitantes",
         description:
-          "Se implementó el sistema GuestBell en la barra de navegación superior, permitiendo a los usuarios no registrados ver notificaciones, guardar el estado de su carrito y favoritos de forma local y recibir alertas animadas.",
+          "Se incorporó una campana de avisos en la barra superior para consultar novedades, conservar el carrito y lista de favoritos en el dispositivo y recibir notificaciones visuales.",
       },
       {
         id: "e-135",
         date: "2026-06-20",
         category: "a11y",
-        title:
-          "Gestos de deslizamiento táctil (Swipe-to-dismiss) para cerrar paneles",
+        title: "Gestos de deslizamiento táctil para cerrar paneles",
         description:
-          "Se programó el soporte para cerrar mediante deslizamiento el CartDrawer, el modal de Favoritos, las notificaciones y el menú desplegable en celulares, con controladores de inercia y prevención de desplazamiento de fondo.",
+          "Se añadió la opción de deslizar con el dedo para cerrar el carrito, la lista de favoritos, las notificaciones y el menú en teléfonos móviles de forma natural y cómoda.",
       },
       {
         id: "e-136",
         date: "2026-06-19",
         category: "security",
-        title: "Sistema de killswitch y auditoría de alertas de seguridad",
+        title: "Monitoreo continuo y protección ante actividad inusual",
         description:
-          "Se implementó un interruptor de emergencia y registro de incidentes en el panel de administrador, conectado mediante funciones RPC seguras a Supabase, para mitigar intentos de intrusión y vigilar el estado del sitio.",
+          "Se reforzaron las medidas preventivas de seguridad y monitoreo del sitio para resguardar la disponibilidad del catálogo y proteger la navegación de los clientes.",
       },
     ],
   },
   {
     version: "v1.2.0",
-    label:
-      "Gestión de Admins · Ofertas Simplificadas · Vista de Producto Mejorada",
+    label: "Mejoras en Ofertas · Calculadora de Envíos · Vista de Producto",
     dateRange: "18 de junio de 2026",
     entries: [
       {
         id: "e-130",
         date: "2026-06-18",
         category: "feat",
-        title: "Gestión de administradores en el panel de usuarios",
+        title: "Refuerzo en la gestión y protección de cuentas",
         description:
-          "El panel administrativo permite gestionar los roles de usuario y administradores, asegurando la protección de la cuenta principal mediante diálogos de confirmación y notificaciones visuales.",
+          "Se mejoraron los controles de seguridad y confirmación en la gestión de accesos de la plataforma para resguardar la integridad de la información.",
       },
       {
         id: "e-131",
         date: "2026-06-18",
         category: "refactor",
-        title: "Sistema de ofertas simplificado",
+        title: "Presentación más clara de ofertas y promociones",
         description:
-          "Se simplificó la configuración de descuentos en los productos. El administrador indica directamente el precio promocional y las condiciones del descuento en la vista del producto.",
+          "Se simplificó la visualización de descuentos en cada prenda para mostrar con mayor claridad el precio promocional y sus condiciones directamente en el producto.",
       },
       {
         id: "e-132",
@@ -641,9 +630,9 @@ export const CHANGELOG: VersionGroup[] = [
         id: "e-117",
         date: "2026-06-12",
         category: "chore",
-        title: "Limpieza de componentes de filtrado anteriores",
+        title: "Unificación del sistema de filtros del catálogo",
         description:
-          "Se retiraron módulos antiguos de filtrado para adoptar la arquitectura unificada conectada a la base de datos.",
+          "Se renovó y unificó la experiencia de filtrado para ofrecer resultados más rápidos, consistentes y precisos en toda la tienda.",
       },
     ],
   },
@@ -879,7 +868,7 @@ export const CHANGELOG: VersionGroup[] = [
   },
   {
     version: "v0.6.0",
-    label: "Optimización SEO · Configuración de Servidor",
+    label: "Presencia en Buscadores · Lanzamiento Inicial",
     dateRange: "7 – 8 de junio de 2026",
     entries: [
       {
@@ -888,7 +877,7 @@ export const CHANGELOG: VersionGroup[] = [
         category: "chore",
         title: "Despliegue inicial de la versión web",
         description:
-          "Puesta en marcha inicial del sitio web en servidor con acceso a la landing de presentación.",
+          "Puesta en marcha inicial del sitio web en línea con acceso a la página de presentación de la tienda.",
       },
       {
         id: "e-018",
@@ -1106,9 +1095,9 @@ export const CHANGELOG: VersionGroup[] = [
         id: "e-041",
         date: "2026-04-26",
         category: "chore",
-        title: "Depuración del proyecto de archivos no requeridos",
+        title: "Organización y limpieza general de la tienda",
         description:
-          "Se retiraron elementos temporales de prueba dejando únicamente los componentes activos de la plataforma.",
+          "Se retiraron elementos temporales de prueba para dejar disponibles únicamente las secciones finales para los clientes.",
       },
       {
         id: "e-042",
@@ -1131,7 +1120,7 @@ export const CHANGELOG: VersionGroup[] = [
         category: "security",
         title: "Configuración inicial de protección y estructura",
         description:
-          "Se establecieron las bases de seguridad e infraestructura para el despliegue del sitio.",
+          "Se establecieron las bases de seguridad y confiabilidad para el funcionamiento del sitio.",
       },
       {
         id: "e-044",
@@ -1145,9 +1134,9 @@ export const CHANGELOG: VersionGroup[] = [
         id: "e-045",
         date: "2026-04-23",
         category: "feat",
-        title: "Conexión a base de datos e infraestructura",
+        title: "Catálogo en línea y sincronización de productos",
         description:
-          "Se configuraron los servicios de almacenamiento de datos para catálogo y sincronización de información.",
+          "Se habilitó la gestión y actualización centralizada del catálogo de prendas y categorías de la tienda.",
       },
       {
         id: "e-046",
@@ -1155,15 +1144,15 @@ export const CHANGELOG: VersionGroup[] = [
         category: "feat",
         title: "Estructura inicial de páginas y navegación",
         description:
-          "Se organizó el mapa de rutas y secciones de la aplicación web.",
+          "Se organizó el mapa de secciones y navegación de la tienda en línea.",
       },
       {
         id: "e-047",
         date: "2026-04-08",
         category: "chore",
-        title: "Creación y arquitectura del proyecto",
+        title: "Inicio y diseño base de la plataforma",
         description:
-          "Se estableció la base técnica, librerías visuales, estándares de código y diseño del proyecto.",
+          "Se definió la identidad visual, tipografía, paleta de colores y estructura inicial del sitio web de Confecciones Liss.",
       },
     ],
   },

@@ -1362,9 +1362,15 @@ export default function MediaKitClient() {
             </span>
             <div className="space-y-2">
               <p>
-                · Correo:{" "}
+                · Prensa y soporte:{" "}
                 <span className="font-semibold text-[#191c1e]">
-                  confeccionesliss.contacto@gmail.com
+                  soporte@confeccionesliss.com
+                </span>
+              </p>
+              <p>
+                · Alianzas y corporativo:{" "}
+                <span className="font-semibold text-[#191c1e]">
+                  negocios@confeccionesliss.com
                 </span>
               </p>
               <p>

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   },
   description: PAGE_DESCRIPTION,
   keywords:
-    "historial de cambios Confecciones Liss, actualizaciones sitio web, changelog, mejoras, nuevas funcionalidades",
+    "historial de cambios Confecciones Liss, actualizaciones sitio web, mejoras, nuevas funcionalidades",
   alternates: {
     canonical: PAGE_URL,
   },
@@ -33,14 +33,11 @@ export const metadata: Metadata = {
     creator: siteConfig.twitterHandle,
   },
   robots: {
-    index: true,
+    index: false,
     follow: true,
     googleBot: {
-      index: true,
+      index: false,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
     },
   },
 };

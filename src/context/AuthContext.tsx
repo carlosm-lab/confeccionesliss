@@ -47,77 +47,30 @@ export const useAuth = (): AuthContextValue => {
   return ctx ?? AUTH_GUEST_DEFAULT;
 };
 
-// Cache keys
-const PROFILE_CACHE_KEY = "liss_profile";
-const USER_CACHE_KEY = "liss_user";
-const CACHE_TIME_KEY = "liss_auth_cache_time";
-const CACHE_TTL = 3600000; // 1 hora
+// Legacy auth cache keys to purge proactively (never read or write auth state in sessionStorage)
+const LEGACY_AUTH_CACHE_KEYS = [
+  "liss_profile",
+  "liss_user",
+  "liss_auth_cache_time",
+] as const;
 
-const checkCacheValidity = (): boolean => {
+const clearLegacyAuthCache = () => {
   try {
-    const timestamp = sessionStorage.getItem(CACHE_TIME_KEY);
-    if (!timestamp) return false;
-    if (Date.now() - parseInt(timestamp, 10) > CACHE_TTL) {
-      sessionStorage.removeItem(PROFILE_CACHE_KEY);
-      sessionStorage.removeItem(CACHE_TIME_KEY);
-      return false;
+    for (const key of LEGACY_AUTH_CACHE_KEYS) {
+      sessionStorage.removeItem(key);
     }
-    return true;
   } catch {
-    return false;
+    /* ignore */
   }
 };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(() => {
-    try {
-      const cached = sessionStorage.getItem(USER_CACHE_KEY);
-      return cached ? JSON.parse(cached) : null;
-    } catch {
-      return null;
-    }
-  });
-
+  const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
-
-  const [profile, setProfile] = useState<Profile | null>(() => {
-    try {
-      if (!checkCacheValidity()) return null;
-      const cached = sessionStorage.getItem(PROFILE_CACHE_KEY);
-      return cached ? JSON.parse(cached) : null;
-    } catch {
-      return null;
-    }
-  });
-
-  const [isAdmin, setIsAdmin] = useState<boolean>(() => {
-    try {
-      if (!checkCacheValidity()) return false;
-      const cached = sessionStorage.getItem(PROFILE_CACHE_KEY);
-      const parsed = cached ? JSON.parse(cached) : null;
-      return parsed?.role === "admin";
-    } catch {
-      return false;
-    }
-  });
-
-  const [loading, setLoading] = useState<boolean>(() => {
-    try {
-      return !sessionStorage.getItem(USER_CACHE_KEY);
-    } catch {
-      return true;
-    }
-  });
-
-  const [profileLoading, setProfileLoading] = useState<boolean>(() => {
-    try {
-      return !(
-        checkCacheValidity() && sessionStorage.getItem(PROFILE_CACHE_KEY)
-      );
-    } catch {
-      return true;
-    }
-  });
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [profileLoading, setProfileLoading] = useState<boolean>(true);
 
   const currentUserIdRef = useRef<string | null>(null);
 
@@ -136,6 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!userId) {
       setProfile(null);
       setIsAdmin(false);
+      setProfileLoading(false);
       return;
     }
 
@@ -146,76 +100,57 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { getSupabaseClient } = await import("@/lib/supabaseClient");
       const supabase = getSupabaseClient();
 
-      // Verificar rol desde JWT app_metadata (sin queries a la BD — sin recursión)
+      // Verificar identidad y rol exclusivamente desde el servidor Auth (getUser + app_metadata)
       const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      const jwtRole = session?.user?.app_metadata?.role as string | undefined;
-
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id, role, email")
-        .eq("id", userId)
-        .single();
+        data: { user: verifiedUser },
+        error: authError,
+      } = await supabase.auth.getUser();
 
       if (currentUserIdRef.current !== userId) return;
 
-      if (error) {
-        if (error.code !== "PGRST116") {
-          logger.warn(
-            "Profile DB fetch failed, using JWT role fallback:",
-            error.code
-          );
-        }
-        // Fallback: usar rol del JWT si la BD falla
-        if (jwtRole) {
-          const adminStatus = jwtRole === "admin";
-          setProfile({
-            id: userId,
-            role: adminStatus ? "admin" : "user",
-            email: session?.user?.email,
-          });
-          setIsAdmin(adminStatus);
-          try {
-            sessionStorage.setItem(
-              PROFILE_CACHE_KEY,
-              JSON.stringify({
-                id: userId,
-                role: jwtRole,
-                email: session?.user?.email,
-              })
-            );
-            sessionStorage.setItem(CACHE_TIME_KEY, Date.now().toString());
-          } catch {
-            /* ignore */
-          }
-        } else {
-          setProfile(null);
-          setIsAdmin(false);
-        }
+      if (authError || !verifiedUser || verifiedUser.id !== userId) {
+        setProfile(null);
+        setIsAdmin(false);
         return;
       }
 
-      // Usar rol del perfil, con JWT como confirmación secundaria
-      const dbRole = data?.role ?? jwtRole ?? "user";
-      const adminStatus = dbRole === "admin";
-      setProfile({
-        ...(data as Profile),
-        role: adminStatus ? "admin" : "user",
-      });
+      const adminStatus = verifiedUser.app_metadata?.role === "admin";
       setIsAdmin(adminStatus);
 
       try {
-        sessionStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(data));
-        sessionStorage.setItem(CACHE_TIME_KEY, Date.now().toString());
-      } catch {
-        /* ignore */
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("id, role, email")
+          .eq("id", userId)
+          .single();
+
+        if (currentUserIdRef.current !== userId) return;
+
+        if (error || !data) {
+          if (error && error.code !== "PGRST116") {
+            logger.warn("Profile DB fetch failed:", error.code);
+          }
+          // Nunca mutar isAdmin si la consulta a profiles falla o retorna null
+          setProfile(null);
+          return;
+        }
+
+        // profiles.role jamás debe sobrescribir isAdmin ni otorgar privilegios admin
+        setProfile({
+          id: data.id,
+          email: data.email ?? verifiedUser.email,
+          role: adminStatus ? "admin" : "user",
+        });
+      } catch (profileErr) {
+        if (currentUserIdRef.current !== userId) return;
+        logger.warn("Profile DB fetch threw:", profileErr);
+        // Nunca mutar isAdmin si falla la consulta a profiles
+        setProfile(null);
       }
     } catch (err) {
       if (currentUserIdRef.current !== userId) return;
-      logger.error("Exception fetching profile:", err);
+      logger.error("Exception verifying user during profile fetch:", err);
       setProfile(null);
-      setIsAdmin(false);
     } finally {
       if (currentUserIdRef.current === userId) {
         setProfileLoading(false);
@@ -223,118 +158,121 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Effect 1: Inicializar sesión + escuchar cambios
+  // Effect 1: Inicializar sesión verificada con getUser() + escuchar cambios
   useEffect(() => {
     let mounted = true;
-    let subscription: any = null;
+    let subscription: { unsubscribe: () => void } | null = null;
+
+    const resetUnauthenticatedState = () => {
+      setSession(null);
+      setUser(null);
+      setProfile(null);
+      setIsAdmin(false);
+      setProfileLoading(false);
+      clearLegacyAuthCache();
+    };
 
     const initSession = async () => {
+      clearLegacyAuthCache();
+
       try {
         const { getSupabaseClient } = await import("@/lib/supabaseClient");
         const supabase = getSupabaseClient();
 
         const {
-          data: { session: currentSession },
+          data: { user: verifiedUser },
           error,
-        } = await supabase.auth.getSession();
+        } = await supabase.auth.getUser();
 
-        // Token inválido (expirado, borrado del servidor, o Supabase reiniciado).
-        // Limpiamos la sesión local silenciosamente para evitar el bucle de error.
         if (error) {
-          const isInvalidToken =
-            error.message?.toLowerCase().includes("refresh token") ||
-            error.message?.toLowerCase().includes("invalid") ||
-            (error as AuthError & { status?: number }).status === 400;
+          const lowerMsg = error.message?.toLowerCase() ?? "";
+          const isMissingSession =
+            error.name === "AuthSessionMissingError" ||
+            lowerMsg.includes("auth session missing");
 
-          if (isInvalidToken) {
-            logger.warn(
-              "Stale refresh token detected — clearing session silently."
-            );
-            await supabase.auth.signOut({ scope: "local" });
-          } else {
-            logger.error("Error getting initial session:", error);
-          }
-          if (mounted) {
-            setSession(null);
-            setUser(null);
-            setProfile(null);
-            setIsAdmin(false);
-            try {
-              sessionStorage.removeItem(PROFILE_CACHE_KEY);
-              sessionStorage.removeItem(CACHE_TIME_KEY);
-              sessionStorage.removeItem(USER_CACHE_KEY);
-            } catch {
-              /* ignore */
+          if (!isMissingSession) {
+            const status = (error as AuthError & { status?: number }).status;
+            const isInvalidToken =
+              lowerMsg.includes("refresh token") ||
+              lowerMsg.includes("invalid") ||
+              lowerMsg.includes("jwt") ||
+              status === 400 ||
+              status === 401;
+
+            if (isInvalidToken) {
+              logger.warn(
+                "Stale refresh token detected — clearing session silently."
+              );
+              await supabase.auth.signOut({ scope: "local" });
+            } else {
+              logger.error("Error verifying initial user:", error);
             }
           }
-          return;
+
+          if (mounted) {
+            resetUnauthenticatedState();
+          }
+        } else if (mounted) {
+          if (verifiedUser) {
+            setSession(null);
+            setUser(verifiedUser);
+            setIsAdmin(verifiedUser.app_metadata?.role === "admin");
+          } else {
+            resetUnauthenticatedState();
+          }
         }
 
         if (!mounted) return;
 
-        if (currentSession?.user) {
-          setSession(currentSession);
-          setUser(currentSession.user);
-          try {
-            sessionStorage.setItem(
-              USER_CACHE_KEY,
-              JSON.stringify(currentSession.user)
-            );
-          } catch {
-            /* ignore */
-          }
-        } else {
-          setSession(null);
-          setUser(null);
-          setProfile(null);
-          setIsAdmin(false);
-          sessionStorage.removeItem(PROFILE_CACHE_KEY);
-          sessionStorage.removeItem(CACHE_TIME_KEY);
-          sessionStorage.removeItem(USER_CACHE_KEY);
-        }
-
-        // Suscribirse a cambios después de obtener la sesión inicial
+        // Suscribirse a cambios y verificar siempre con getUser() antes de elevar estado
         const {
           data: { subscription: sub },
         } = supabase.auth.onAuthStateChange(
-          (event: AuthChangeEvent, currentSession: Session | null) => {
+          async (event: AuthChangeEvent, currentSession: Session | null) => {
             if (!mounted) return;
 
-            if (
-              event === "SIGNED_OUT" ||
-              (event === "TOKEN_REFRESHED" && !currentSession)
-            ) {
-              setSession(null);
-              setUser(null);
-              setProfile(null);
-              setIsAdmin(false);
+            if (event === "SIGNED_OUT" || !currentSession) {
+              resetUnauthenticatedState();
               setLoading(false);
-              sessionStorage.removeItem(PROFILE_CACHE_KEY);
-              sessionStorage.removeItem(CACHE_TIME_KEY);
-              sessionStorage.removeItem(USER_CACHE_KEY);
               return;
             }
 
-            if (currentSession) {
-              setSession(currentSession);
-              setUser(currentSession.user ?? null);
-              if (currentSession.user) {
-                try {
-                  sessionStorage.setItem(
-                    USER_CACHE_KEY,
-                    JSON.stringify(currentSession.user)
-                  );
-                } catch {
-                  /* ignore */
+            if (
+              event === "SIGNED_IN" ||
+              event === "TOKEN_REFRESHED" ||
+              event === "USER_UPDATED" ||
+              event === "INITIAL_SESSION" ||
+              event === "MFA_CHALLENGE_VERIFIED" ||
+              currentSession
+            ) {
+              try {
+                const {
+                  data: { user: verifiedSessionUser },
+                  error: verifyError,
+                } = await supabase.auth.getUser();
+
+                if (!mounted) return;
+
+                if (verifyError || !verifiedSessionUser) {
+                  resetUnauthenticatedState();
+                  setLoading(false);
+                  return;
                 }
+
+                setSession(currentSession);
+                setUser(verifiedSessionUser);
+                setIsAdmin(verifiedSessionUser.app_metadata?.role === "admin");
+                setLoading(false);
+              } catch {
+                if (!mounted) return;
+                resetUnauthenticatedState();
+                setLoading(false);
               }
-              setLoading(false);
             }
           }
         );
         subscription = sub;
       } catch (err) {
-        // AuthApiError lanzado por supabase-js cuando el refresh falla completamente
         const msg = (err as Error)?.message ?? "";
         const isTokenError =
           msg.toLowerCase().includes("refresh token") ||
@@ -352,20 +290,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             /* ignore */
           }
           if (mounted) {
-            setSession(null);
-            setUser(null);
-            setProfile(null);
-            setIsAdmin(false);
-            try {
-              sessionStorage.removeItem(PROFILE_CACHE_KEY);
-              sessionStorage.removeItem(CACHE_TIME_KEY);
-              sessionStorage.removeItem(USER_CACHE_KEY);
-            } catch {
-              /* ignore */
-            }
+            resetUnauthenticatedState();
           }
         } else {
-          logger.error("Error getting initial session:", err);
+          logger.error("Error verifying initial user:", err);
+          if (mounted) {
+            resetUnauthenticatedState();
+          }
         }
       } finally {
         if (mounted) setLoading(false);
@@ -419,13 +350,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null);
     setProfile(null);
     setIsAdmin(false);
+    setProfileLoading(false);
     currentUserIdRef.current = null;
 
-    try {
-      sessionStorage.clear();
-    } catch {
-      /* ignore */
-    }
+    clearLegacyAuthCache();
 
     try {
       const { getSupabaseClient } = await import("@/lib/supabaseClient");

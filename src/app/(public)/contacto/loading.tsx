@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
-
 function Shimmer({ className }: { className?: string }) {
   return (
     <div

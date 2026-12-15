@@ -6,6 +6,12 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/icons/Icon";
 import { siteConfig } from "@/config/site";
 import { GoogleCustomerReviewsOptIn } from "@/components/analytics/GoogleCustomerReviewsOptIn";
+import {
+  COOKIE_CONSENT_STORAGE_KEY,
+  COOKIE_CONSENT_UPDATED_EVENT,
+  openCookiePreferences,
+  readCookieConsent,
+} from "@/lib/cookieConsent";
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -59,11 +65,34 @@ function OrderConfirmationContent() {
    */
   const [hydrated, setHydrated] = useState(false);
   const [orderData, setOrderData] = useState<OrderData | null>(null);
+  const [hasAnalyticsConsent, setHasAnalyticsConsent] = useState(false);
 
   // Garantizar que el primer render SSR y el cliente sean idénticos.
   useEffect(() => {
     const t = setTimeout(() => setHydrated(true), 0);
     return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    const syncConsent = () => {
+      setHasAnalyticsConsent(readCookieConsent().analytics);
+    };
+
+    syncConsent();
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === COOKIE_CONSENT_STORAGE_KEY) {
+        syncConsent();
+      }
+    };
+
+    window.addEventListener(COOKIE_CONSENT_UPDATED_EVENT, syncConsent);
+    window.addEventListener("storage", handleStorage);
+
+    return () => {
+      window.removeEventListener(COOKIE_CONSENT_UPDATED_EVENT, syncConsent);
+      window.removeEventListener("storage", handleStorage);
+    };
   }, []);
 
   useEffect(() => {
@@ -166,15 +195,17 @@ function OrderConfirmationContent() {
   // ── Pedido confirmado ──────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-[var(--color-surface)] px-4 py-12 sm:px-6 lg:px-8">
-      {/* Módulo Opt-In oficial de Reseñas de Clientes en Google */}
-      <GoogleCustomerReviewsOptIn
-        merchantId={5773588467}
-        orderId={orderData.orderId}
-        email={orderData.email}
-        deliveryCountry={orderData.deliveryCountry}
-        estimatedDeliveryDate={orderData.estimatedDeliveryDate}
-        products={productsOptIn}
-      />
+      {/* Módulo Opt-In oficial de Reseñas de Clientes en Google (solo con consentimiento de analítica) */}
+      {hasAnalyticsConsent && (
+        <GoogleCustomerReviewsOptIn
+          merchantId={5773588467}
+          orderId={orderData.orderId}
+          email={orderData.email}
+          deliveryCountry={orderData.deliveryCountry}
+          estimatedDeliveryDate={orderData.estimatedDeliveryDate}
+          products={productsOptIn}
+        />
+      )}
 
       <div className="mx-auto max-w-3xl">
         <div className="overflow-hidden rounded-3xl border border-[var(--color-outline-variant)]/30 bg-[var(--color-surface-elevated)] shadow-2xl">
@@ -250,11 +281,31 @@ function OrderConfirmationContent() {
                   <h3 className="font-bold text-blue-900 dark:text-blue-200">
                     Encuesta de Reseñas de Clientes en Google
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-blue-800 dark:text-blue-300">
-                    Google mostrará una invitación en pantalla para participar
-                    en la encuesta oficial de satisfacción de nuestra empresa.
-                    Tu opinión nos ayuda a mantener nuestra máxima calidad.
-                  </p>
+                  {hasAnalyticsConsent ? (
+                    <p className="mt-1 text-xs leading-relaxed text-blue-800 dark:text-blue-300">
+                      Google mostrará una invitación en pantalla para participar
+                      en la encuesta oficial de satisfacción de nuestra empresa.
+                      Tu opinión nos ayuda a mantener nuestra máxima calidad.
+                    </p>
+                  ) : (
+                    <div className="mt-1 space-y-3">
+                      <p className="text-xs leading-relaxed text-blue-800 dark:text-blue-300">
+                        La encuesta opcional de satisfacción con Google está
+                        deshabilitada según tus preferencias actuales de
+                        cookies. No enviaremos tu correo electrónico ni el
+                        número de orden a Google a menos que actives la
+                        categoría de analítica y experiencia.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={openCookiePreferences}
+                        className="inline-flex items-center gap-2 rounded-lg border border-blue-600/30 bg-white px-3.5 py-2 text-xs font-semibold text-blue-900 shadow-xs transition hover:bg-blue-50 dark:border-blue-400/30 dark:bg-blue-950/50 dark:text-blue-100 dark:hover:bg-blue-900/40"
+                      >
+                        <Icon name="tune" size={14} aria-hidden="true" />
+                        Configurar cookies
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { buildWebPageSchema, buildBreadcrumbSchema } from "@/lib/schemas";
 import LegalArticleReader from "@/components/legal/LegalArticleReader";
-import LegalHubBackground from "@/components/legal/LegalHubBackground";
 import Link from "next/link";
 import { Section, Hr, P, Ul } from "@/components/legal/LegalContent";
 
@@ -34,7 +33,14 @@ export const metadata: Metadata = {
       "Requisitos, derechos y condiciones de contratación en Confecciones Liss: trabajo a destajo por temporada y toda la colaboración profesional independiente.",
     creator: siteConfig.twitterHandle,
   },
-  robots: { index: false, follow: true },
+  robots: {
+    index: false,
+    follow: true,
+    googleBot: {
+      index: false,
+      follow: true,
+    },
+  },
   other: {
     publisher: siteConfig.name,
   },
@@ -75,12 +81,6 @@ export default function ContratacionPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden select-none lg:block"
-      >
-        <LegalHubBackground animated={false} />
-      </div>
 
       <LegalArticleReader
         title="Contratación y Vinculación de Talento"
@@ -752,10 +752,29 @@ export default function ContratacionPage() {
               Comunicaciones: Carlos José Molina Villacorta (+503 7329-4499)
             </p>
             <p>
+              Correo institucional / alianzas y proveedores:{" "}
+              <a
+                href="mailto:negocios@confeccionesliss.com"
+                className="text-blue-600 hover:underline"
+              >
+                negocios@confeccionesliss.com
+              </a>{" "}
+              &nbsp;|&nbsp; Atención general y soporte:{" "}
+              <a
+                href="mailto:soporte@confeccionesliss.com"
+                className="text-blue-600 hover:underline"
+              >
+                soporte@confeccionesliss.com
+              </a>
+            </p>
+            <p>
               Dirección: Barrio La Merced, 5ª Calle Poniente y 1ª Avenida Sur,
               Casa #402, San Miguel, El Salvador.
             </p>
-            <p>Horario: Lunes a Sábado, 8:00 AM – 5:00 PM</p>
+            <p>
+              Horario: Lunes a Viernes, 8:00 a.m. – 5:00 p.m. · Sábados, 8:00
+              a.m. – 12:00 p.m.
+            </p>
             <p className="mt-2">
               Toda gestión exclusivamente a través de:{" "}
               <Link href="/links" className="text-blue-600 hover:underline">

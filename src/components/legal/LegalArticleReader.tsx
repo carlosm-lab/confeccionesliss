@@ -124,208 +124,60 @@ export default function LegalArticleReader({
     { label: title },
   ];
 
-  /* ════════════════════════════════════════════════════════════════════════
-     MOBILE / TABLET  (< lg)
-     Direct page layout — no overlay, no extra containers.
-     The public layout already provides <Navbar>, <main>, <Footer>.
-     ════════════════════════════════════════════════════════════════════════ */
-  const mobileLayout = (
-    <div className="lg:hidden">
-      {/* Article content — uses semantic HTML: article > header + sections.
-          <section> elements come from LegalContent.tsx Section component. */}
-      <article
-        itemScope
-        itemType="https://schema.org/Article"
-        className="mx-auto max-w-2xl px-4 pt-5 pb-20 sm:max-w-none sm:px-5 md:px-8"
-      >
-        {/* Breadcrumbs — same position as all other public pages */}
-        <Breadcrumb items={breadcrumbItems} className="mb-5 justify-start" />
-
-        {/* Article header */}
-        <header className="mb-8 border-b border-slate-200 pb-6 text-center">
-          <span
-            className="mb-3 inline-block rounded-md bg-blue-50 px-3 py-1 text-[11px] font-bold tracking-widest text-blue-600 uppercase"
-            itemProp="articleSection"
-          >
-            {category}
-          </span>
-
-          <h1
-            className="mb-4 text-2xl leading-tight font-extrabold text-slate-900 sm:text-3xl"
-            style={{ fontFamily: "'Inter', sans-serif" }}
-            itemProp="headline"
-          >
-            {title}
-          </h1>
-
-          <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-slate-500">
-            <time
-              dateTime="2025-06-15"
-              itemProp="datePublished"
-              className="flex items-center gap-1.5"
-            >
-              <IconCal />
-              {date}
-            </time>
-            <span className="flex items-center gap-1.5">
-              <IconClock />
-              {readingTime} min lectura
-            </span>
-          </div>
-        </header>
-
-        {/* Article body — renders <section> elements from LegalContent */}
-        <div
-          itemProp="articleBody"
-          className="space-y-6 text-slate-600"
-          style={{
-            fontSize: "1.05rem",
-            lineHeight: 1.75,
-            fontFamily: "'Georgia', 'Times New Roman', serif",
-            overflowWrap: "anywhere",
-            wordBreak: "break-word",
-            minWidth: 0,
-          }}
-        >
-          {children}
-        </div>
-
-        {/* Article footer */}
-        <footer className="mt-12 border-t border-slate-100 pt-6">
-          <Link
-            href="/legal"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 transition-colors hover:text-blue-800"
-          >
-            <IconBack />
-            Volver a documentos legales
-          </Link>
-        </footer>
-      </article>
-    </div>
-  );
-
-  /* ════════════════════════════════════════════════════════════════════════
-     DESKTOP  (lg+)
-     Modal overlay — preserves the existing reading experience.
-     Changes vs. original:
-       · padding reduced 75 % on vertical: 20px → 5px (top & bottom).
-       · Breadcrumbs added before the article header.
-     ════════════════════════════════════════════════════════════════════════ */
-  const desktopLayout = (
+  return (
     <div
-      role="button"
-      tabIndex={-1}
-      aria-label="Cerrar documento y volver a la lista"
-      className="fixed inset-0 z-[9999] hidden items-center justify-center overflow-hidden lg:flex"
-      style={{
-        background: "rgba(10, 17, 40, 0.82)",
-        backdropFilter: "blur(8px)",
-      }}
+      role="presentation"
+      className="lg:fixed lg:inset-0 lg:z-[9999] lg:flex lg:items-center lg:justify-center lg:overflow-hidden lg:bg-[rgba(10,17,40,0.82)] lg:backdrop-blur-[8px]"
       onClick={(e) => {
-        if (e.target === e.currentTarget) handleClose();
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") handleClose();
+        if (e.target === e.currentTarget && window.innerWidth >= 1024) {
+          handleClose();
+        }
       }}
     >
-      {/* ── Paper — position:relative so the button is absolute-positioned
-          relative to the paper's BORDER BOX, not the scroll content area.
-          display:flex + flex-direction:column so the inner div can flex-grow.
-          overflow:hidden clips inner div + scrollbar at rounded corners.
-
-          ── Why this fixes the scrollbar margin problem ──────────────────
-          position:sticky measures right/padding from the CONTENT AREA
-          (i.e., INSIDE the scrollbar). So the "12px right margin" was
-          actually 12px from the scrollbar, not from the paper border —
-          the scrollbar appeared BETWEEN button and paper border.
-
-          position:absolute on the paper (position:relative) measures
-          top/right from the paper's actual BORDER BOX. The scrollbar is
-          inside the inner scrollable div and appears within the paper's
-          content area, but the button's right:12px is from the paper's
-          OUTER RIGHT BORDER, making all four margins exactly 12px. ✓   */}
-      <div
-        role="article"
-        className="mx-3 w-full bg-white"
-        style={{
-          maxWidth: 850,
-          maxHeight: "98vh",
-          position: "relative",
-          display: "flex",
-          flexDirection: "column",
-          borderRadius: 4,
-          boxShadow: "0 25px 60px -12px rgba(0,0,0,0.55)",
-          border: "1px solid #E2E8F0",
-          overflow: "hidden",
-        }}
-      >
-        {/* ── Close button — absolute, measured from paper border ──────────
-            top:12px → 12px from paper's top border ✓
-            right:20px → 20px from paper's right border (scrollbar ~8px + 12px gap) ✓
-            z-index:20 → renders above the inner scrollable div and scrollbar ✓
-            Stays fixed as content scrolls inside the inner div.              */}
+      <div className="lg:relative lg:mx-3 lg:flex lg:max-h-[98vh] lg:w-full lg:max-w-[850px] lg:flex-col lg:overflow-hidden lg:rounded-[4px] lg:border lg:border-[#E2E8F0] lg:bg-white lg:shadow-[0_25px_60px_-12px_rgba(0,0,0,0.55)]">
         <button
+          type="button"
           onClick={handleClose}
           aria-label="Cerrar y volver a documentos legales"
-          style={{
-            position: "absolute",
-            top: 20,
-            right: 20,
-            zIndex: 20,
-            cursor: "pointer",
-          }}
-          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-md transition-all duration-300 hover:rotate-90 hover:border-red-200 hover:bg-red-50 hover:text-red-500 hover:shadow-red-100"
+          className="absolute top-5 right-5 z-20 hidden h-10 w-10 flex-shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-md transition-all duration-300 hover:rotate-90 hover:border-red-200 hover:bg-red-50 hover:text-red-500 hover:shadow-red-100 lg:flex"
         >
           <IconClose />
         </button>
 
-        {/* ── Scrollable content ───────────────────────────────────────────
-            Scrollbar restored (thin). Its width (~8px) is added to all
-            margins so the visual spacing stays consistent:
-            · paddingLeft  = 72px (64 + 8 scrollbar width) ✓
-            · paddingRight = 72px → text ends at 72px from border,
-              button left = 60px from border (right:20 + width:40)
-              gap text→button = 72 - 60 = 12px ✓
-            · Scrollbar appears between button-right and paper border,
-              adding its own ~8px visual weight to that side. ✓          */}
-        <div
-          style={{
-            flex: 1,
-            minHeight: 0,
-            overflowY: "auto",
-            overflowX: "hidden",
-            overscrollBehavior: "contain",
-            scrollbarWidth: "thin",
-            scrollbarColor: "#CBD5E1 transparent",
-            paddingTop: "20px",
-            paddingRight: "72px",
-            paddingBottom: "60px",
-            paddingLeft: "72px",
-          }}
+        <article
+          itemScope
+          itemType="https://schema.org/Article"
+          className="mx-auto max-w-2xl px-4 pt-5 pb-20 sm:max-w-none sm:px-5 md:px-8 lg:mx-0 lg:min-h-0 lg:max-w-none lg:flex-1 lg:overflow-x-hidden lg:overflow-y-auto lg:overscroll-contain lg:px-[72px] lg:pt-[20px] lg:pb-[60px] lg:[scrollbar-color:#CBD5E1_transparent] lg:[scrollbar-width:thin]"
         >
-          {/* Breadcrumbs */}
-          <div className="pt-3 pb-2">
+          <div className="mb-5 lg:mb-0 lg:pt-3 lg:pb-2">
             <Breadcrumb items={breadcrumbItems} className="justify-start" />
           </div>
 
-          {/* Article header */}
-          <header className="mb-8 border-b border-slate-200 pt-3 pb-6 text-center">
-            <span className="mb-3 inline-block rounded-md bg-blue-50 px-3 py-1 text-[11px] font-bold tracking-widest text-blue-600 uppercase">
+          <header className="mb-8 border-b border-slate-200 pb-6 text-center lg:pt-3">
+            <span
+              className="mb-3 inline-block rounded-md bg-blue-50 px-3 py-1 text-[11px] font-bold tracking-widest text-blue-600 uppercase"
+              itemProp="articleSection"
+            >
               {category}
             </span>
 
             <h1
-              className="mb-4 text-3xl leading-tight font-extrabold text-slate-900 sm:text-4xl"
+              className="mb-4 text-2xl leading-tight font-extrabold text-slate-900 sm:text-3xl lg:text-4xl"
               style={{ fontFamily: "'Inter', sans-serif" }}
+              itemProp="headline"
             >
               {title}
             </h1>
 
-            <div className="flex items-center justify-center gap-5 text-sm text-slate-500">
-              <span className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-slate-500 lg:gap-5">
+              <time
+                dateTime={date}
+                itemProp="datePublished"
+                className="flex items-center gap-1.5"
+              >
                 <IconCal />
                 {date}
-              </span>
+              </time>
               <span className="flex items-center gap-1.5">
                 <IconClock />
                 {readingTime} min lectura
@@ -333,8 +185,8 @@ export default function LegalArticleReader({
             </div>
           </header>
 
-          {/* Article content */}
           <div
+            itemProp="articleBody"
             className="space-y-6 text-slate-600"
             style={{
               fontSize: "1.05rem",
@@ -348,8 +200,7 @@ export default function LegalArticleReader({
             {children}
           </div>
 
-          {/* Footer nav */}
-          <footer className="mt-12 border-t border-slate-100 pt-6 text-center">
+          <footer className="mt-12 border-t border-slate-100 pt-6 lg:text-center">
             <Link
               href="/legal"
               className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 transition-colors hover:text-blue-800"
@@ -358,15 +209,8 @@ export default function LegalArticleReader({
               Volver a documentos legales
             </Link>
           </footer>
-        </div>
+        </article>
       </div>
     </div>
-  );
-
-  return (
-    <>
-      {mobileLayout}
-      {desktopLayout}
-    </>
   );
 }

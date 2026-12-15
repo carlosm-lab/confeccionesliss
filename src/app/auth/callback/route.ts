@@ -1,6 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServerClient } from "@supabase/ssr";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { isValidRelativeUrl } from "@/lib/sanitize";
+
+function normalizeAuthCookieOptions(options?: CookieOptions): CookieOptions {
+  return {
+    ...options,
+    path: options?.path ?? "/",
+    sameSite: options?.sameSite ?? "lax",
+    secure: process.env.NODE_ENV === "production" ? true : options?.secure,
+  };
+}
 
 // ─────────────────────────────────────────────────────────────
 // /auth/callback — Intercambia el ?code= de OAuth por una sesión
@@ -23,6 +32,12 @@ export async function GET(request: NextRequest) {
       `${baseUrl}/admin/login?error=auth_callback_failed`
     );
 
+    const pendingCookies: Array<{
+      name: string;
+      value: string;
+      options: CookieOptions;
+    }> = [];
+
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -32,9 +47,15 @@ export async function GET(request: NextRequest) {
             return request.cookies.getAll();
           },
           setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              redirectFallback.cookies.set(name, value, options)
-            );
+            cookiesToSet.forEach(({ name, value, options }) => {
+              const normalizedOptions = normalizeAuthCookieOptions(options);
+              pendingCookies.push({
+                name,
+                value,
+                options: normalizedOptions,
+              });
+              redirectFallback.cookies.set(name, value, normalizedOptions);
+            });
           },
         },
       }
@@ -52,8 +73,8 @@ export async function GET(request: NextRequest) {
       }
 
       const successResponse = NextResponse.redirect(`${baseUrl}${redirectTo}`);
-      redirectFallback.cookies.getAll().forEach(({ name, value, ...rest }) => {
-        successResponse.cookies.set(name, value, rest);
+      pendingCookies.forEach(({ name, value, options }) => {
+        successResponse.cookies.set(name, value, options);
       });
       return successResponse;
     }

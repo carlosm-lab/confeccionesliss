@@ -9,6 +9,7 @@ import { createClient } from "@supabase/supabase-js";
 import { unstable_cache } from "next/cache";
 import { logger } from "@/lib/logger";
 import { env } from "@/env";
+import { isCatalogProductVisible } from "@/config/catalogs";
 
 // ── Importar tipos y utilidades compartidas de productos ──────
 import {
@@ -152,9 +153,20 @@ export async function getProductBySlug(
 // Los resultados se cachean en el servidor (unstable_cache) por 5 minutos para
 // que los renders SSR fríos (CDN cache miss) no incurran en roundtrip a Supabase.
 // La etiqueta "recent-products" permite invalidar el cache on-demand.
+const ALLOWED_UNIVERSITIES = new Set([
+  "univo",
+  "ieproes",
+  "ugb",
+  "unab",
+  "ues",
+  "uma",
+]);
+
 const _fetchRecentProducts = unstable_cache(
   async (limit: number): Promise<DbProduct[]> => {
     const supabase = createServerClient(["products"]);
+    const isProd = env.NODE_ENV === "production";
+    const fetchLimit = isProd ? Math.max(limit * 3, 30) : limit;
 
     // 1. Obtener todos los productos fijados activos
     const { data: featured, error: featuredError } = await supabase
@@ -163,7 +175,7 @@ const _fetchRecentProducts = unstable_cache(
       .eq("is_active", true)
       .eq("is_featured", true)
       .order("updated_at", { ascending: false })
-      .limit(limit);
+      .limit(fetchLimit);
 
     if (featuredError) {
       logger.error(
@@ -173,13 +185,19 @@ const _fetchRecentProducts = unstable_cache(
       return [];
     }
 
-    const featuredList = (featured ?? []) as unknown as DbProduct[];
+    let featuredList = (featured ?? []) as unknown as DbProduct[];
+    if (isProd) {
+      featuredList = featuredList.filter((p) =>
+        isCatalogProductVisible(p, env.NODE_ENV)
+      );
+    }
 
     if (featuredList.length >= limit) {
       return featuredList.slice(0, limit);
     }
 
     const remaining = limit - featuredList.length;
+    const recentsFetchLimit = isProd ? Math.max(remaining * 3, 30) : remaining;
     const featuredIds = featuredList.map((p) => p.id).filter(Boolean);
 
     let recentsQuery = supabase
@@ -187,7 +205,7 @@ const _fetchRecentProducts = unstable_cache(
       .select(PRODUCT_SELECT)
       .eq("is_active", true)
       .order("created_at", { ascending: false })
-      .limit(remaining);
+      .limit(recentsFetchLimit);
 
     if (featuredIds.length > 0) {
       recentsQuery = recentsQuery.not("id", "in", `(${featuredIds.join(",")})`);
@@ -203,7 +221,14 @@ const _fetchRecentProducts = unstable_cache(
       return featuredList;
     }
 
-    return [...featuredList, ...((recents ?? []) as unknown as DbProduct[])];
+    let recentsList = (recents ?? []) as unknown as DbProduct[];
+    if (isProd) {
+      recentsList = recentsList.filter((p) =>
+        isCatalogProductVisible(p, env.NODE_ENV)
+      );
+    }
+
+    return [...featuredList, ...recentsList].slice(0, limit);
   },
   ["recent-products"],
   {
@@ -244,7 +269,14 @@ export async function getProductCountsBySector(): Promise<
       const cat = Array.isArray(r.categories) ? r.categories[0] : r.categories;
       catalog = cat?.catalog ?? null;
     }
-    const s = r.sector ?? catalog ?? null;
+    const rawSector = r.sector?.toLowerCase().trim() || null;
+    const rawCatalog = catalog?.toLowerCase().trim() || null;
+    const isUniversity =
+      rawSector === "universitario" ||
+      rawCatalog === "universitario" ||
+      (rawSector !== null && ALLOWED_UNIVERSITIES.has(rawSector)) ||
+      (rawCatalog !== null && ALLOWED_UNIVERSITIES.has(rawCatalog));
+    const s = isUniversity ? "universitario" : r.sector || catalog || null;
     if (s) counts[s] = (counts[s] ?? 0) + 1;
   }
   return counts;
@@ -392,14 +424,6 @@ export async function getCategoriesForSector(
 }
 
 // ── Obtener productos del sector universitario filtrados por universidad ──────
-const ALLOWED_UNIVERSITIES = new Set([
-  "univo",
-  "ieproes",
-  "ugb",
-  "unab",
-  "ues",
-  "uma",
-]);
 
 /**
  * Devuelve los productos activos del sector "universitario" cuya `category`

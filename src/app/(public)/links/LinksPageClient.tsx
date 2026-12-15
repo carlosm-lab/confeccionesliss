@@ -134,6 +134,31 @@ const socialLinks: LinkItem[] = [
   },
 ];
 
+interface EmailChannelItem {
+  id: string;
+  email: string;
+  sublabel: string;
+  href: string;
+  color: string;
+}
+
+const officialEmailLinks: EmailChannelItem[] = [
+  {
+    id: "email-soporte",
+    email: "soporte@confeccionesliss.com",
+    sublabel: "Atención a clientes, dudas y soporte",
+    href: "mailto:soporte@confeccionesliss.com",
+    color: "#4c55b6",
+  },
+  {
+    id: "email-negocios",
+    email: "negocios@confeccionesliss.com",
+    sublabel: "Alianzas, proveedores y corporativo",
+    href: "mailto:negocios@confeccionesliss.com",
+    color: "#143067",
+  },
+];
+
 export function LinksPageClient() {
   return (
     <div
@@ -427,6 +452,177 @@ export function LinksPageClient() {
             </a>
           ))}
         </nav>
+
+        {/* Official Email Directory */}
+        <section
+          aria-label="Correos oficiales de contacto"
+          style={{
+            width: "100%",
+            marginTop: "1.5rem",
+            display: "flex",
+            flexDirection: "column",
+            gap: "0.75rem",
+          }}
+        >
+          <h2
+            className="animate-fade-in-up"
+            style={{
+              fontSize: "0.75rem",
+              fontWeight: 700,
+              letterSpacing: "0.1em",
+              textTransform: "uppercase",
+              color: "#5f5e68",
+              textAlign: "center",
+              margin: "0 0 0.125rem",
+              animationDelay: "920ms",
+            }}
+          >
+            Correos Oficiales
+          </h2>
+
+          {officialEmailLinks.map((item, index) => (
+            <a
+              key={item.id}
+              id={`link-${item.id}`}
+              href={item.href}
+              aria-label={`${item.email} — ${item.sublabel}`}
+              className="animate-fade-in-up transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+              style={{
+                display: "flex",
+                width: "100%",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: "0.75rem 1rem",
+                background: "#ffffff",
+                borderRadius: "3rem",
+                boxShadow:
+                  "0 0 25px 6px rgba(20,48,103,0.12),0 0 10px 2px rgba(20,48,103,0.08)",
+                border: "1px solid rgba(20,48,103,0.18)",
+                textDecoration: "none",
+                color: "inherit",
+                boxSizing: "border-box",
+                animationDelay: `${index * 50 + 950}ms`,
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.875rem",
+                  minWidth: 0,
+                }}
+              >
+                <div
+                  style={{
+                    width: "2.75rem",
+                    height: "2.75rem",
+                    minWidth: "2.75rem",
+                    borderRadius: "50%",
+                    background: "#f5f2fb",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    style={{
+                      width: "1.25rem",
+                      height: "1.25rem",
+                      fill: item.color,
+                      flexShrink: 0,
+                    }}
+                  >
+                    <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" />
+                  </svg>
+                </div>
+
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    textAlign: "left",
+                    minWidth: 0,
+                  }}
+                >
+                  <span
+                    style={{
+                      fontWeight: 700,
+                      color: "#32323b",
+                      fontSize: "0.875rem",
+                      lineHeight: 1.3,
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    {item.email}
+                  </span>
+                  <span
+                    style={{
+                      fontSize: "0.625rem",
+                      fontWeight: 600,
+                      letterSpacing: "0.08em",
+                      color: "#5f5e68",
+                      textTransform: "uppercase",
+                      lineHeight: 1.4,
+                    }}
+                  >
+                    {item.sublabel}
+                  </span>
+                </div>
+              </div>
+
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                style={{
+                  width: "1rem",
+                  height: "1rem",
+                  fill: "#b2b1bc",
+                  flexShrink: 0,
+                  marginLeft: "0.5rem",
+                }}
+              >
+                <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z" />
+              </svg>
+            </a>
+          ))}
+
+          <div
+            className="animate-fade-in-up"
+            style={{
+              padding: "0.75rem 1rem",
+              borderRadius: "1rem",
+              background: "#f5f2fb",
+              border: "1px solid rgba(20,48,103,0.14)",
+              fontSize: "0.75rem",
+              lineHeight: 1.5,
+              color: "#5f5e68",
+              textAlign: "center",
+              animationDelay: "1050ms",
+            }}
+          >
+            <strong style={{ color: "#32323b" }}>
+              notificaciones@confeccionesliss.com
+            </strong>{" "}
+            es un canal oficial <strong>solo de envío</strong> para
+            notificaciones automáticas o informativas (<em>no-reply</em>) y no
+            admite respuestas. Para atención o consultas, escribe a{" "}
+            <a
+              href="mailto:soporte@confeccionesliss.com"
+              style={{
+                color: "#4c55b6",
+                fontWeight: 600,
+                textDecoration: "underline",
+              }}
+            >
+              soporte@confeccionesliss.com
+            </a>
+            .
+          </div>
+        </section>
       </div>
     </div>
   );

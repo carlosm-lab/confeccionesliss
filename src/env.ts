@@ -7,7 +7,7 @@ export const env = createEnv({
       .enum(["development", "test", "production"])
       .default("development"),
     VAPID_PRIVATE_KEY: z.string().min(1).default("placeholder_vapid_private"),
-    VAPID_SUBJECT: z.string().default("mailto:contacto@confeccionesliss.com"),
+    VAPID_SUBJECT: z.string().default("mailto:soporte@confeccionesliss.com"),
     REVALIDATE_SECRET:
       process.env.NODE_ENV === "production"
         ? z
@@ -19,6 +19,11 @@ export const env = createEnv({
         : z.string().min(16).default("dev_revalidate_secret_local_only"),
     // PageSpeed Insights API key (server-side only — nunca exponer al cliente)
     PAGESPEED_API_KEY: z.string().optional(),
+    // Cloudflare Turnstile secret (server-side only — nunca exponer al cliente)
+    TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
+    // Upstash Redis REST (rate limiting distribuido server-side)
+    UPSTASH_REDIS_REST_URL: z.string().url().optional(),
+    UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
   },
   client: {
     NEXT_PUBLIC_SUPABASE_URL: z

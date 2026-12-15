@@ -16,7 +16,6 @@ import { NapContacto } from "@/components/seo/NapContacto";
 import { GoogleReviews } from "@/components/seo/GoogleReviews";
 import { CoberturaNacional } from "@/components/seo/CoberturaNacional";
 import { FaqSection } from "@/components/seo/FaqSection";
-import { KeywordsSeoFooter } from "@/components/seo/KeywordsSeoFooter";
 import { ProfesionesMedicas } from "@/components/seo/ProfesionesMedicas";
 import { UniversidadesCoverage } from "@/components/seo/UniversidadesCoverage";
 
@@ -417,9 +416,6 @@ export default async function HomePage() {
 
       {/* ═══ NAP + CONTACTO ═══ */}
       <NapContacto />
-
-      {/* ═══ KEYWORDS SEO FOOTER ═══ */}
-      <KeywordsSeoFooter />
     </>
   );
 }

@@ -117,22 +117,36 @@ export default function NotificacionesAdminPage() {
       // 2. Enviar Web Push si se solicitó
       if (form.sendPush) {
         try {
-          const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL;
-          const res = await fetch(`${supabaseUrl}/functions/v1/send-push`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${(await supabase.auth.getSession()).data.session?.access_token}`,
-            },
-            body: JSON.stringify({ notification_id: notif.id }),
-          });
-          const result = (await res.json()) as {
-            sent?: number;
-            failed?: number;
-          };
-          toast.success(
-            `Notificación enviada — ${result.sent ?? 0} push enviados`
-          );
+          const {
+            data: { user: verifiedUser },
+          } = await supabase.auth.getUser();
+
+          if (!verifiedUser || verifiedUser.app_metadata?.role !== "admin") {
+            toast.error("Sesión de administrador no verificada para Web Push");
+          } else {
+            const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL;
+            const accessToken = (await supabase.auth.getSession()).data.session
+              ?.access_token;
+            if (!accessToken) {
+              toast.error("Sesión expirada para enviar Web Push");
+            } else {
+              const res = await fetch(`${supabaseUrl}/functions/v1/send-push`, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify({ notification_id: notif.id }),
+              });
+              const result = (await res.json()) as {
+                sent?: number;
+                failed?: number;
+              };
+              toast.success(
+                `Notificación enviada — ${result.sent ?? 0} push enviados`
+              );
+            }
+          }
         } catch {
           toast.success(
             "Notificación creada (Web Push falló, verificar Edge Function)"

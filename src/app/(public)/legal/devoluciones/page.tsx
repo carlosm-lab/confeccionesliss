@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { buildWebPageSchema, buildBreadcrumbSchema } from "@/lib/schemas";
 import LegalArticleReader from "@/components/legal/LegalArticleReader";
-import LegalHubBackground from "@/components/legal/LegalHubBackground";
 import Link from "next/link";
 import {
   Section,
@@ -88,13 +87,6 @@ export default function PoliticaDevolucionesPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      {/* Hub background — only shown on desktop where the blur overlay exists. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden select-none lg:block"
-      >
-        <LegalHubBackground animated={false} />
-      </div>
 
       <LegalArticleReader
         title="Política de Devoluciones"
@@ -415,6 +407,14 @@ export default function PoliticaDevolucionesPage() {
           <Link href="/links" className="text-blue-600 hover:underline">
             https://www.confeccionesliss.com/links
           </Link>
+          <br />
+          <strong>Correo de soporte y devoluciones:</strong>{" "}
+          <a
+            href="mailto:soporte@confeccionesliss.com"
+            className="text-blue-600 hover:underline"
+          >
+            soporte@confeccionesliss.com
+          </a>
           <br />
           <br />
           Esta política de devoluciones y cambios está vigente desde su

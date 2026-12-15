@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { buildWebPageSchema, buildBreadcrumbSchema } from "@/lib/schemas";
 import LegalArticleReader from "@/components/legal/LegalArticleReader";
-import LegalHubBackground from "@/components/legal/LegalHubBackground";
 import Link from "next/link";
 import {
   Section,
@@ -38,7 +37,14 @@ export const metadata: Metadata = {
       "Política de Inteligencia Artificial de Confecciones Liss: uso de imágenes IA, modelo Liam Alejandro, transparencia en contenidos y derechos de imagen.",
     creator: siteConfig.twitterHandle,
   },
-  robots: { index: false, follow: true },
+  robots: {
+    index: false,
+    follow: true,
+    googleBot: {
+      index: false,
+      follow: true,
+    },
+  },
   other: {
     publisher: siteConfig.name,
   },
@@ -78,13 +84,6 @@ export default function PoliticaIAPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      {/* Hub background — only shown on desktop where the blur overlay exists. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden select-none lg:block"
-      >
-        <LegalHubBackground animated={false} />
-      </div>
 
       <LegalArticleReader
         title="Política de Uso de Inteligencia Artificial en Contenidos Visuales y Comerciales"
@@ -863,9 +862,9 @@ export default function PoliticaIAPage() {
           </P>
           <P>
             11.3 El Taller atenderá las consultas relacionadas con esta Política
-            dentro de sus horarios de atención habituales (Lunes a Sábado, 8:00
-            AM – 5:00 PM) y a través del número de WhatsApp habilitado para
-            comunicación comercial.
+            dentro de sus horarios de atención habituales (Lunes a Viernes, 8:00
+            a.m. – 5:00 p.m. · Sábados, 8:00 a.m. – 12:00 p.m.) y a través del
+            número de WhatsApp habilitado para comunicación comercial.
           </P>
         </Section>
         <Hr />
@@ -1016,7 +1015,8 @@ export default function PoliticaIAPage() {
           <strong>Dirección:</strong> Barrio La Merced, 5ª Calle Poniente y 1ª
           Avenida Sur, Casa #402, San Miguel, El Salvador.
           <br />
-          <strong>Horario:</strong> Lunes a Sábado, 8:00 AM – 5:00 PM
+          <strong>Horario:</strong> Lunes a Viernes, 8:00 a.m. – 5:00 p.m. ·
+          Sábados, 8:00 a.m. – 12:00 p.m.
           <br />
           <strong>Encargado de Comunicaciones:</strong> Carlos José Molina
           Villacorta

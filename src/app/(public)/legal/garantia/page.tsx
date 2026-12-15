@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { buildWebPageSchema, buildBreadcrumbSchema } from "@/lib/schemas";
 import LegalArticleReader from "@/components/legal/LegalArticleReader";
-import LegalHubBackground from "@/components/legal/LegalHubBackground";
 import Link from "next/link";
 import { Section, Hr, P, Ul } from "@/components/legal/LegalContent";
 
@@ -35,14 +34,11 @@ export const metadata: Metadata = {
     creator: siteConfig.twitterHandle,
   },
   robots: {
-    index: true,
+    index: false,
     follow: true,
     googleBot: {
-      index: true,
+      index: false,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
     },
   },
   other: {
@@ -85,12 +81,6 @@ export default function GarantiaPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden select-none lg:block"
-      >
-        <LegalHubBackground animated={false} />
-      </div>
 
       <LegalArticleReader
         title="Garantía de Producto"
@@ -726,10 +716,11 @@ export default function GarantiaPage() {
             items={[
               "— Directorio oficial: https://www.confeccionesliss.com/links",
               "— WhatsApp de atención: +503 7331-7181",
+              "— Correo de soporte y garantías: soporte@confeccionesliss.com",
               "— Encargado de Comunicaciones: Carlos José Molina Villacorta",
               "— Teléfono de Escalamiento / Mediación: +503 7329-4499",
               "— Dirección física: Barrio La Merced, 5ª Calle Poniente y 1ª Avenida Sur, Casa #402, San Miguel, El Salvador.",
-              "— Horario: Lunes a Sábado, 8:00 AM – 5:00 PM",
+              "— Horario: Lunes a Viernes, 8:00 a.m. – 5:00 p.m. · Sábados, 8:00 a.m. – 12:00 p.m.",
             ]}
           />
         </Section>

@@ -1,6 +1,69 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+const ALLOWED_PUSH_EXACT_HOSTS = new Set([
+  "fcm.googleapis.com",
+  "android.googleapis.com",
+  "updates.push.services.mozilla.com",
+  "push.services.mozilla.com",
+  "web.push.apple.com",
+]);
+
+const ALLOWED_PUSH_SUFFIXES = [
+  ".notify.windows.com",
+  ".push.apple.com",
+] as const;
+
+export function isAllowedPushEndpoint(rawUrl: string): boolean {
+  if (typeof rawUrl !== "string") return false;
+  const trimmed = rawUrl.trim();
+  if (trimmed.length === 0 || trimmed.length > 2048) return false;
+
+  let url: URL;
+  try {
+    url = new URL(trimmed);
+  } catch {
+    return false;
+  }
+
+  if (url.protocol !== "https:") return false;
+  if (url.username || url.password) return false;
+  if (url.port !== "" && url.port !== "443") return false;
+
+  const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  if (!host || !host.includes(".")) return false;
+
+  // Rechazar IPs IPv4/IPv6 y dominios internos/locales explícitamente
+  if (
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal") ||
+    host.endsWith(".localdomain") ||
+    host.startsWith("[") ||
+    host.includes(":") ||
+    /^(\d{1,3}\.){3}\d{1,3}$/.test(host) ||
+    /^(0x[0-9a-f]+|\d+)$/i.test(host)
+  ) {
+    return false;
+  }
+
+  if (ALLOWED_PUSH_EXACT_HOSTS.has(host)) {
+    return true;
+  }
+
+  for (const suffix of ALLOWED_PUSH_SUFFIXES) {
+    if (host.endsWith(suffix)) {
+      const subdomain = host.slice(0, -suffix.length);
+      if (/^[a-z0-9-]+$/.test(subdomain)) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
 // ── Web Push (VAPID) — usando la librería de Deno ─────────────
 // Implementación manual ya que web-push no está en Deno
 async function generateVAPIDAuthHeader(
@@ -63,6 +126,10 @@ async function sendPushToSubscription(
   vapidSubject: string
 ): Promise<boolean> {
   try {
+    if (!isAllowedPushEndpoint(sub.endpoint)) {
+      return false;
+    }
+
     const url = new URL(sub.endpoint);
     const audience = `${url.protocol}//${url.host}`;
     const authHeader = await generateVAPIDAuthHeader(
@@ -72,7 +139,7 @@ async function sendPushToSubscription(
       vapidPrivateKey
     );
 
-    const response = await fetch(sub.endpoint, {
+    const response = await fetch(url.toString(), {
       method: "POST",
       headers: {
         "Content-Type": "application/octet-stream",
@@ -80,6 +147,7 @@ async function sendPushToSubscription(
         TTL: "86400",
       },
       body: new TextEncoder().encode(payload),
+      redirect: "error",
     });
 
     return response.ok || response.status === 201;
@@ -234,9 +302,10 @@ serve(async (req) => {
       status: 200,
       headers: { "Content-Type": "application/json" },
     });
-  } catch (err) {
-    return new Response(JSON.stringify({ error: String(err) }), {
+  } catch {
+    return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500,
+      headers: { "Content-Type": "application/json" },
     });
   }
 });

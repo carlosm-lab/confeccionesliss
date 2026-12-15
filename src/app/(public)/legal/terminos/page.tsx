@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { buildWebPageSchema, buildBreadcrumbSchema } from "@/lib/schemas";
 import LegalArticleReader from "@/components/legal/LegalArticleReader";
-import LegalHubBackground from "@/components/legal/LegalHubBackground";
 import {
   Section,
   Hr,
@@ -87,15 +86,6 @@ export default function TerminosPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      {/* Hub background — only shown on desktop where the blur overlay exists.
-          aria-hidden + pointer-events-none → invisible to screen readers and
-          mouse clicks; purely visual behind the LegalArticleReader modal.  */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden select-none lg:block"
-      >
-        <LegalHubBackground animated={false} />
-      </div>
 
       <LegalArticleReader
         title="Términos y Condiciones de Uso"
@@ -138,8 +128,40 @@ export default function TerminosPage() {
             Todo el proceso de compra — desde la confirmación de disponibilidad
             hasta el acuerdo sobre los detalles de la transacción — se realiza
             directamente entre el comprador y la administración a través de
-            WhatsApp u otros canales de comunicación directa. La plataforma web
-            actúa únicamente como puente inicial que facilita ese contacto.
+            WhatsApp u otros canales de comunicación directa oficial, como{" "}
+            <a
+              href="mailto:soporte@confeccionesliss.com"
+              className="text-blue-600 hover:underline"
+            >
+              soporte@confeccionesliss.com
+            </a>{" "}
+            (atención a clientes y soporte) o{" "}
+            <a
+              href="mailto:negocios@confeccionesliss.com"
+              className="text-blue-600 hover:underline"
+            >
+              negocios@confeccionesliss.com
+            </a>{" "}
+            (alianzas, proveedores y ventas corporativas o al mayoreo). La
+            plataforma web actúa únicamente como puente inicial que facilita ese
+            contacto.
+          </P>
+          <P>
+            Las notificaciones automáticas o avisos informativos emitidos por la
+            plataforma se envían desde la dirección oficial{" "}
+            <strong>notificaciones@confeccionesliss.com</strong>, canal{" "}
+            <strong>
+              exclusivamente de envío que no admite respuestas (no-reply)
+            </strong>
+            . Cualquier consulta, aclaración o solicitud de soporte debe
+            dirigirse a{" "}
+            <a
+              href="mailto:soporte@confeccionesliss.com"
+              className="text-blue-600 hover:underline"
+            >
+              soporte@confeccionesliss.com
+            </a>
+            .
           </P>
           <P>
             El operador se reserva el derecho de modificar, suspender,
@@ -369,6 +391,24 @@ export default function TerminosPage() {
           Estos Términos y Condiciones están vigentes desde su publicación y
           reflejan las condiciones de uso de la versión actual de la plataforma
           Confecciones Liss. Última actualización: Junio 2025.
+          <br />
+          <strong>Atención y soporte:</strong>{" "}
+          <a
+            href="mailto:soporte@confeccionesliss.com"
+            className="text-blue-600 hover:underline"
+          >
+            soporte@confeccionesliss.com
+          </a>{" "}
+          · <strong>Alianzas y corporativo:</strong>{" "}
+          <a
+            href="mailto:negocios@confeccionesliss.com"
+            className="text-blue-600 hover:underline"
+          >
+            negocios@confeccionesliss.com
+          </a>{" "}
+          · <strong>Notificaciones (no-reply):</strong>{" "}
+          notificaciones@confeccionesliss.com (solo envío, no admite respuestas;
+          consultas a soporte@confeccionesliss.com).
         </LegalFootnote>
       </LegalArticleReader>
     </>

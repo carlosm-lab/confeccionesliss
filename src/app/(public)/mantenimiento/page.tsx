@@ -55,7 +55,7 @@ export default function MantenimientoPage() {
             ¿Necesitas hacer un pedido urgente?
           </p>
           <a
-            href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "50373317181"}`}
+            href={`https://wa.me/${(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "50373317181").replace(/\D/g, "") || "50373317181"}`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-3 rounded-2xl bg-green-600 px-6 py-3 font-bold text-white shadow-md transition hover:bg-green-700 hover:shadow-lg active:scale-[0.97]"

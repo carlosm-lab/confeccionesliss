@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { buildWebPageSchema, buildBreadcrumbSchema } from "@/lib/schemas";
 import LegalArticleReader from "@/components/legal/LegalArticleReader";
-import LegalHubBackground from "@/components/legal/LegalHubBackground";
+import { CookiePreferencesPanel } from "@/components/legal/CookiePreferencesPanel";
 import Link from "next/link";
 import {
   Section,
@@ -37,7 +37,17 @@ export const metadata: Metadata = {
       "Política de Cookies de Confecciones Liss: uso de cookies funcionales, localStorage, tecnologías de rastreo, gestión y derechos del usuario sobre su uso.",
     creator: siteConfig.twitterHandle,
   },
-  robots: { index: false, follow: true },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   other: {
     publisher: siteConfig.name,
   },
@@ -59,7 +69,7 @@ export default function PoliticaCookiesPage() {
         }),
         "@type": "Article",
         author: { "@id": `${siteConfig.url}/#business` },
-        datePublished: "2026-06-24",
+        datePublished: "2026-07-01",
       },
       buildBreadcrumbSchema([
         { name: "Inicio", item: siteConfig.url },
@@ -77,19 +87,12 @@ export default function PoliticaCookiesPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      {/* Hub background — only shown on desktop where the blur overlay exists. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden select-none lg:block"
-      >
-        <LegalHubBackground animated={false} />
-      </div>
 
       <LegalArticleReader
         title="Política de Uso de Cookies y Tecnologías de Rastreo"
-        category="Políticas de uso de cookies funcionales, almacenamiento local y tecnologías de rastreo en nuestro sitio web."
-        date="24 Jun, 2026"
-        readingTime={14}
+        category="Políticas de uso de cookies funcionales, analítica opcional, marketing con consentimiento y gestión de preferencias."
+        date="01 Jul, 2026"
+        readingTime={18}
       >
         <P>
           La presente Política de Uso de Cookies y Tecnologías de Rastreo (en
@@ -109,21 +112,24 @@ export default function PoliticaCookiesPage() {
           , en adelante &quot;la Plataforma&quot;).
         </P>
         <P>
-          Toda persona natural que acceda, navegue, consulte o utilice de
-          cualquier forma la Plataforma (en adelante &quot;el Usuario&quot;)
-          declara haber leído, comprendido y aceptado en su integridad, de forma
-          libre, voluntaria e informada, la totalidad de los términos aquí
-          establecidos. La mera navegación o acceso a la Plataforma constituye
-          aceptación tácita, libre e irrevocable de la presente Política, aun
-          cuando el Usuario no haya completado el registro de una cuenta ni
-          realizado transacción alguna.
+          Las cookies, scripts y tecnologías no esenciales (analítica,
+          experiencia de compra opcional y medición de conversiones){" "}
+          <strong>
+            no se cargan ni ejecutan por la mera navegación o acceso a la
+            Plataforma
+          </strong>
+          . Dichas herramientas permanecen bloqueadas de forma predeterminada y
+          requieren el{" "}
+          <strong>consentimiento explícito y previo del Usuario</strong>{" "}
+          otorgado mediante el banner de configuración o el panel de
+          preferencias, consentimiento que puede ser modificado o revocado en
+          cualquier momento sin restricciones.
         </P>
         <P>
-          El desconocimiento de esta Política no exime al Usuario de su
-          cumplimiento, no le otorga derechos adicionales a los expresamente
-          reconocidos en este documento, y no le confiere fundamento válido para
-          reclamación alguna contra el Taller derivada del uso de las
-          tecnologías aquí descritas.
+          Únicamente las tecnologías estrictamente necesarias para la operación
+          básica del carrito, favoritos, preferencia visual, autenticación
+          voluntaria y registro de su propia decisión de consentimiento operan
+          para posibilitar el servicio solicitado por el Usuario.
         </P>
         <P>
           La presente Política debe leerse en conjunto con la Política de
@@ -144,6 +150,9 @@ export default function PoliticaCookiesPage() {
           , con los cuales forma un marco jurídico integral y coherente que rige
           la relación entre el Taller y el Usuario.
         </P>
+        <div className="my-5">
+          <CookiePreferencesPanel />
+        </div>
         <Hr />
 
         <Section n={1} title="Definiciones">
@@ -256,236 +265,225 @@ export default function PoliticaCookiesPage() {
         </Section>
         <Hr />
 
-        <Section n={2} title="Principio general: mínima recopilación de datos">
+        <Section
+          n={2}
+          title="Principio general: mínima recopilación y bloqueo previo"
+        >
           <P>
             2.1 Confecciones Liss opera la Plataforma bajo el principio de
-            mínima recopilación de datos, entendido como el compromiso de no
-            recopilar, almacenar ni procesar más información del Usuario que la
-            estrictamente necesaria para el funcionamiento correcto de las
-            funcionalidades de la Plataforma y para la prestación del servicio
-            de confección que el Taller ofrece.
+            mínima recopilación de datos y privacidad por defecto, entendido
+            como el compromiso de no recopilar, almacenar ni procesar
+            información no esencial del Usuario sin su autorización previa e
+            informada.
           </P>
           <P>
-            2.2 En coherencia con este principio, la Plataforma únicamente
-            cargará herramientas analíticas u opcionales (tales como Google
-            Analytics 4 y Meta Pixel) cuando el Usuario haya otorgado de forma
-            explícita su consentimiento a través del banner de cookies de la
-            Plataforma. En ausencia de dicho consentimiento, dichas tecnologías
-            se mantendrán completamente desactivadas.
+            2.2 En coherencia con este principio, a partir de julio de 2026, la
+            Plataforma únicamente cargará las herramientas opcionales de
+            analítica, experiencia de compra y marketing (Google Analytics 4,
+            Google Merchant / Store Quality Widget, Google Customer Reviews
+            Opt-In y Meta Pixel) cuando el Usuario haya otorgado de forma{" "}
+            <strong>explícita y previa</strong> su consentimiento por categoría
+            a través del banner de cookies o del panel de preferencias. En
+            ausencia de dicho consentimiento, dichas tecnologías se mantienen
+            completamente bloqueadas y desactivadas.
           </P>
           <P>
-            De forma predeterminada (o en caso de rechazo), la Plataforma NO
-            utiliza:
+            De forma predeterminada (o cuando el Usuario selecciona &quot;Solo
+            esenciales&quot; o revoca su consentimiento), la Plataforma NO carga
+            ni activa:
           </P>
           <Ul
             items={[
-              "Cookies publicitarias o de segmentación por defecto.",
-              "Herramientas de análisis de comportamiento o píxeles sin el consentimiento explícito del Usuario.",
-              "Cookies de terceros con fines de seguimiento entre sitios web o de construcción de perfiles fuera de la Plataforma.",
-              "Scripts de carga de redes sociales que impliquen seguimiento no autorizado.",
+              "Cookies o píxeles publicitarios y de medición de conversiones (Meta Pixel).",
+              "Herramientas de analítica web (Google Analytics 4) ni módulos opcionales de calidad o encuestas post-compra (Google Merchant / Store Quality Widget y Google Customer Reviews Opt-In).",
+              "Cookies de terceros con fines de seguimiento entre sitios web o construcción de perfiles sin autorización explícita.",
+              "Scripts externos no esenciales que impliquen seguimiento automático por la mera visita.",
             ]}
           />
           <P>
             2.3 El Taller declara que la ausencia de las tecnologías enumeradas
-            en el numeral anterior no limita la funcionalidad esencial de la
-            Plataforma, la cual ha sido diseñada para operar correctamente sin
-            depender de mecanismos de rastreo publicitario o analítico externo.
+            en el numeral anterior no limita en modo alguno la funcionalidad
+            esencial de la Plataforma, la cual opera íntegramente sin depender
+            de mecanismos de rastreo publicitario o analítico externo.
           </P>
           <P>
-            2.4 Si en el futuro el Taller considerara la incorporación de
-            cualquiera de las tecnologías descritas en el numeral 2.2, la
-            presente Política será actualizada de forma previa a su
-            implementación, y el Usuario será informado mediante el aviso
-            visible en la Plataforma. La continuación del uso de la Plataforma
-            tras dicha actualización implicará aceptación de los nuevos
-            términos.
+            2.4 Si en el futuro el Taller incorporara nuevas tecnologías no
+            esenciales adicionales a las ya declaradas para julio de 2026, la
+            presente Política será actualizada antes de su despliegue y su
+            activación requerirá igualmente consentimiento explícito previo del
+            Usuario; en ningún caso la mera navegación implicará aceptación
+            tácita.
           </P>
         </Section>
         <Hr />
 
-        <Section
-          n={3}
-          title="Tecnologías de almacenamiento efectivamente utilizadas"
-        >
+        <Section n={3} title="Categorías de cookies y tecnologías utilizadas">
           <P>
-            3.1 Las únicas tecnologías de almacenamiento local que la Plataforma
-            de Confecciones Liss utiliza actualmente son las siguientes,
-            descritas en detalle a continuación:
+            3.1 Confecciones Liss clasifica todas las tecnologías de
+            almacenamiento, cookies y scripts externos en tres categorías
+            claramente diferenciadas:
           </P>
 
           <div style={{ paddingLeft: "1.5rem" }}>
             <P>
               <strong>
-                A) ALMACENAMIENTO LOCAL (localStorage) — CARRITO DE COMPRAS:
+                1) CATEGORÍA ESTRICTAMENTE NECESARIA / FUNCIONAL (siempre
+                activas, sin consentimiento previo):
               </strong>
             </P>
             <P>
-              La Plataforma almacena en el localStorage del navegador del
-              Usuario los datos asociados a su carrito de compras, incluyendo
-              los identificadores de los productos añadidos, las cantidades
-              seleccionadas y una marca de tiempo de última modificación del
-              carrito. Este almacenamiento permite que los productos añadidos al
-              carrito persistan entre recargas de página y entre distintas
-              sesiones de navegación, sin que el Usuario deba añadir nuevamente
-              los productos cada vez que ingresa a la Plataforma.
+              <strong>
+                A) ALMACENAMIENTO LOCAL (localStorage) — CARRITO DE COMPRAS:
+              </strong>{" "}
+              almacena los identificadores de productos, cantidades, notas y
+              marca de tiempo de última modificación para conservar el carrito
+              entre páginas y sesiones. Los datos se eliminan automáticamente
+              tras siete (7) días calendario de inactividad o al vaciar el
+              carrito manualmente.
             </P>
-            <P>
-              Los datos del carrito almacenados en localStorage son eliminados
-              automáticamente por la Plataforma transcurridos siete (7) días
-              calendario desde la última modificación del carrito, o cuando el
-              Usuario vacía el carrito de forma manual. Dichos datos no se
-              transmiten a ningún servidor del Taller ni de terceros mientras el
-              Usuario no realice una acción activa de pedido o contacto.
-            </P>
-            <P>
-              Este almacenamiento es estrictamente funcional. Sin él, el carrito
-              de la Plataforma no podría conservar los productos seleccionados
-              entre páginas ni entre sesiones, lo que haría imposible el uso
-              básico de esta funcionalidad.
-            </P>
-
             <P>
               <strong>
                 B) ALMACENAMIENTO LOCAL (localStorage) — PRODUCTOS FAVORITOS:
-              </strong>
+              </strong>{" "}
+              conserva los identificadores de productos marcados como favoritos
+              entre sesiones (y se sincroniza con la base de datos si el Usuario
+              inicia sesión voluntariamente).
             </P>
-            <P>
-              La Plataforma almacena en localStorage los identificadores de los
-              productos que el Usuario ha marcado como favoritos, de forma que
-              dicha selección persista entre sesiones sin necesidad de que el
-              Usuario haya iniciado sesión con una cuenta registrada. Para
-              Usuarios con cuenta registrada, los favoritos pueden sincronizarse
-              con la base de datos del Taller, en cuyo caso el dato abandona el
-              dispositivo y queda vinculado al perfil del Usuario conforme a la
-              Política de Privacidad del Taller.
-            </P>
-            <P>
-              Este almacenamiento es estrictamente funcional. Sin él, la lista
-              de favoritos del Usuario desaparecería al cerrar el navegador o al
-              recargar la Plataforma.
-            </P>
-
             <P>
               <strong>
                 C) ALMACENAMIENTO LOCAL (localStorage) — PREFERENCIA DE MODO
                 VISUAL:
-              </strong>
+              </strong>{" "}
+              recuerda la elección de interfaz clara u oscura del Usuario sin
+              transmitirse a servidores externos.
             </P>
-            <P>
-              La Plataforma almacena en localStorage la preferencia del Usuario
-              respecto al modo visual de la interfaz: modo claro (light mode) o
-              modo oscuro (dark mode). Este dato es de naturaleza completamente
-              local, no se transmite a ningún servidor y persiste en el
-              dispositivo indefinidamente hasta que el Usuario cambia su
-              preferencia o elimina manualmente el localStorage de la
-              Plataforma.
-            </P>
-            <P>
-              Este almacenamiento es estrictamente funcional. Sin él, la
-              Plataforma presentaría siempre la interfaz en su modo visual
-              predeterminado, ignorando la preferencia previamente expresada por
-              el Usuario.
-            </P>
-
             <P>
               <strong>
-                D) ALMACENAMIENTO LOCAL (localStorage) — REGISTRO DE ACEPTACIÓN
-                DEL AVISO INFORMATIVO DE COOKIES:
-              </strong>
+                D) ALMACENAMIENTO LOCAL (localStorage) — REGISTRO DE PREFERENCIA
+                Y CONSENTIMIENTO (<code>__liss_cookie_consent__</code>
+                ):
+              </strong>{" "}
+              almacena la configuración granular elegida por el Usuario en el
+              banner o panel de cookies (esenciales, analítica/experiencia y
+              marketing, junto con su fecha de registro) para hacer efectivo el
+              bloqueo o la carga autorizada de scripts y evitar mostrar el
+              banner repetidamente en cada visita.
             </P>
-            <P>
-              La Plataforma almacena en localStorage un valor lógico
-              (verdadero/falso) que registra si el Usuario ha interactuado con
-              el aviso informativo de cookies que se muestra en la primera
-              visita a la Plataforma. Este valor permite que el aviso no se
-              muestre repetidamente en visitas posteriores a Usuarios que ya lo
-              han reconocido.
-            </P>
-            <P>
-              Este dato es completamente local, no se transmite al servidor del
-              Taller ni a ningún tercero, y no identifica al Usuario de forma
-              individual. Su única función es suprimir el aviso ya reconocido,
-              en beneficio de la experiencia de navegación del Usuario.
-            </P>
-
             <P>
               <strong>
                 E) TOKENS DE SESIÓN — AUTENTICACIÓN MEDIANTE GOOGLE OAUTH Y
                 SUPABASE:
+              </strong>{" "}
+              cuando el Usuario inicia sesión voluntariamente con Google OAuth,
+              Supabase genera un token cifrado estrictamente funcional para
+              mantener la sesión activa mientras navega y que expira al cerrar
+              sesión o concluir su vigencia.
+            </P>
+
+            <P>
+              <strong>
+                2) CATEGORÍA DE ANALÍTICA Y EXPERIENCIA DE COMPRA (bloqueadas
+                por defecto; activas solo con consentimiento explícito desde
+                julio de 2026):
               </strong>
             </P>
             <P>
-              Cuando el Usuario decide de forma voluntaria y activa iniciar
-              sesión en la Plataforma mediante su cuenta de Google (Google
-              OAuth), el sistema de autenticación gestionado por Supabase genera
-              y almacena en el navegador un token de sesión cifrado. Este token
-              permite al sistema verificar que el Usuario está autenticado
-              mientras navega por las distintas páginas de la Plataforma, sin
-              necesidad de que ingrese sus credenciales repetidamente.
+              <strong>
+                F) GOOGLE ANALYTICS 4 (<code>_ga</code>, <code>_ga_*</code> —{" "}
+                <code>googletagmanager.com/gtag/js</code>):
+              </strong>{" "}
+              analítica web agregada para medir visitas, páginas consultadas y
+              rendimiento técnico de la Plataforma, configurada con
+              anonimización de dirección IP (<code>anonymize_ip: true</code>).
             </P>
             <P>
-              El token de sesión expira automáticamente al cerrar la sesión
-              activa del Usuario o transcurrido el tiempo de vigencia definido
-              por el sistema de autenticación. No se utiliza para rastrear al
-              Usuario fuera de la Plataforma, no se comparte con terceros
-              distintos a Supabase en su función de proveedor de autenticación,
-              y no contiene información sensible del Usuario en texto legible.
+              <strong>
+                G) GOOGLE MERCHANT / STORE QUALITY WIDGET (
+                <code>merchantwidget.js</code>, Merchant ID{" "}
+                <code>5773588467</code>):
+              </strong>{" "}
+              despliega la insignia oficial de calidad de tienda y reputación
+              comercial de Google vinculada al comercio <code>5773588467</code>.
             </P>
             <P>
-              El uso de esta tecnología es estrictamente funcional y
-              condicional: únicamente opera cuando el Usuario decide iniciar
-              sesión. Los Usuarios que navegan la Plataforma sin iniciar sesión
-              no son afectados por este mecanismo.
+              <strong>
+                H) GOOGLE CUSTOMER REVIEWS OPT-IN (
+                <code>apis.google.com/js/platform.js</code>):
+              </strong>{" "}
+              módulo de encuesta opcional post-compra ejecutado únicamente en la
+              ruta <code>/confirmacion-pedido</code>. Solo cuando el Usuario
+              otorgó consentimiento previo a analítica y experiencia, transmite{" "}
+              <code>order_id</code>, <code>email</code>, país y fecha estimada
+              de entrega para invitarle a calificar su compra.
+            </P>
+
+            <P>
+              <strong>
+                3) CATEGORÍA DE MARKETING Y MEDICIÓN DE CONVERSIONES (bloqueadas
+                por defecto; activas solo con consentimiento explícito desde
+                julio de 2026):
+              </strong>
+            </P>
+            <P>
+              <strong>
+                I) META PIXEL (<code>_fbp</code>, <code>_fbc</code> —{" "}
+                <code>connect.facebook.net</code>):
+              </strong>{" "}
+              permite la medición de conversiones y el registro de eventos
+              publicitarios estándar (<code>PageView</code>) para evaluar la
+              efectividad de campañas informativas y anuncios de Confecciones
+              Liss.
             </P>
           </div>
 
           <P>
-            3.2 Para mayor claridad, se confirma que los únicos datos que se
-            almacenan localmente en el dispositivo del Usuario son los descritos
-            en el numeral anterior. La Plataforma no deposita ningún otro tipo
-            de información en el dispositivo del Usuario que no haya sido
-            expresamente declarado en este artículo.
+            3.2 Para mayor claridad, la Plataforma no deposita tecnologías no
+            declaradas en este artículo, y ninguna herramienta de las Categorías
+            2 o 3 se descarga ni ejecuta antes de que el Usuario otorgue su
+            consentimiento explícito.
           </P>
         </Section>
         <Hr />
 
         <Section n={4} title="Finalidad del uso de cada tecnología">
           <P>
-            4.1 Todas las tecnologías de almacenamiento descritas en el Artículo
-            3 tienen finalidad exclusivamente funcional. Ninguna de ellas tiene
-            finalidad publicitaria, de elaboración de perfiles, de monetización
-            de datos del Usuario, de seguimiento entre sitios web ni de
-            identificación del Usuario fuera de la Plataforma. La finalidad
-            específica de cada tecnología es la siguiente:
+            4.1 La finalidad específica de cada grupo de tecnologías descritas
+            en el Artículo 3 responde estrictamente a su categoría y al nivel de
+            autorización otorgado por el Usuario:
           </P>
           <div style={{ paddingLeft: "1.5rem" }}>
             <P>
-              <strong>localStorage — Carrito:</strong> persistir la selección de
-              productos entre páginas y sesiones.
+              <strong>
+                Estrictamente necesarias (carrito, favoritos, modo visual,
+                registro <code>__liss_cookie_consent__</code> y token
+                OAuth/Supabase):
+              </strong>{" "}
+              habilitar funciones básicas solicitadas por el Usuario, recordar
+              su decisión de privacidad y sostener sesiones autenticadas.
             </P>
             <P>
-              <strong>localStorage — Favoritos:</strong> conservar la lista de
-              favoritos sin necesidad de cuenta registrada.
+              <strong>
+                Analítica y experiencia de compra (Google Analytics 4, Google
+                Merchant / Store Quality Widget y Google Customer Reviews
+                Opt-In):
+              </strong>{" "}
+              solo con consentimiento explícito previo, obtener métricas
+              agregadas de tráfico con IP anonimizada, mostrar la insignia de
+              calidad de tienda e invitar de forma opcional a evaluar la
+              experiencia de pedido tras la confirmación.
             </P>
             <P>
-              <strong>localStorage — Modo visual:</strong> recordar la
-              preferencia de interfaz (claro/oscuro) del Usuario.
-            </P>
-            <P>
-              <strong>localStorage — Aviso de cookies:</strong> suprimir el
-              aviso de cookies para Usuarios que ya lo han reconocido.
-            </P>
-            <P>
-              <strong>Token de sesión (OAuth/Supabase):</strong> mantener la
-              sesión activa del Usuario autenticado sin requerir inicio de
-              sesión repetido.
+              <strong>
+                Marketing y medición de conversiones (Meta Pixel):
+              </strong>{" "}
+              solo con consentimiento explícito previo, medir conversiones y
+              eventos <code>PageView</code> vinculados a campañas publicitarias
+              del Taller.
             </P>
           </div>
           <P>
-            4.2 Ninguna de las tecnologías descritas genera ingresos directos ni
-            indirectos para el Taller derivados del procesamiento de datos del
-            Usuario. El Taller no vende, no cede, no arrienda ni comercializa en
-            forma alguna la información almacenada mediante dichas tecnologías.
+            4.2 El Taller no vende, no cede, no arrienda ni comercializa en
+            forma alguna los datos personales de sus Usuarios.
           </P>
           <P>
             4.3 Los datos almacenados en localStorage son accesibles únicamente
@@ -496,9 +494,7 @@ export default function PoliticaCookiesPage() {
             >
               https://www.confeccionesliss.com/
             </Link>
-            . Otros sitios web no pueden acceder a los datos almacenados en
-            localStorage por la Plataforma, por diseño inherente del estándar de
-            seguridad del navegador conocido como Same-Origin Policy.
+            , conforme a la Same-Origin Policy del navegador.
           </P>
         </Section>
         <Hr />
@@ -546,7 +542,8 @@ export default function PoliticaCookiesPage() {
               verificar la identidad del Usuario y devolver al sistema de la
               Plataforma el identificador único y el correo electrónico
               vinculado a la cuenta de Google del Usuario. Este proceso es
-              voluntario y condicional. Política de privacidad:{" "}
+              voluntario y estrictamente funcional para autenticación. Política
+              de privacidad:{" "}
               <Link
                 href="https://policies.google.com/privacy"
                 target="_blank"
@@ -555,9 +552,8 @@ export default function PoliticaCookiesPage() {
               >
                 https://policies.google.com/privacy
               </Link>
-              . Categoría de uso: funcional — autenticación. Finalidad
-              publicitaria: el Taller no contrata servicios publicitarios de
-              Google ni transfiere datos de sus Usuarios a Google Ads.
+              . Categoría de uso: funcional — autenticación. Base legal:
+              solicitud voluntaria del Usuario al iniciar sesión.
             </P>
             <P>
               <strong>C) VERCEL:</strong> proveedor de servicios de hosting y
@@ -578,8 +574,120 @@ export default function PoliticaCookiesPage() {
               >
                 https://vercel.com/legal/privacy-policy
               </Link>
-              . Categoría de uso: infraestructura. Finalidad publicitaria: no
-              aplica.
+              . Categoría de uso: infraestructura esencial. Finalidad
+              publicitaria: no aplica.
+            </P>
+            <P>
+              <strong>
+                D) GOOGLE ANALYTICS 4 (Google LLC —{" "}
+                <code>googletagmanager.com/gtag/js</code>):
+              </strong>{" "}
+              servicio de analítica web activado únicamente tras consentimiento
+              explícito en la categoría de analítica y experiencia.{" "}
+              <strong>Finalidad:</strong> recopilar estadísticas agregadas de
+              tráfico, rutas visitadas y rendimiento técnico con dirección IP
+              anonimizada (<code>anonymize_ip: true</code>).{" "}
+              <strong>Base legal:</strong> consentimiento explícito previo del
+              Usuario. <strong>Datos/cookies principales:</strong>{" "}
+              <code>_ga</code>, <code>_ga_*</code> e identificadores pseudónimos
+              de sesión. <strong>Política de privacidad:</strong>{" "}
+              <Link
+                href="https://policies.google.com/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:underline"
+              >
+                https://policies.google.com/privacy
+              </Link>
+              . <strong>Cómo desactivarlo o revocarlo:</strong> desmarque
+              &quot;Analítica y experiencia&quot; o pulse &quot;Solo
+              esenciales&quot; en el panel de preferencias de esta página o de{" "}
+              <code>/legal/privacidad</code> (lo que limpia cookies/scripts en
+              la sesión activa), o utilice la configuración de su navegador /
+              complemento de inhabilitación de Google Analytics.
+            </P>
+            <P>
+              <strong>
+                E) GOOGLE MERCHANT / STORE QUALITY WIDGET (Google LLC —{" "}
+                <code>merchantwidget.js</code>, Merchant ID{" "}
+                <code>5773588467</code>):
+              </strong>{" "}
+              módulo opcional activado únicamente tras consentimiento explícito
+              en la categoría de analítica y experiencia.{" "}
+              <strong>Finalidad:</strong> mostrar la insignia de calidad de
+              tienda y reputación comercial de Confecciones Liss.{" "}
+              <strong>Base legal:</strong> consentimiento explícito previo del
+              Usuario. <strong>Datos principales:</strong> identificador de
+              comercio (<code>5773588467</code>) y parámetros técnicos de carga
+              del widget. <strong>Política de privacidad:</strong>{" "}
+              <Link
+                href="https://policies.google.com/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:underline"
+              >
+                https://policies.google.com/privacy
+              </Link>
+              . <strong>Cómo desactivarlo o revocarlo:</strong> revoque el
+              consentimiento de analítica y experiencia desde el panel de
+              preferencias (con limpieza inmediata del módulo en sesión) o
+              bloquee scripts de terceros en su navegador.
+            </P>
+            <P>
+              <strong>
+                F) GOOGLE CUSTOMER REVIEWS OPT-IN (Google LLC —{" "}
+                <code>apis.google.com/js/platform.js</code>):
+              </strong>{" "}
+              módulo opcional cargado exclusivamente en la página{" "}
+              <code>/confirmacion-pedido</code> cuando el Usuario ha otorgado
+              consentimiento explícito en la categoría de analítica y
+              experiencia. <strong>Finalidad:</strong> presentar una invitación
+              opcional de encuesta post-compra sobre la satisfacción con el
+              pedido. <strong>Base legal:</strong> consentimiento explícito
+              previo del Usuario. <strong>Datos tratados:</strong>{" "}
+              <code>order_id</code>, <code>email</code>, código de país y fecha
+              estimada de entrega. <strong>Política de privacidad:</strong>{" "}
+              <Link
+                href="https://policies.google.com/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:underline"
+              >
+                https://policies.google.com/privacy
+              </Link>
+              . <strong>Cómo desactivarlo o revocarlo:</strong> desactive
+              &quot;Analítica y experiencia&quot; en el panel de preferencias
+              antes o después de completar su pedido, o rechace el cuadro de
+              invitación mostrado en pantalla.
+            </P>
+            <P>
+              <strong>
+                G) META PIXEL (Meta Platforms, Inc. —{" "}
+                <code>connect.facebook.net</code>):
+              </strong>{" "}
+              herramienta de medición activada únicamente tras consentimiento
+              explícito en la categoría de marketing y medición de conversiones.{" "}
+              <strong>Finalidad:</strong> medir conversiones y eventos
+              publicitarios estándar (<code>PageView</code>) vinculados a
+              campañas de difusión del Taller. <strong>Base legal:</strong>{" "}
+              consentimiento explícito previo del Usuario.{" "}
+              <strong>Datos/cookies principales:</strong> <code>_fbp</code>,{" "}
+              <code>_fbc</code>, eventos de navegación y metadatos técnicos del
+              navegador. <strong>Política de privacidad:</strong>{" "}
+              <Link
+                href="https://www.facebook.com/privacy/policy/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:underline"
+              >
+                https://www.facebook.com/privacy/policy/
+              </Link>
+              . <strong>Cómo desactivarlo o revocarlo:</strong> desmarque
+              &quot;Marketing&quot; o pulse &quot;Solo esenciales&quot; en el
+              panel de preferencias de esta página o de{" "}
+              <code>/legal/privacidad</code> (ejecutando limpieza de cookies y
+              scripts en la sesión), ajuste sus preferencias de anuncios en Meta
+              o elimine las cookies desde su navegador.
             </P>
           </div>
           <P>
@@ -603,93 +711,110 @@ export default function PoliticaCookiesPage() {
 
         <Section
           n={6}
-          title="Base jurídica del uso de tecnologías de almacenamiento"
+          title="Base jurídica del uso de cookies y tecnologías de almacenamiento"
         >
           <P>
-            6.1 La base jurídica que fundamenta el uso de las tecnologías de
-            almacenamiento descritas en el Artículo 3 de la presente Política es
-            el interés legítimo del Taller en mantener el funcionamiento
-            correcto y la usabilidad adecuada de la Plataforma, combinado con la
-            necesidad técnica de dichas tecnologías para la prestación del
-            servicio.
+            6.1 La base jurídica que fundamenta el uso de las tecnologías
+            estrictamente necesarias y funcionales (Categoría 1 del Artículo 3,
+            incluidos carrito, favoritos, tema visual y el registro{" "}
+            <code>__liss_cookie_consent__</code>) es el interés legítimo del
+            Taller y la necesidad técnica indispensable para prestar las
+            funcionalidades solicitadas por el Usuario.
           </P>
           <P>
-            6.2 Dado que todas las tecnologías utilizadas son de naturaleza
-            estrictamente funcional —es decir, son necesarias para el correcto
-            funcionamiento de las características básicas de la Plataforma—, su
-            uso no requiere, bajo los estándares generales aplicables, el
-            consentimiento previo explícito del Usuario en los mismos términos
-            que se exige para cookies analíticas o publicitarias. Sin perjuicio
-            de lo anterior, el Taller informa proactivamente al Usuario sobre su
-            uso mediante el aviso visible en la primera visita y mediante la
-            presente Política, en cumplimiento del principio de transparencia
-            que rige el tratamiento de datos del Taller.
+            6.2 Por el contrario, todas las tecnologías de la{" "}
+            <strong>Categoría 2 (Analítica y experiencia de compra)</strong>{" "}
+            —Google Analytics 4, Google Merchant / Store Quality Widget y Google
+            Customer Reviews Opt-In— y de la{" "}
+            <strong>Categoría 3 (Marketing y medición de conversiones)</strong>{" "}
+            —Meta Pixel— tienen como única base jurídica el{" "}
+            <strong>
+              consentimiento explícito, previo, libre y granular del Usuario
+            </strong>
+            . En ausencia de una acción afirmativa del Usuario, estas
+            tecnologías no se cargan ni procesan dato alguno.
           </P>
           <P>
             6.3 El token de sesión descrito en el Artículo 3, literal E, se
             genera exclusivamente como consecuencia de una acción activa y
-            voluntaria del Usuario (iniciar sesión), por lo que su base jurídica
-            es el consentimiento expreso derivado de dicha acción.
+            voluntaria del Usuario (iniciar sesión mediante Google OAuth), por
+            lo que su base jurídica es la ejecución de dicha solicitud y su
+            consentimiento expreso al autenticarse.
           </P>
           <P>
-            6.4 En todos los casos, el tratamiento se limita al mínimo necesario
-            para cumplir la finalidad declarada, conforme al principio de
-            minimización de datos que el Taller aplica en toda su operación
-            digital.
+            6.4 El Usuario puede revocar su consentimiento respecto a las
+            Categorías 2 y 3 en cualquier momento desde el panel de preferencias
+            disponible en esta misma página y en{" "}
+            <Link
+              href="/legal/privacidad"
+              className="text-blue-600 hover:underline"
+            >
+              /legal/privacidad
+            </Link>
+            , con efecto inmediato sobre la sesión y futuras visitas.
           </P>
         </Section>
         <Hr />
 
         <Section
           n={7}
-          title="Gestión de preferencias y eliminación de datos locales"
+          title="Gestión de preferencias, revocación de consentimiento y eliminación de datos locales"
         >
           <P>
-            7.1 El Usuario puede en todo momento gestionar, limitar o eliminar
-            los datos almacenados en su dispositivo por la Plataforma, mediante
-            las siguientes acciones disponibles directamente desde su navegador
-            o desde la Plataforma:
+            7.1 El Usuario puede en todo momento otorgar, ajustar o revocar su
+            consentimiento de cookies no esenciales, así como limitar o eliminar
+            los datos almacenados en su dispositivo, mediante los siguientes
+            mecanismos:
           </P>
           <div style={{ paddingLeft: "1.5rem" }}>
             <P>
               <strong>
-                A) ELIMINACIÓN DEL LOCALSTORAGE DESDE EL NAVEGADOR:
+                A) PANEL INTERACTIVO DE PREFERENCIAS DE COOKIES (ACCIÓN
+                INMEDIATA):
               </strong>{" "}
-              el Usuario puede eliminar todos los datos almacenados por la
-              Plataforma en el localStorage de su navegador accediendo a las
-              herramientas de desarrollo del navegador (habitualmente mediante
-              la tecla F12 o la combinación Ctrl+Shift+I en navegadores de
-              escritorio), navegando a la sección &quot;Aplicación&quot;
-              (Application) y seleccionando &quot;Almacenamiento local&quot;
-              (Local Storage) para el dominio{" "}
+              tanto al inicio de esta Política como en el Artículo 9 de la{" "}
+              <Link
+                href="/legal/privacidad"
+                className="text-blue-600 hover:underline"
+              >
+                Política de Privacidad
+              </Link>
+              , se encuentra disponible el panel interactivo de preferencias. Al
+              desactivar una categoría o seleccionar &quot;Solo
+              esenciales&quot;, la Plataforma actualiza inmediatamente{" "}
+              <code>__liss_cookie_consent__</code>, bloquea futuras cargas de
+              los scripts revocados y ejecuta la limpieza de las cookies y
+              scripts no esenciales activos en la sesión.
+            </P>
+            <P>
+              <strong>
+                B) ELIMINACIÓN DE COOKIES Y LOCALSTORAGE DESDE EL NAVEGADOR:
+              </strong>{" "}
+              el Usuario puede eliminar todas las cookies (<code>_ga</code>,{" "}
+              <code>_ga_*</code>, <code>_fbp</code>, <code>_fbc</code>, entre
+              otras) y los datos de <code>localStorage</code> accediendo a la
+              configuración de privacidad de su navegador o a las herramientas
+              de desarrollo (F12 / Ctrl+Shift+I → Aplicación → Almacenamiento
+              local / Cookies para el dominio{" "}
               <Link
                 href="https://www.confeccionesliss.com/"
                 className="text-blue-600 hover:underline"
               >
                 https://www.confeccionesliss.com/
               </Link>
-              . Alternativamente, el Usuario puede limpiar todos los datos de
-              sitios web desde la configuración de privacidad de su navegador.
-              Esta eliminación tendrá los siguientes efectos: pérdida del
-              carrito no sincronizado, pérdida de la lista de favoritos no
-              sincronizada, restablecimiento al modo visual predeterminado y
-              reaparición del aviso informativo de cookies en la siguiente
+              ). Esta limpieza restablecerá también las preferencias locales y
+              hará reaparecer el banner de consentimiento en la siguiente
               visita.
             </P>
             <P>
-              <strong>B) CIERRE DE SESIÓN Y REVOCACIÓN DEL TOKEN:</strong> el
+              <strong>C) CIERRE DE SESIÓN Y REVOCACIÓN DEL TOKEN:</strong> el
               Usuario puede revocar el token de sesión activo cerrando sesión en
-              la Plataforma a través de la opción correspondiente disponible en
-              su perfil. El cierre de sesión invalida el token de Supabase y
-              elimina cualquier dato de autenticación almacenado localmente.
-              Tras cerrar sesión, el Usuario deberá autenticarse nuevamente para
-              acceder a las funcionalidades que requieran cuenta registrada.
+              la Plataforma desde su perfil, invalidando el token de Supabase y
+              eliminando los datos locales de autenticación.
             </P>
             <P>
-              <strong>C) REVOCACIÓN DEL ACCESO DE GOOGLE OAUTH:</strong> el
-              Usuario puede revocar el acceso que otorgó a la Plataforma sobre
-              su cuenta de Google accediendo a la configuración de seguridad de
-              su cuenta en{" "}
+              <strong>D) REVOCACIÓN DEL ACCESO DE GOOGLE OAUTH:</strong> el
+              Usuario puede revocar el acceso de Google OAuth desde{" "}
               <Link
                 href="https://myaccount.google.com/permissions"
                 target="_blank"
@@ -698,60 +823,70 @@ export default function PoliticaCookiesPage() {
               >
                 https://myaccount.google.com/permissions
               </Link>{" "}
-              y eliminando el acceso correspondiente a Confecciones Liss. Esta
-              acción desvincula la autenticación OAuth sin afectar los datos
-              almacenados en la base de datos del Taller asociados a la cuenta
-              del Usuario, los cuales están sujetos a la Política de Privacidad
-              del Taller.
+              eliminando a Confecciones Liss.
             </P>
             <P>
-              <strong>D) NAVEGACIÓN EN MODO INCÓGNITO O PRIVADO:</strong> el
-              Usuario que prefiera que ningún dato sea almacenado de forma
-              persistente en su dispositivo puede navegar la Plataforma en modo
-              incógnito o privado de su navegador. En este modo, todos los datos
-              de localStorage y tokens de sesión son eliminados automáticamente
-              al cerrar la ventana de navegación privada, sin dejar rastro en el
-              dispositivo. El Taller advierte que este modo limita el
-              funcionamiento del carrito y los favoritos.
+              <strong>E) NAVEGACIÓN EN MODO INCÓGNITO O PRIVADO:</strong> el
+              Usuario puede navegar en modo privado para que las cookies y
+              almacenamientos locales se eliminen automáticamente al cerrar la
+              ventana, teniendo en cuenta que ello impide conservar el carrito y
+              favoritos no sincronizados entre sesiones.
             </P>
           </div>
           <P>
             7.2 El Taller no asume responsabilidad por pérdida de datos del
-            carrito, favoritos, preferencias u otra información almacenada en
-            localStorage que sea consecuencia directa de acciones de limpieza
-            realizadas por el propio Usuario, de la configuración de su
-            navegador o de la utilización del modo incógnito.
+            carrito, favoritos o preferencias visuales derivada de limpiezas
+            manuales ejecutadas por el Usuario, configuraciones restrictivas del
+            navegador o navegación en modo incógnito.
           </P>
         </Section>
         <Hr />
 
-        <Section n={8} title="Aviso informativo de cookies en la Plataforma">
+        <Section
+          n={8}
+          title="Banner de consentimiento de cookies en la Plataforma"
+        >
           <P>
-            8.1 La Plataforma muestra al Usuario, en su primera visita, un aviso
-            informativo visible sobre el uso de tecnologías de almacenamiento.
-            Este aviso tiene como propósito informar al Usuario, de forma
-            concisa y accesible, sobre el tipo de datos que se almacenan en su
-            dispositivo, conforme al principio de transparencia que rige la
-            operación del Taller.
+            8.1 En su primera visita (o cuando no exista una decisión válida
+            almacenada en <code>__liss_cookie_consent__</code>), la Plataforma
+            presenta un banner de consentimiento de cookies con bloqueo previo
+            efectivo. Mientras el Usuario no elija una opción, no se ejecuta
+            ningún script ni cookie de analítica, experiencia de compra opcional
+            ni marketing.
           </P>
           <P>
-            8.2 El aviso informativo contiene un enlace a la presente Política
-            para que el Usuario pueda consultar la información completa y
-            detallada.
+            8.2 El banner ofrece al Usuario tres acciones claras y simétricas:
+          </P>
+          <Ul
+            items={[
+              '"Solo esenciales": rechaza todas las categorías no esenciales (analítica/experiencia y marketing) y mantiene activos únicamente los mecanismos estrictamente funcionales.',
+              '"Configurar": abre los controles granulares por categoría para activar o desactivar de forma independiente "Analítica y experiencia" y "Marketing y medición de conversiones".',
+              '"Aceptar todo": otorga consentimiento explícito para habilitar ambas categorías opcionales (Google Analytics 4, Google Merchant / Store Quality Widget, Google Customer Reviews Opt-In y Meta Pixel).',
+            ]}
+          />
+          <P>
+            8.3 La decisión del Usuario se registra localmente en la clave{" "}
+            <code>__liss_cookie_consent__</code>. Ignorar o cerrar el sitio sin
+            aceptar mantiene bloqueadas todas las tecnologías no esenciales.
           </P>
           <P>
-            8.3 La interacción del Usuario con el aviso informativo —ya sea
-            cerrándolo, dando clic en el botón de aceptación o simplemente
-            continuando la navegación— registra el valor de aceptación en el
-            localStorage del dispositivo, tal como se describe en el Artículo 3,
-            literal D, de forma que el aviso no se muestre nuevamente en visitas
-            posteriores desde el mismo dispositivo y navegador.
-          </P>
-          <P>
-            8.4 El aviso informativo no tiene como finalidad solicitar
-            consentimiento para el uso de tecnologías publicitarias, dado que la
-            Plataforma no utiliza ninguna, según lo declarado en el Artículo 2.
-            Su propósito es exclusivamente informativo y de transparencia.
+            8.4 El Usuario conserva en todo momento el derecho de revocar o
+            modificar la decisión registrada en el banner mediante el panel
+            interactivo disponible en{" "}
+            <Link
+              href="/legal/cookies"
+              className="text-blue-600 hover:underline"
+            >
+              /legal/cookies
+            </Link>{" "}
+            y en{" "}
+            <Link
+              href="/legal/privacidad"
+              className="text-blue-600 hover:underline"
+            >
+              /legal/privacidad
+            </Link>
+            .
           </P>
         </Section>
         <Hr />
@@ -766,10 +901,13 @@ export default function PoliticaCookiesPage() {
           </P>
           <div style={{ paddingLeft: "1.5rem" }}>
             <P>
-              a) El procesamiento de datos técnicos de conexión realizado de
-              forma autónoma por los proveedores terceros descritos en el
-              Artículo 5 (Supabase, Google, Vercel), conforme a sus propias
-              políticas de privacidad y fuera del control directo del Taller.
+              a) El procesamiento autónomo de datos realizado por los
+              proveedores terceros descritos en el Artículo 5 (Supabase, Google
+              y Vercel en operación esencial, así como Google Analytics 4,
+              Google Merchant / Store Quality Widget, Google Customer Reviews
+              Opt-In y Meta Platforms únicamente cuando hayan sido autorizados
+              previamente por el Usuario), conforme a sus propias políticas de
+              privacidad y fuera del control directo del Taller.
             </P>
             <P>
               b) La pérdida de datos del carrito, favoritos, preferencias u otra
@@ -799,9 +937,9 @@ export default function PoliticaCookiesPage() {
             </P>
             <P>
               e) Interrupciones, caídas o fallos técnicos en los servicios de
-              Supabase, Google o Vercel que impidan temporalmente el acceso a la
-              Plataforma o el funcionamiento de sus funcionalidades, dado que
-              dichos servicios dependen de la disponibilidad de plataformas
+              Supabase, Google, Vercel o Meta Platforms que impidan
+              temporalmente el acceso a la Plataforma o el funcionamiento de sus
+              módulos, dado que dichos servicios dependen de infraestructuras
               externas sobre las que el Taller no tiene control.
             </P>
             <P>
@@ -812,10 +950,12 @@ export default function PoliticaCookiesPage() {
               Taller.
             </P>
             <P>
-              g) Cualquier interpretación errónea del Usuario sobre el alcance
-              del aviso informativo de cookies como consentimiento para
-              tecnologías publicitarias, dado que la Plataforma no utiliza
-              ninguna y la presente Política lo declara expresamente.
+              g) Datos o cookies residuales que permanezcan en la memoria caché
+              del navegador o en sesiones externas de terceros cuando el Usuario
+              haya interactuado con dichos terceros fuera de la Plataforma, sin
+              perjuicio de la limpieza inmediata de cookies y scripts ejecutada
+              por el Taller al revocar el consentimiento desde el panel de
+              preferencias.
             </P>
           </div>
         </Section>
@@ -900,13 +1040,29 @@ export default function PoliticaCookiesPage() {
           <P>
             11.1 Toda consulta, duda o reclamación relacionada con la presente
             Política, incluyendo solicitudes de información sobre los datos
-            almacenados en el dispositivo del Usuario o sobre el funcionamiento
-            de las tecnologías descritas, deberá realizarse exclusivamente a
-            través de los canales oficiales de Confecciones Liss, disponibles
-            en:{" "}
+            almacenados en el dispositivo del Usuario o sobre el ejercicio de
+            revocación de consentimiento, podrá realizarse a través del correo
+            oficial{" "}
+            <a
+              href="mailto:soporte@confeccionesliss.com"
+              className="text-blue-600 hover:underline"
+            >
+              soporte@confeccionesliss.com
+            </a>{" "}
+            o de los canales oficiales disponibles en:{" "}
             <Link href="/links" className="text-blue-600 hover:underline">
               https://www.confeccionesliss.com/links
             </Link>
+            . La dirección <strong>notificaciones@confeccionesliss.com</strong>{" "}
+            se utiliza exclusivamente para envíos automáticos (no-reply) y no
+            admite respuestas; toda consulta debe dirigirse a{" "}
+            <a
+              href="mailto:soporte@confeccionesliss.com"
+              className="text-blue-600 hover:underline"
+            >
+              soporte@confeccionesliss.com
+            </a>
+            .
           </P>
           <P>
             11.2 El Taller no reconocerá consultas ni reclamaciones realizadas a
@@ -919,8 +1075,8 @@ export default function PoliticaCookiesPage() {
         <Section n={12} title="Modificaciones a la Política">
           <P>
             12.1 Confecciones Liss se reserva el derecho de modificar,
-            actualizar o ampliar la presente Política en cualquier momento y sin
-            previo aviso, publicando la versión actualizada en:{" "}
+            actualizar o ampliar la presente Política en cualquier momento,
+            publicando la versión actualizada en:{" "}
             <Link
               href="/legal/cookies"
               className="text-blue-600 hover:underline"
@@ -929,20 +1085,18 @@ export default function PoliticaCookiesPage() {
             </Link>
           </P>
           <P>
-            12.2 Las modificaciones entrarán en vigencia de forma inmediata
-            desde su publicación. El acceso continuado a la Plataforma con
-            posterioridad a la publicación de cualquier modificación constituirá
-            aceptación automática e irrevocable de la versión actualizada de la
-            Política.
+            12.2 Las modificaciones informativas entrarán en vigencia desde su
+            publicación. Sin embargo, si una actualización incorporara nuevas
+            categorías o proveedores de cookies o rastreo no esenciales, su
+            activación requerirá siempre un nuevo consentimiento explícito y
+            previo del Usuario; la mera navegación posterior no constituirá en
+            ningún caso aceptación tácita de tecnologías opcionales no
+            autorizadas.
           </P>
           <P>
-            12.3 El Taller no está obligado a notificar individualmente al
-            Usuario sobre modificaciones a la presente Política. Es
-            responsabilidad exclusiva del Usuario verificar periódicamente la
-            versión vigente. No obstante, el Taller realizará esfuerzos
-            razonables por comunicar cambios significativos mediante un aviso
-            visible en la Plataforma durante un período prudencial tras la
-            actualización.
+            12.3 El Taller realizará esfuerzos razonables por comunicar cambios
+            significativos mediante un aviso visible en la Plataforma durante un
+            período prudencial tras la actualización.
           </P>
         </Section>
         <Hr />
@@ -1049,12 +1203,25 @@ export default function PoliticaCookiesPage() {
             <strong>Dirección:</strong> Barrio La Merced, 5ª Calle Poniente y 1ª
             Avenida Sur, Casa #402, San Miguel, El Salvador.
             <br />
-            <strong>Horario:</strong> Lunes a Sábado, 8:00 AM – 5:00 PM
+            <strong>Horario:</strong> Lunes a Viernes, 8:00 a.m. – 5:00 p.m. ·
+            Sábados, 8:00 a.m. – 12:00 p.m.
+            <br />
+            <strong>Correo de soporte y privacidad:</strong>{" "}
+            <a
+              href="mailto:soporte@confeccionesliss.com"
+              className="text-blue-600 hover:underline"
+            >
+              soporte@confeccionesliss.com
+            </a>{" "}
+            · <strong>Notificaciones (no-reply):</strong>{" "}
+            notificaciones@confeccionesliss.com (canal oficial solo de envío, no
+            admite respuestas; redirigir cualquier consulta a
+            soporte@confeccionesliss.com).
             <br />
             <strong>Encargado de Comunicaciones:</strong> Carlos José Molina
             Villacorta
             <br />
-            <strong>Vigente desde su publicación — Versión:</strong> Junio 2026
+            <strong>Vigente desde su publicación — Versión:</strong> Julio 2026
           </div>
         </LegalFootnote>
       </LegalArticleReader>

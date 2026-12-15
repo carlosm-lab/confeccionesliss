@@ -8,7 +8,7 @@ import { ResilientImage as Image } from "@/components/ui/ResilientImage";
 import Link from "next/link";
 
 export default function CuentaPageClient() {
-  const { user, profile, loading, signOut, showAuthModal } = useAuth();
+  const { user, isAdmin, loading, signOut, showAuthModal } = useAuth();
   const { cartItems, cartTotal, setIsCartOpen } = useCart();
 
   if (loading) {
@@ -65,7 +65,6 @@ export default function CuentaPageClient() {
     (user.user_metadata?.name as string) ||
     user.email ||
     "Usuario";
-  const isAdmin = profile?.role === "admin";
 
   return (
     <section className="px-5 pt-8 pb-24 md:px-8">

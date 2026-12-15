@@ -41,21 +41,42 @@ const nextConfig = {
     const isDev = process.env.NODE_ENV === 'development';
     
     const alwaysOnHeaders = [
-      { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+      { key: 'X-Frame-Options', value: 'DENY' },
       { key: 'X-Content-Type-Options', value: 'nosniff' },
       { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
       { key: 'X-XSS-Protection', value: '0' },
     ];
 
-    const scriptSrc = isDev
-      ? "'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://www.gstatic.com"
-      : "'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://www.gstatic.com";
+    const scriptSrc =
+      "'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://www.gstatic.com https://apis.google.com";
+
+    const connectSrcBase =
+      "'self' wss://cvbdqsxjfrbwovzpydng.supabase.co https://cvbdqsxjfrbwovzpydng.supabase.co https://cvbdqsxjfrbwovzpydng.supabase.in https://challenges.cloudflare.com https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.googletagmanager.com https://stats.g.doubleclick.net https://connect.facebook.net https://www.facebook.com https://apis.google.com https://www.gstatic.com";
+
+    const connectSrc = isDev
+      ? `${connectSrcBase} ws://localhost:* ws://127.0.0.1:* ws://192.168.1.189:*`
+      : connectSrcBase;
+
+    const cspDirectives = [
+      "default-src 'self'",
+      `script-src ${scriptSrc}`,
+      "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://www.gstatic.com",
+      "img-src 'self' data: blob: https://lh3.googleusercontent.com https://cvbdqsxjfrbwovzpydng.supabase.co https://www.google-analytics.com https://www.googletagmanager.com https://www.facebook.com https://www.gstatic.com https://www.transparenttextures.com https://images.unsplash.com",
+      "font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com",
+      `connect-src ${connectSrc}`,
+      "frame-src 'self' https://challenges.cloudflare.com https://www.google.com https://apis.google.com https://www.gstatic.com",
+      "frame-ancestors 'none'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "report-uri /api/csp-report",
+    ].join('; ');
 
     const securityHeaders = [
-      ...(isDev ? [] : [{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }]),
+      ...(isDev ? [] : [{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' }]),
       {
         key: 'Content-Security-Policy',
-        value: `default-src 'self'; script-src ${scriptSrc}; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob: https://lh3.googleusercontent.com https://cvbdqsxjfrbwovzpydng.supabase.co https://www.google-analytics.com https://www.facebook.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; connect-src 'self' ws: wss: https://cvbdqsxjfrbwovzpydng.supabase.co https://cvbdqsxjfrbwovzpydng.supabase.in https://www.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net https://connect.facebook.net; frame-src 'self' https://challenges.cloudflare.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; report-uri /api/csp-report;`,
+        value: `${cspDirectives};`,
       },
       {
         key: 'Permissions-Policy',
@@ -138,9 +159,9 @@ const nextConfig = {
   async redirects() {
     return [
       {
-        source: "/(.*)",
-        destination: "https://www.confeccionesliss.com/$1",
-        permanent: true,
+        source: "/:path*",
+        destination: "https://www.confeccionesliss.com/:path*",
+        statusCode: 301,
         has: [{ type: "host", value: "confeccionesliss.com" }],
       },
       {

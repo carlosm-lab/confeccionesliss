@@ -13,7 +13,12 @@ export const siteConfig = {
   // Contacto
   phone: "+503 7331-7181",
   phoneRaw: env.NEXT_PUBLIC_WHATSAPP_NUMBER,
-  email: env.NEXT_PUBLIC_CONTACT_EMAIL,
+  email: "soporte@confeccionesliss.com",
+  emails: {
+    support: "soporte@confeccionesliss.com",
+    business: "negocios@confeccionesliss.com",
+    notifications: "notificaciones@confeccionesliss.com",
+  } as const,
   address: {
     street: "5A Calle Poniente & 1A Avenida Sur",
     neighborhood: "Barrio La Merced",
@@ -23,7 +28,12 @@ export const siteConfig = {
     reference:
       "A un costado del edificio anexo de la UNAB, sobre la misma calle de la Corte de Cuentas",
   },
-  schedule: "Lun–Sáb 8:00 AM – 5:00 PM",
+  schedule: "Lun–Vie 8:00 a.m. – 5:00 p.m. · Sáb 8:00 a.m. – 12:00 p.m.",
+  scheduleDetail: {
+    weekdays: "8:00 a.m. – 5:00 p.m.",
+    saturday: "8:00 a.m. – 12:00 p.m.",
+    sunday: "Cerrado",
+  } as const,
   geo: { lat: 13.4783213, lng: -88.1770113 },
 
   links: {

@@ -28,19 +28,13 @@ export function GoogleReviews({ reviews: rawReviews }: GoogleReviewsProps) {
     "Gerardo Vargas": "https://maps.app.goo.gl/6qBEkSrSrAKcu94p8",
     "Manuel Godoy": "https://maps.app.goo.gl/BoKZJLj45UggL5zo7",
     "Damaris Navarrete": "https://maps.app.goo.gl/Qvtrx9wcQP4TbkbZ6",
-    ツツ: "https://maps.app.goo.gl/Uj8nmRYLxySeMVTp9",
     "Erick Josue fuentes": "https://maps.app.goo.gl/uE69PX9vMeScfMpG7",
     "Antonio Guzmán": "https://maps.app.goo.gl/uEUxsbKsHyEA5tLN6",
     "José Menéndez": "https://maps.app.goo.gl/k6YCbZWJPNZFT3Xj8",
-    "Jackelline Lisseth Molina Villacorta":
-      "https://maps.app.goo.gl/mi32DKS3RNQ8fwiaA",
-    "Carlos Molina": "https://maps.app.goo.gl/2JE4ZcQsBSpMyKxEA",
     "Karla Vanessa Perla Blanco": "https://maps.app.goo.gl/cEv8V53TqZMUKPbq6",
     "Isaac Padilla": "https://maps.app.goo.gl/yewud5VFno9jDJKP8",
     "Mauricio Guzman": "https://maps.app.goo.gl/Ais8rhXC4R1BcMTK7",
-    "pepa pig": "https://maps.app.goo.gl/sNx8z4AMbCWnxPRw8",
     "Kenia Yaritza Pérez Martínez": "https://maps.app.goo.gl/96pnCzRKtPvp9tey8",
-    "Melisa López": "https://maps.app.goo.gl/AyLLeUJwpmqDjfvk6",
     "Enmanuel Mejía": "https://maps.app.goo.gl/6S65SsmQhSk4too88",
     "Jeffry Anselmo Guzmán Robles": "https://maps.app.goo.gl/6GnFJ87uUdK2CtQr9",
     "Marlyn Antonio Palacio Reyes": "https://maps.app.goo.gl/eY7c3Joikm5AsiZN6",
@@ -100,7 +94,7 @@ export function GoogleReviews({ reviews: rawReviews }: GoogleReviewsProps) {
               </div>
             </div>
             <span className="rounded-full bg-slate-100 px-3 py-0.5 font-sans text-xs font-medium text-slate-700">
-              4.8 de 5 &middot; 21 reseñas
+              4.8 de 5 &middot; 17 reseñas
             </span>
           </div>
         </div>

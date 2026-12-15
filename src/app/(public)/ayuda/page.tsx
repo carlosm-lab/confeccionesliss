@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   },
   description: PAGE_DESCRIPTION,
   keywords:
-    "scrubs El Salvador, uniformes médicos San Miguel, filipina médica El Salvador, gabacha médica, uniformes de enfermería, uniformes universitarios UNIVO UGB UNAB UMA IEPROES UES, uniformes escolares San Miguel, preguntas frecuentes uniformes, ayuda Confecciones Liss",
+    "preguntas frecuentes confecciones liss, ayuda scrubs el salvador, tallas envios garantia uniformes medicos",
   alternates: {
     canonical: PAGE_URL,
   },
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
 };
 
 export default function AyudaPage() {
-  // Build FAQPage schema containing all 156 questions
+  // Build FAQPage schema from curated questions
   const faqEntities = AYUDA_CATEGORIES.flatMap((cat) =>
     cat.questions.map((q) => ({
       "@type": "Question",

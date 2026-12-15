@@ -12,6 +12,50 @@ import { clientEnv } from "@/lib/clientEnv";
 const MAX_MESSAGE_LENGTH = 1800;
 
 /**
+ * Sanitiza texto libre para mensajes de WhatsApp.
+ * Elimina bytes de control peligrosos, normaliza espacios/saltos excesivos y recorta a maxLength.
+ */
+export function sanitizeWhatsAppText(input: unknown, maxLength = 500): string {
+  if (input === null || input === undefined) return "";
+  const limit =
+    Number.isFinite(maxLength) && maxLength > 0 ? Math.floor(maxLength) : 500;
+  const raw = typeof input === "string" ? input : String(input);
+  return raw
+    .replace(/\r\n?|\u2028|\u2029/g, "\n")
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")
+    .replace(/[^\S\n]+/g, " ")
+    .replace(/ *\n */g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, limit)
+    .trim();
+}
+
+/**
+ * Valida y sanitiza URLs incluidas en mensajes de WhatsApp.
+ * Solo permite URLs http:/https: válidas sin credenciales ni caracteres de control.
+ */
+export function sanitizeWhatsAppUrlField(
+  url: string | null | undefined
+): string {
+  if (!url || typeof url !== "string") return "";
+  const trimmed = url.trim();
+  if (!trimmed || /[\x00-\x1F\x7F]/.test(trimmed)) return "";
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return "";
+    }
+    if (parsed.username || parsed.password) {
+      return "";
+    }
+    return parsed.toString();
+  } catch {
+    return "";
+  }
+}
+
+/**
  * Construye la URL wa.me con el mensaje del pedido.
  * Aplica truncamiento inteligente si supera el límite.
  *
@@ -24,15 +68,19 @@ export function buildWhatsAppUrl(
   rawMessage: string | null | undefined
 ): { url: string; usedFallback: boolean; isMobile: boolean } {
   const fallbackPhone = clientEnv.NEXT_PUBLIC_WHATSAPP_NUMBER;
-  const formattedPhone = phone
-    ? phone.toString().replace(/\D/g, "")
-    : fallbackPhone.replace(/\D/g, "");
+  const requestedDigits = phone ? phone.toString().replace(/\D/g, "") : "";
+  const fallbackDigits = (fallbackPhone ?? "").toString().replace(/\D/g, "");
+  const formattedPhone = requestedDigits || fallbackDigits || "50373317181";
+  const encodedPhone = encodeURIComponent(formattedPhone);
 
   const fallbackMessage =
     "¡Hola! He realizado un pedido extenso en la tienda, me gustaría revisarlo contigo. Mi carrito está guardado en el sistema.";
 
-  let messageToSend = rawMessage || fallbackMessage;
-  let usedFallback = !rawMessage;
+  const sanitizedRawMessage = rawMessage
+    ? rawMessage.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "").trim()
+    : "";
+  let messageToSend = sanitizedRawMessage || fallbackMessage;
+  let usedFallback = !sanitizedRawMessage;
 
   // ── Truncamiento de seguridad ──────────────────────────────
   if (messageToSend.length > MAX_MESSAGE_LENGTH) {
@@ -50,8 +98,8 @@ export function buildWhatsAppUrl(
   }
 
   const url = isMobile
-    ? `whatsapp://send?phone=${formattedPhone}&text=${encodedMessage}`
-    : `https://web.whatsapp.com/send?phone=${formattedPhone}&text=${encodedMessage}`;
+    ? `whatsapp://send?phone=${encodedPhone}&text=${encodedMessage}`
+    : `https://web.whatsapp.com/send?phone=${encodedPhone}&text=${encodedMessage}`;
 
   return { url, usedFallback, isMobile };
 }
@@ -99,38 +147,46 @@ function buildQuoteMessage(opts: QuoteMessageOptions): string {
     productUrl,
   } = opts;
 
+  const safeProductName = sanitizeWhatsAppText(productName, 160) || "Producto";
+  const safeCategory = sanitizeWhatsAppText(category, 100);
+  const safeSize = sanitizeWhatsAppText(selectedSize, 60);
+  const safeCustomNote = sanitizeWhatsAppText(customNote, 500);
+  const safeDepartment = sanitizeWhatsAppText(department, 100);
+  const safeMunicipality = sanitizeWhatsAppText(municipality, 100);
+  const safeProductUrl = sanitizeWhatsAppUrlField(productUrl);
+
   // ── Saludo y cuerpo principal según catálogo ──────────────────
   let intro = "";
-  if (sector === "universitario" && category) {
-    intro = `Hola, me gustaría pedir el uniforme de *${category}* — *${productName}*. ¿Me pueden dar más información?`;
+  if (sector === "universitario" && safeCategory) {
+    intro = `Hola, me gustaría pedir el uniforme de *${safeCategory}* — *${safeProductName}*. ¿Me pueden dar más información?`;
   } else if (sector === "universitario") {
-    intro = `Hola, me gustaría pedir este uniforme universitario — *${productName}*. ¿Me pueden dar más información?`;
+    intro = `Hola, me gustaría pedir este uniforme universitario — *${safeProductName}*. ¿Me pueden dar más información?`;
   } else if (sector === "scrubs") {
-    intro = `Hola, me gustaría pedir este uniforme médico — *${productName}*. ¿Me pueden dar más información?`;
+    intro = `Hola, me gustaría pedir este uniforme médico — *${safeProductName}*. ¿Me pueden dar más información?`;
   } else if (sector === "escolar") {
-    intro = `Hola, me gustaría pedir este uniforme escolar — *${productName}*. ¿Me pueden dar más información?`;
+    intro = `Hola, me gustaría pedir este uniforme escolar — *${safeProductName}*. ¿Me pueden dar más información?`;
   } else if (sector === "corporativo") {
-    intro = `Hola, me gustaría pedir este uniforme corporativo — *${productName}*. ¿Me pueden dar más información?`;
+    intro = `Hola, me gustaría pedir este uniforme corporativo — *${safeProductName}*. ¿Me pueden dar más información?`;
   } else {
-    intro = `Hola, me gustaría hacer un pedido — *${productName}*. ¿Me pueden dar más información?`;
+    intro = `Hola, me gustaría hacer un pedido — *${safeProductName}*. ¿Me pueden dar más información?`;
   }
 
   const lines: string[] = [intro];
 
   // ── Talla ────────────────────────────────────────────────────
-  if (selectedSize) {
-    if (selectedSize === "A la medida") {
+  if (safeSize) {
+    if (safeSize === "A la medida") {
       lines.push(
         "Me interesa que sea *a la medida*, así que luego les comparto mis medidas exactas."
       );
     } else {
-      lines.push(`La talla que me interesa es la *${selectedSize}*.`);
+      lines.push(`La talla que me interesa es la *${safeSize}*.`);
     }
   }
 
   // ── Nota de personalización ──────────────────────────────────
-  if (customNote && customNote.trim()) {
-    lines.push(`Además, tengo esta nota especial: _"${customNote.trim()}"_`);
+  if (safeCustomNote) {
+    lines.push(`Además, tengo esta nota especial: _"${safeCustomNote}"_`);
   }
 
   // ── Información de envío ─────────────────────────────────────
@@ -140,15 +196,17 @@ function buildQuoteMessage(opts: QuoteMessageOptions): string {
     lines.push(
       "Me gustaría coordinar un *punto de entrega acordado* en San Miguel."
     );
-  } else if (deliveryType === "domicilio" && department) {
-    const locationStr = municipality
-      ? `${municipality}, ${department}`
-      : department;
+  } else if (deliveryType === "domicilio" && safeDepartment) {
+    const locationStr = safeMunicipality
+      ? `${safeMunicipality}, ${safeDepartment}`
+      : safeDepartment;
     lines.push(`Necesito *envío a domicilio* a ${locationStr}.`);
   }
 
   // ── Enlace del producto ──────────────────────────────────────
-  lines.push(`\nAquí el enlace del producto:\n${productUrl}`);
+  if (safeProductUrl) {
+    lines.push(`\nAquí el enlace del producto:\n${safeProductUrl}`);
+  }
 
   return lines.join("\n\n");
 }
@@ -224,15 +282,27 @@ export function buildCartWhatsAppMessage(opts: CartMessageOptions): string {
   // ── Productos ────────────────────────────────────────────────────────────
   lines.push("\n*Productos:*");
   items.forEach((item) => {
-    const unitPrice = item.product.price || 0;
-    const itemTotal = unitPrice * item.quantity;
+    const unitPrice =
+      Number.isFinite(item.product.price) && item.product.price >= 0
+        ? item.product.price
+        : 0;
+    const qty =
+      Number.isFinite(item.quantity) && item.quantity > 0
+        ? Math.floor(item.quantity)
+        : 1;
+    const itemTotal = unitPrice * qty;
     subtotal += itemTotal;
 
-    let line = `\u2022 ${item.quantity}x *${item.product.name}* ($${unitPrice.toFixed(2)} c/u)`;
+    const safeName = sanitizeWhatsAppText(item.product.name, 160) || "Producto";
+    const safeSize = sanitizeWhatsAppText(item.productSize, 60);
+    const safeColor = sanitizeWhatsAppText(item.color, 60);
+    const safeNote = sanitizeWhatsAppText(item.note, 300);
+
+    let line = `\u2022 ${qty}x *${safeName}* ($${unitPrice.toFixed(2)} c/u)`;
     const details: string[] = [];
-    if (item.productSize) details.push(`Talla: ${item.productSize}`);
-    if (item.color) details.push(`Color: ${item.color}`);
-    if (item.note?.trim()) details.push(`Nota: ${item.note.trim()}`);
+    if (safeSize) details.push(`Talla: ${safeSize}`);
+    if (safeColor) details.push(`Color: ${safeColor}`);
+    if (safeNote) details.push(`Nota: ${safeNote}`);
 
     if (details.length > 0) {
       line += `\n  _${details.join(" \u00b7 ")}_`;
@@ -244,8 +314,38 @@ export function buildCartWhatsAppMessage(opts: CartMessageOptions): string {
   lines.push("");
   lines.push(`Subtotal: $${subtotal.toFixed(2)}`);
 
-  const shippingCost = shippingInfo?.cost ?? 0;
+  const shippingCost =
+    Number.isFinite(shippingInfo?.cost) && (shippingInfo?.cost ?? 0) >= 0
+      ? shippingInfo!.cost!
+      : 0;
   const deliveryMethod = shippingInfo?.deliveryMethod;
+
+  const safeDepartment = sanitizeWhatsAppText(shippingInfo?.department, 100);
+  const safeMunicipality = sanitizeWhatsAppText(
+    shippingInfo?.municipality,
+    100
+  );
+  const safeLabel = sanitizeWhatsAppText(shippingInfo?.label, 120);
+  const safeRecipientName = sanitizeWhatsAppText(
+    shippingInfo?.recipientName,
+    120
+  );
+  const safeRecipientPhone = sanitizeWhatsAppText(
+    shippingInfo?.recipientPhone,
+    30
+  );
+  const safeAlternatePhone = sanitizeWhatsAppText(
+    shippingInfo?.alternatePhone,
+    30
+  );
+  const safeColonia = sanitizeWhatsAppText(shippingInfo?.addressColonia, 150);
+  const safeStreet = sanitizeWhatsAppText(shippingInfo?.addressStreet, 150);
+  const safePolygon = sanitizeWhatsAppText(shippingInfo?.addressPolygon, 80);
+  const safeNumber = sanitizeWhatsAppText(shippingInfo?.addressNumber, 60);
+  const safeReference = sanitizeWhatsAppText(
+    shippingInfo?.addressReference,
+    300
+  );
 
   // Línea de costo de envío adaptada al método
   if (deliveryMethod === "taller") {
@@ -256,13 +356,13 @@ export function buildCartWhatsAppMessage(opts: CartMessageOptions): string {
     lines.push(
       `Entrega (Punto de entrega acordado — San Miguel): $${shippingCost.toFixed(2)}`
     );
-  } else if (shippingInfo?.department) {
-    const loc = shippingInfo.municipality
-      ? `${shippingInfo.municipality}, ${shippingInfo.department}`
-      : shippingInfo.department;
+  } else if (safeDepartment) {
+    const loc = safeMunicipality
+      ? `${safeMunicipality}, ${safeDepartment}`
+      : safeDepartment;
     lines.push(`Envío a domicilio (${loc}): $${shippingCost.toFixed(2)}`);
-  } else if (shippingInfo?.label) {
-    lines.push(`Envío (${shippingInfo.label}): $${shippingCost.toFixed(2)}`);
+  } else if (safeLabel) {
+    lines.push(`Envío (${safeLabel}): $${shippingCost.toFixed(2)}`);
   }
 
   const total = subtotal + shippingCost;
@@ -270,8 +370,7 @@ export function buildCartWhatsAppMessage(opts: CartMessageOptions): string {
 
   // ── Datos del cliente / destinatario ───────────────────────────────────────
   // Solo se imprime si hay al menos nombre o teléfono ingresado.
-  const hasRecipientData =
-    shippingInfo?.recipientName?.trim() || shippingInfo?.recipientPhone?.trim();
+  const hasRecipientData = Boolean(safeRecipientName || safeRecipientPhone);
 
   if (hasRecipientData) {
     lines.push("");
@@ -282,18 +381,14 @@ export function buildCartWhatsAppMessage(opts: CartMessageOptions): string {
         : "\uD83D\uDC64 *Datos del cliente:*";
     lines.push(recipientHeader);
 
-    if (shippingInfo!.recipientName?.trim()) {
-      lines.push(`\u2022 Nombre: ${shippingInfo!.recipientName.trim()}`);
+    if (safeRecipientName) {
+      lines.push(`\u2022 Nombre: ${safeRecipientName}`);
     }
-    if (shippingInfo!.recipientPhone?.trim()) {
-      lines.push(
-        `\u2022 Tel\u00e9fono: ${shippingInfo!.recipientPhone.trim()}`
-      );
+    if (safeRecipientPhone) {
+      lines.push(`\u2022 Tel\u00e9fono: ${safeRecipientPhone}`);
     }
-    if (shippingInfo!.alternatePhone?.trim()) {
-      lines.push(
-        `\u2022 Contacto alterno: ${shippingInfo!.alternatePhone.trim()}`
-      );
+    if (safeAlternatePhone) {
+      lines.push(`\u2022 Contacto alterno: ${safeAlternatePhone}`);
     }
   }
 
@@ -314,58 +409,43 @@ export function buildCartWhatsAppMessage(opts: CartMessageOptions): string {
     );
   } else if (
     deliveryMethod === "domicilio" ||
-    (!deliveryMethod &&
-      (shippingInfo?.addressColonia?.trim() ||
-        shippingInfo?.addressStreet?.trim() ||
-        shippingInfo?.department))
+    (!deliveryMethod && (safeColonia || safeStreet || safeDepartment))
   ) {
     // Entrega a domicilio — mostrar dirección solo si hay campos no vacíos
-    const hasAddressData =
-      shippingInfo?.department ||
-      shippingInfo?.addressColonia?.trim() ||
-      shippingInfo?.addressStreet?.trim();
+    const hasAddressData = Boolean(safeDepartment || safeColonia || safeStreet);
 
     if (hasAddressData) {
       lines.push("");
       lines.push("\uD83D\uDCCD *Direcci\u00f3n de entrega:*");
-      if (shippingInfo!.department) {
-        const loc = shippingInfo!.municipality
-          ? `${shippingInfo!.municipality}, ${shippingInfo!.department}`
-          : shippingInfo!.department;
+      if (safeDepartment) {
+        const loc = safeMunicipality
+          ? `${safeMunicipality}, ${safeDepartment}`
+          : safeDepartment;
         lines.push(`\u2022 Departamento/Municipio: ${loc}`);
       }
-      if (shippingInfo!.addressColonia?.trim()) {
-        lines.push(
-          `\u2022 Colonia/Residencial: ${shippingInfo!.addressColonia!.trim()}`
-        );
+      if (safeColonia) {
+        lines.push(`\u2022 Colonia/Residencial: ${safeColonia}`);
       }
-      if (shippingInfo!.addressStreet?.trim()) {
-        lines.push(
-          `\u2022 Calle/Avenida: ${shippingInfo!.addressStreet!.trim()}`
-        );
+      if (safeStreet) {
+        lines.push(`\u2022 Calle/Avenida: ${safeStreet}`);
       }
-      if (shippingInfo!.addressPolygon?.trim()) {
-        lines.push(
-          `\u2022 Pol\u00edgono: ${shippingInfo!.addressPolygon!.trim()}`
-        );
+      if (safePolygon) {
+        lines.push(`\u2022 Pol\u00edgono: ${safePolygon}`);
       }
-      if (shippingInfo!.addressNumber?.trim()) {
-        lines.push(
-          `\u2022 N\u00famero de casa/apartamento: ${shippingInfo!.addressNumber!.trim()}`
-        );
+      if (safeNumber) {
+        lines.push(`\u2022 N\u00famero de casa/apartamento: ${safeNumber}`);
       }
-      if (shippingInfo!.addressReference?.trim()) {
-        lines.push(
-          `\u2022 Punto de referencia: _"${shippingInfo!.addressReference!.trim()}"_`
-        );
+      if (safeReference) {
+        lines.push(`\u2022 Punto de referencia: _"${safeReference}"_`);
       }
     }
   }
 
   // ── Enlace origen (si aplica) ─────────────────────────────────────────────
-  if (originUrl) {
+  const safeOriginUrl = sanitizeWhatsAppUrlField(originUrl);
+  if (safeOriginUrl) {
     lines.push("");
-    lines.push(`\uD83D\uDD17 Ver tienda: ${originUrl}`);
+    lines.push(`\uD83D\uDD17 Ver tienda: ${safeOriginUrl}`);
   }
 
   return lines.join("\n");

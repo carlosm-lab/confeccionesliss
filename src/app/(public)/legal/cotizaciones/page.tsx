@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { buildWebPageSchema, buildBreadcrumbSchema } from "@/lib/schemas";
 import LegalArticleReader from "@/components/legal/LegalArticleReader";
-import LegalHubBackground from "@/components/legal/LegalHubBackground";
 import Link from "next/link";
 import {
   Section,
@@ -38,7 +37,14 @@ export const metadata: Metadata = {
       "Política de cotizaciones de Confecciones Liss: vigencia de precios, tallas especiales, tiempos de entrega, condiciones de pago y anticipos requeridos.",
     creator: siteConfig.twitterHandle,
   },
-  robots: { index: false, follow: true },
+  robots: {
+    index: false,
+    follow: true,
+    googleBot: {
+      index: false,
+      follow: true,
+    },
+  },
   other: {
     publisher: siteConfig.name,
   },
@@ -78,13 +84,6 @@ export default function PoliticaCotizacionesPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      {/* Hub background — only shown on desktop where the blur overlay exists. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden select-none lg:block"
-      >
-        <LegalHubBackground animated={false} />
-      </div>
 
       <LegalArticleReader
         title="Política General de Cotizaciones"
@@ -466,6 +465,21 @@ export default function PoliticaCotizacionesPage() {
             <Link href="/links" className="text-blue-600 hover:underline">
               https://www.confeccionesliss.com/links
             </Link>
+            <br />
+            <strong>Atención a clientes:</strong>{" "}
+            <a
+              href="mailto:soporte@confeccionesliss.com"
+              className="text-blue-600 hover:underline"
+            >
+              soporte@confeccionesliss.com
+            </a>{" "}
+            · <strong>Corporativo y mayoreo:</strong>{" "}
+            <a
+              href="mailto:negocios@confeccionesliss.com"
+              className="text-blue-600 hover:underline"
+            >
+              negocios@confeccionesliss.com
+            </a>
           </InfoBox>
         </Section>
         <Hr />

@@ -113,7 +113,7 @@ export const schemaFAQ = {
       name: "¿Dónde están ubicados Confecciones Liss en San Miguel?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Estamos en el Barrio La Merced, 5A Calle Poniente & 1A Avenida Sur, San Miguel, a la par del edificio anexo de la Universidad Dr. Andrés Bello (UNAB), sobre la misma calle de la Corte de Cuentas a unos 50 metros. Horario: lunes a sábado de 8:00 a.m. a 5:00 p.m.",
+        text: "Estamos en el Barrio La Merced, 5A Calle Poniente & 1A Avenida Sur, San Miguel, a la par del edificio anexo de la Universidad Dr. Andrés Bello (UNAB), sobre la misma calle de la Corte de Cuentas a unos 50 metros. Horario: lunes a viernes de 8:00 a.m. a 5:00 p.m. y sábados de 8:00 a.m. a 12:00 p.m.",
       },
     },
     {
@@ -180,7 +180,7 @@ export const SHIPPING_DETAILS_SV = [
         maxValue: 3,
         unitCode: "DAY",
       },
-      cutoffTime: "17:00-08:00",
+      cutoffTime: "17:00-06:00",
     },
   },
   {
@@ -209,7 +209,7 @@ export const SHIPPING_DETAILS_SV = [
         maxValue: 7,
         unitCode: "DAY",
       },
-      cutoffTime: "17:00-08:00",
+      cutoffTime: "17:00-06:00",
     },
   },
 ] as const;

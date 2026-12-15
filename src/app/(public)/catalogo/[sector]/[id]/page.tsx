@@ -15,6 +15,7 @@ import {
 import { logger } from "@/lib/logger";
 import { getProductReviews } from "@/lib/reviewsService";
 import { SHIPPING_DETAILS_SV, MERCHANT_RETURN_POLICY } from "@/lib/schemas";
+import { isCatalogSectorEnabled } from "@/config/catalogs";
 
 // ── SSG puro + On-Demand Revalidation ──────────────────────────────────────
 // No ISR por tiempo (revalidate = false) ni SSR dinámico por petición.
@@ -38,7 +39,8 @@ export async function generateStaticParams(): Promise<
           Boolean(p.slug) &&
           !p.university &&
           p.sector !== "universitario" &&
-          Boolean(CATEGORIES[p.sector as Sector])
+          Boolean(CATEGORIES[p.sector as Sector]) &&
+          isCatalogSectorEnabled(p.sector)
       )
       .map((p) => ({
         sector: p.sector,
@@ -61,7 +63,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { sector, id } = await params;
   const config = CATEGORIES[sector as Sector];
-  if (!config || sector === "universitario") {
+  if (
+    !config ||
+    sector === "universitario" ||
+    !isCatalogSectorEnabled(sector)
+  ) {
     notFound();
   }
 
@@ -166,7 +172,11 @@ export default async function ProductDetailPage({
   const { sector, id } = await params;
   const config = CATEGORIES[sector as Sector];
 
-  if (!config || sector === "universitario") {
+  if (
+    !config ||
+    sector === "universitario" ||
+    !isCatalogSectorEnabled(sector)
+  ) {
     notFound();
   }
 

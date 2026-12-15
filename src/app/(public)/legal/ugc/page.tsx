@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { buildWebPageSchema, buildBreadcrumbSchema } from "@/lib/schemas";
 import LegalArticleReader from "@/components/legal/LegalArticleReader";
-import LegalHubBackground from "@/components/legal/LegalHubBackground";
 import Link from "next/link";
 import { Section, Hr, P, LegalFootnote } from "@/components/legal/LegalContent";
 
@@ -31,7 +30,14 @@ export const metadata: Metadata = {
       "Política de Contenido Generado por el Usuario en Confecciones Liss: derechos de uso, moderación de reseñas, conductas prohibidas y sus reclamos de autor.",
     creator: siteConfig.twitterHandle,
   },
-  robots: { index: false, follow: true },
+  robots: {
+    index: false,
+    follow: true,
+    googleBot: {
+      index: false,
+      follow: true,
+    },
+  },
   other: {
     publisher: siteConfig.name,
   },
@@ -72,13 +78,6 @@ export default function PoliticaUgcPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      {/* Hub background — only shown on desktop where the blur overlay exists. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden select-none lg:block"
-      >
-        <LegalHubBackground animated={false} />
-      </div>
 
       <LegalArticleReader
         title="Política de Contenido Generado por el Usuario (UGC)"
@@ -1052,7 +1051,8 @@ export default function PoliticaUgcPage() {
             <strong>Dirección:</strong> Barrio La Merced, 5ª Calle Poniente y 1ª
             Avenida Sur, Casa #402, San Miguel, El Salvador.
             <br />
-            <strong>Horario:</strong> Lunes a Sábado, 8:00 AM – 5:00 PM
+            <strong>Horario:</strong> Lunes a Viernes, 8:00 a.m. – 5:00 p.m. ·
+            Sábados, 8:00 a.m. – 12:00 p.m.
             <br />
             <strong>Encargado de Comunicaciones:</strong> Carlos José Molina
             Villacorta

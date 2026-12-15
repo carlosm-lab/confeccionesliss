@@ -5,6 +5,7 @@ import { CATEGORIES } from "@/data/categories";
 import type { Sector } from "@/data/types";
 import { cn } from "@/lib/utils";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { isCatalogSectorEnabled } from "@/config/catalogs";
 
 /** Ordered list of sectors for the hub grid */
 const SECTOR_ORDER: Sector[] = [
@@ -106,6 +107,8 @@ interface CategoryHubClientProps {
 }
 
 export function CategoryHubClient({ productCounts }: CategoryHubClientProps) {
+  const visibleSectors = SECTOR_ORDER.filter((s) => isCatalogSectorEnabled(s));
+
   return (
     <>
       {/* Page header */}
@@ -138,7 +141,7 @@ export function CategoryHubClient({ productCounts }: CategoryHubClientProps) {
       <section className="bg-surface px-5 pt-12 pb-16 md:px-8 md:pb-24">
         <div className="mx-auto max-w-screen-2xl">
           <div className="grid grid-cols-1 gap-6 min-[480px]:grid-cols-2 md:grid-cols-3 md:gap-8 xl:grid-cols-4">
-            {SECTOR_ORDER.map((sector, index) => (
+            {visibleSectors.map((sector, index) => (
               <div
                 key={sector}
                 className={cn(

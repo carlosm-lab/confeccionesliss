@@ -1,7 +1,3 @@
-"use client";
-
-import { useEffect } from "react";
-
 function Shimmer({ className }: { className?: string }) {
   return (
     <div
@@ -11,10 +7,6 @@ function Shimmer({ className }: { className?: string }) {
 }
 
 export default function GarantiaLoading() {
-  useEffect(() => {
-    import("@aejkatappaja/phantom-ui");
-  }, []);
-
   return (
     <div
       aria-busy="true"

@@ -18,10 +18,11 @@ const LEGAL_DOCS: LegalDoc[] = [
   {
     slug: "privacidad",
     title: "PRIVACIDAD",
-    tagline: "Cómo recopilamos, usamos y protegemos tus datos personales.",
+    tagline:
+      "Cómo recopilamos, usamos y protegemos tus datos personales y consentimiento.",
     icon: "shield",
     available: true,
-    readingTime: 14,
+    readingTime: 16,
   },
   {
     slug: "terminos",
@@ -29,7 +30,7 @@ const LEGAL_DOCS: LegalDoc[] = [
     tagline: "Las reglas que rigen el uso de nuestra plataforma y servicios.",
     icon: "description",
     available: true,
-    readingTime: 22,
+    readingTime: 16,
   },
   {
     slug: "cotizaciones",
@@ -118,10 +119,10 @@ const LEGAL_DOCS: LegalDoc[] = [
     slug: "cookies",
     title: "COOKIES",
     tagline:
-      "Uso de cookies y almacenamiento local de forma transparente y funcional.",
+      "Cookies funcionales, analítica opcional con consentimiento y panel de preferencias.",
     icon: "cookie",
     available: true,
-    readingTime: 10,
+    readingTime: 18,
   },
   {
     slug: "ugc",
@@ -130,7 +131,7 @@ const LEGAL_DOCS: LegalDoc[] = [
       "Condiciones de tratamiento, republicación y moderación de contenido generado por usuarios.",
     icon: "forum",
     available: true,
-    readingTime: 12,
+    readingTime: 16,
   },
   {
     slug: "comunicaciones",
@@ -139,7 +140,7 @@ const LEGAL_DOCS: LegalDoc[] = [
       "Condiciones de uso de WhatsApp, redes sociales oficiales y canales de atención.",
     icon: "campaign",
     available: true,
-    readingTime: 12,
+    readingTime: 18,
   },
   {
     slug: "accesibilidad",
@@ -148,7 +149,7 @@ const LEGAL_DOCS: LegalDoc[] = [
       "Declaración de accesibilidad web, nivel WCAG, medidas implementadas y limitaciones técnicas.",
     icon: "accessibility_new",
     available: true,
-    readingTime: 12,
+    readingTime: 18,
   },
   {
     slug: "mayoreo",
@@ -157,7 +158,7 @@ const LEGAL_DOCS: LegalDoc[] = [
       "Condiciones para compras grupales, corporativas y estudiantiles, anticipos, mínimos y entregas.",
     icon: "groups",
     available: true,
-    readingTime: 10,
+    readingTime: 14,
   },
   {
     slug: "fotografia",

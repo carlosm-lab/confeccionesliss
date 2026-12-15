@@ -18,6 +18,10 @@ vi.mock("next-themes", () => ({
 vi.mock("@/lib/supabaseClient", () => ({
   getSupabaseClient: () => ({
     auth: {
+      getUser: vi.fn().mockResolvedValue({
+        data: { user: null },
+        error: null,
+      }),
       getSession: vi.fn().mockResolvedValue({
         data: { session: null },
         error: null,

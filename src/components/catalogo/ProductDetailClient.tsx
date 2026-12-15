@@ -963,6 +963,80 @@ export function ProductDetailClient({
                   </button>
                 </div>
               </div>
+
+              {/* 9 ── Información operativa de confección, envío y garantía */}
+              <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 text-xs text-slate-600">
+                <h2 className="mb-3 text-xs font-bold tracking-wider text-slate-800 uppercase">
+                  Información de confección, envío y garantía
+                </h2>
+                <ul className="flex flex-col gap-2.5 leading-relaxed">
+                  <li className="flex items-start gap-2">
+                    <Icon
+                      name="schedule"
+                      size={16}
+                      className="text-primary mt-0.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      <strong className="text-slate-800">
+                        Confección y tiempos:
+                      </strong>{" "}
+                      Individuales 3–7 días hábiles; grupales (5–20 prendas)
+                      7–15 días hábiles; institucionales 15–30 días hábiles.
+                      Confección a la medida disponible en taller (San Miguel)
+                      al precio equivalente a la talla estándar correspondiente.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Icon
+                      name="local_shipping"
+                      size={16}
+                      className="text-primary mt-0.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      <strong className="text-slate-800">
+                        Envíos y retiro:
+                      </strong>{" "}
+                      Zona Oriental $3.00 USD (2–5 días hábiles); Zona Central y
+                      Occidental $6.00 USD (2–9 días hábiles); envío gratis en
+                      compras mayores a $350.00 USD; retiro sin costo en taller.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Icon
+                      name="verified"
+                      size={16}
+                      className="text-primary mt-0.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      <strong className="text-slate-800">
+                        Garantía y cuidado:
+                      </strong>{" "}
+                      5 días hábiles desde la recepción para reportar defectos
+                      de fabricación o ajuste de medidas tomadas en taller (no
+                      aplica devolución por cambio de opinión en prendas a
+                      pedido). Lavar sin cloro directo sobre bordados y secar a
+                      la sombra.
+                    </span>
+                  </li>
+                </ul>
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-200/80 pt-2.5">
+                  <Link
+                    href="/legal/envios"
+                    className="text-primary font-semibold hover:underline"
+                  >
+                    Ver política de envíos →
+                  </Link>
+                  <Link
+                    href="/legal/garantia"
+                    className="text-primary font-semibold hover:underline"
+                  >
+                    Ver política de garantía →
+                  </Link>
+                </div>
+              </div>
             </div>
             {/* /columna derecha */}
           </div>

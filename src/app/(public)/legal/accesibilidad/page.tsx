@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { buildWebPageSchema, buildBreadcrumbSchema } from "@/lib/schemas";
 import LegalArticleReader from "@/components/legal/LegalArticleReader";
-import LegalHubBackground from "@/components/legal/LegalHubBackground";
 import Link from "next/link";
 import {
   Section,
@@ -39,7 +38,14 @@ export const metadata: Metadata = {
       "Declaración de accesibilidad web de Confecciones Liss: conozca nuestro compromiso WCAG 2.1 AA, medidas aplicadas y todos los canales oficiales de reporte.",
     creator: siteConfig.twitterHandle,
   },
-  robots: { index: false, follow: true },
+  robots: {
+    index: false,
+    follow: true,
+    googleBot: {
+      index: false,
+      follow: true,
+    },
+  },
   other: {
     publisher: siteConfig.name,
   },
@@ -80,12 +86,6 @@ export default function AccesibilidadPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden select-none lg:block"
-      >
-        <LegalHubBackground animated={false} />
-      </div>
 
       <LegalArticleReader
         title="Política de Accesibilidad del Sitio Web — Declaración Oficial de Accesibilidad Digital"
@@ -772,7 +772,7 @@ export default function AccesibilidadPage() {
           </P>
           <Ul
             items={[
-              "ATENCIÓN POR WHATSAPP: Canal de atención por mensajería disponible durante el horario oficial del Taller (Lunes a Sábado, 8:00 AM – 5:00 PM). Las funciones de accesibilidad integradas en WhatsApp (mensajes de voz, lectura de texto, ajuste de tamaño de fuente) pueden complementar la experiencia. Número oficial: +503 7331-7181.",
+              "ATENCIÓN POR WHATSAPP: Canal de atención por mensajería disponible durante el horario oficial del Taller (Lunes a Viernes, 8:00 a.m. – 5:00 p.m. · Sábados, 8:00 a.m. – 12:00 p.m.). Las funciones de accesibilidad integradas en WhatsApp (mensajes de voz, lectura de texto, ajuste de tamaño de fuente) pueden complementar la experiencia. Número oficial: +503 7331-7181.",
               "ATENCIÓN PRESENCIAL: Las instalaciones físicas del Taller están disponibles durante el horario de atención publicado, para usuarios que prefieran o requieran atención presencial. Dirección: Barrio La Merced, 5ª Calle Poniente y 1ª Avenida Sur, Casa #402, San Miguel, El Salvador.",
               "FORMATOS ALTERNATIVOS: A solicitud del Usuario, el Taller puede proporcionar información específica (catálogos, fichas técnicas, presupuestos) en formatos alternativos más accesibles, como texto plano o audio, dentro de sus capacidades operativas.",
             ]}
@@ -1197,6 +1197,14 @@ export default function AccesibilidadPage() {
             <span style={{ fontWeight: "600" }}>Contacto del Encargado:</span>
             <span>+503 7329-4499 (mediación y conflictos)</span>
 
+            <span style={{ fontWeight: "600" }}>Correo de soporte:</span>
+            <a
+              href="mailto:soporte@confeccionesliss.com"
+              className="text-blue-600 hover:underline"
+            >
+              soporte@confeccionesliss.com
+            </a>
+
             <span style={{ fontWeight: "600" }}>
               Política de Accesibilidad:
             </span>
@@ -1287,7 +1295,8 @@ export default function AccesibilidadPage() {
             <strong>Dirección:</strong> Barrio La Merced, 5ª Calle Poniente y 1ª
             Avenida Sur, Casa #402, San Miguel, El Salvador.
             <br />
-            <strong>Horario:</strong> Lunes a Sábado, 8:00 AM – 5:00 PM
+            <strong>Horario:</strong> Lunes a Viernes, 8:00 a.m. – 5:00 p.m. ·
+            Sábados, 8:00 a.m. – 12:00 p.m.
             <br />
             <strong>Versión 2.0 — Vigente desde el 25 de junio de 2026</strong>
           </div>

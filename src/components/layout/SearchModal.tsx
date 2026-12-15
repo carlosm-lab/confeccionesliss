@@ -13,6 +13,10 @@ import {
   getProductUrl,
   type DbProduct,
 } from "@/lib/productShared";
+import {
+  isCatalogSectorEnabled,
+  isCatalogProductVisible,
+} from "@/config/catalogs";
 
 /* ─── Typewriter placeholder ─── */
 const SEARCH_PHRASES = [
@@ -151,7 +155,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
           )
           .eq("is_active", true)
           .ilike("name", `%${query}%`)
-          .limit(8)
+          .limit(24)
           .then(
             ({
               data,
@@ -161,7 +165,10 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
               error: { message: string } | null;
             }) => {
               if (!error && data) {
-                setResults(data as unknown as DbProduct[]);
+                const filtered = (data as unknown as DbProduct[]).filter((p) =>
+                  isCatalogProductVisible(p)
+                );
+                setResults(filtered);
               }
               setIsLoading(false);
             }
@@ -291,7 +298,9 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                 Explorar categorías
               </p>
               <div className="flex flex-wrap gap-2">
-                {SECTOR_ORDER.map((sector) => {
+                {SECTOR_ORDER.filter((sector) =>
+                  isCatalogSectorEnabled(sector)
+                ).map((sector) => {
                   const config = CATEGORIES[sector];
                   return (
                     <button

@@ -13,6 +13,7 @@ import { createServerClient } from "@supabase/ssr";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { env } from "@/env";
+import { getEnabledGeneralCatalogSectors } from "@/config/catalogs";
 
 /**
  * Invalida las rutas de Next.js afectadas por la creación, edición o eliminación
@@ -53,13 +54,7 @@ export async function revalidateAfterCategorySave(): Promise<void> {
   revalidatePath("/", "layout");
 
   // Revalidar todos los sectores conocidos y sus categorías.
-  const sectors = [
-    "scrubs",
-    "escolar",
-    "corporativo",
-    "accesorios",
-    "bordados",
-  ];
+  const sectors = getEnabledGeneralCatalogSectors(env.NODE_ENV);
   for (const sector of sectors) {
     // Ruta URL literal
     revalidatePath(`/catalogo/${sector}`);

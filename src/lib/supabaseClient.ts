@@ -9,7 +9,14 @@ export function getSupabaseClient() {
   if (!_supabase) {
     _supabase = createBrowserClient(
       clientEnv.NEXT_PUBLIC_SUPABASE_URL,
-      clientEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY
+      clientEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      {
+        cookieOptions: {
+          path: "/",
+          sameSite: "lax",
+          secure: process.env.NODE_ENV === "production",
+        },
+      }
     );
   }
   return _supabase;

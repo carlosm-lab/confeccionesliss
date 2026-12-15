@@ -7,7 +7,12 @@ import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/formatPrice";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
-import { buildWhatsAppUrl, buildCartWhatsAppMessage } from "@/lib/whatsapp";
+import {
+  buildWhatsAppUrl,
+  buildCartWhatsAppMessage,
+  sanitizeWhatsAppText,
+  sanitizeWhatsAppUrlField,
+} from "@/lib/whatsapp";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import { clientEnv } from "@/lib/clientEnv";
 import { logger } from "@/lib/logger";
@@ -270,10 +275,38 @@ export function CartDrawer() {
       const deliveryMethod = shippingInfo.deliveryMethod;
       const extraLines: string[] = [];
 
+      const safeRecipientName = sanitizeWhatsAppText(
+        shippingInfo.recipientName,
+        120
+      );
+      const safeRecipientPhone = sanitizeWhatsAppText(
+        shippingInfo.recipientPhone,
+        30
+      );
+      const safeAlternatePhone = sanitizeWhatsAppText(
+        shippingInfo.alternatePhone,
+        30
+      );
+      const safeDepartment = sanitizeWhatsAppText(shippingInfo.department, 100);
+      const safeMunicipality = sanitizeWhatsAppText(
+        shippingInfo.municipality,
+        100
+      );
+      const safeColonia = sanitizeWhatsAppText(
+        shippingInfo.addressColonia,
+        150
+      );
+      const safeStreet = sanitizeWhatsAppText(shippingInfo.addressStreet, 150);
+      const safePolygon = sanitizeWhatsAppText(shippingInfo.addressPolygon, 80);
+      const safeNumber = sanitizeWhatsAppText(shippingInfo.addressNumber, 60);
+      const safeReference = sanitizeWhatsAppText(
+        shippingInfo.addressReference,
+        300
+      );
+
       // Datos del destinatario/cliente — se añaden si el RPC no los incluyó
       if (
-        (shippingInfo.recipientName?.trim() ||
-          shippingInfo.recipientPhone?.trim()) &&
+        (safeRecipientName || safeRecipientPhone) &&
         !rawMessage.includes("destinatario") &&
         !rawMessage.includes("Destinatario") &&
         !rawMessage.includes("cliente") &&
@@ -284,16 +317,14 @@ export function CartDrawer() {
             ? "\n👤 *Datos del destinatario:*"
             : "\n👤 *Datos del cliente:*";
         extraLines.push(recipientHeader);
-        if (shippingInfo.recipientName?.trim()) {
-          extraLines.push(`• Nombre: ${shippingInfo.recipientName.trim()}`);
+        if (safeRecipientName) {
+          extraLines.push(`• Nombre: ${safeRecipientName}`);
         }
-        if (shippingInfo.recipientPhone?.trim()) {
-          extraLines.push(`• Teléfono: ${shippingInfo.recipientPhone.trim()}`);
+        if (safeRecipientPhone) {
+          extraLines.push(`• Teléfono: ${safeRecipientPhone}`);
         }
-        if (shippingInfo.alternatePhone?.trim()) {
-          extraLines.push(
-            `• Contacto alterno: ${shippingInfo.alternatePhone.trim()}`
-          );
+        if (safeAlternatePhone) {
+          extraLines.push(`• Contacto alterno: ${safeAlternatePhone}`);
         }
       }
 
@@ -318,41 +349,29 @@ export function CartDrawer() {
           );
         } else if (
           deliveryMethod === "domicilio" &&
-          (shippingInfo.addressColonia?.trim() ||
-            shippingInfo.addressStreet?.trim() ||
-            shippingInfo.department)
+          (safeColonia || safeStreet || safeDepartment)
         ) {
           extraLines.push("\n📍 *Dirección de entrega:*");
-          if (shippingInfo.department) {
-            const loc = shippingInfo.municipality
-              ? `${shippingInfo.municipality}, ${shippingInfo.department}`
-              : shippingInfo.department;
+          if (safeDepartment) {
+            const loc = safeMunicipality
+              ? `${safeMunicipality}, ${safeDepartment}`
+              : safeDepartment;
             extraLines.push(`• Departamento/Municipio: ${loc}`);
           }
-          if (shippingInfo.addressColonia?.trim()) {
-            extraLines.push(
-              `• Colonia/Residencial: ${shippingInfo.addressColonia!.trim()}`
-            );
+          if (safeColonia) {
+            extraLines.push(`• Colonia/Residencial: ${safeColonia}`);
           }
-          if (shippingInfo.addressStreet?.trim()) {
-            extraLines.push(
-              `• Calle/Avenida: ${shippingInfo.addressStreet!.trim()}`
-            );
+          if (safeStreet) {
+            extraLines.push(`• Calle/Avenida: ${safeStreet}`);
           }
-          if (shippingInfo.addressPolygon?.trim()) {
-            extraLines.push(
-              `• Polígono: ${shippingInfo.addressPolygon!.trim()}`
-            );
+          if (safePolygon) {
+            extraLines.push(`• Polígono: ${safePolygon}`);
           }
-          if (shippingInfo.addressNumber?.trim()) {
-            extraLines.push(
-              `• Número de casa/apartamento: ${shippingInfo.addressNumber!.trim()}`
-            );
+          if (safeNumber) {
+            extraLines.push(`• Número de casa/apartamento: ${safeNumber}`);
           }
-          if (shippingInfo.addressReference?.trim()) {
-            extraLines.push(
-              `• Punto de referencia: _"${shippingInfo.addressReference!.trim()}"_`
-            );
+          if (safeReference) {
+            extraLines.push(`• Punto de referencia: _"${safeReference}"_`);
           }
         }
       }
@@ -366,14 +385,21 @@ export function CartDrawer() {
     // Resuelve la URL canónica correcta evitando 404s en productos universitarios
     const storeOrigin =
       typeof window !== "undefined" ? window.location.origin : "";
+    const safeStoreOrigin = sanitizeWhatsAppUrlField(storeOrigin);
     const productLinks = cartItems
       .filter((item) => item.product.slug || item.product.id)
       .map((item) => {
         const canonicalUrl = getProductUrl(item.product as any);
-        const sizeInfo = item.product.selectedSize
-          ? ` (Talla ${item.product.selectedSize})`
-          : "";
-        return `• ${item.product.name}${sizeInfo}: ${storeOrigin}${canonicalUrl}`;
+        const safeName =
+          sanitizeWhatsAppText(item.product.name, 160) || "Producto";
+        const safeSize = sanitizeWhatsAppText(item.product.selectedSize, 60);
+        const sizeInfo = safeSize ? ` (Talla ${safeSize})` : "";
+        const safeProductUrl = sanitizeWhatsAppUrlField(
+          safeStoreOrigin ? `${safeStoreOrigin}${canonicalUrl}` : ""
+        );
+        return safeProductUrl
+          ? `• ${safeName}${sizeInfo}: ${safeProductUrl}`
+          : `• ${safeName}${sizeInfo}`;
       })
       .join("\n");
 

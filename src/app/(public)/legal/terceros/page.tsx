@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { buildWebPageSchema, buildBreadcrumbSchema } from "@/lib/schemas";
 import LegalArticleReader from "@/components/legal/LegalArticleReader";
-import LegalHubBackground from "@/components/legal/LegalHubBackground";
 import Link from "next/link";
 import { Section, Hr, P, LegalFootnote } from "@/components/legal/LegalContent";
 
@@ -31,7 +30,14 @@ export const metadata: Metadata = {
       "Política de Confecciones Liss sobre el uso de logotipos de terceros: descargo de responsabilidad, propiedad intelectual, marcas registradas y permisos.",
     creator: siteConfig.twitterHandle,
   },
-  robots: { index: false, follow: true },
+  robots: {
+    index: false,
+    follow: true,
+    googleBot: {
+      index: false,
+      follow: true,
+    },
+  },
   other: {
     publisher: siteConfig.name,
   },
@@ -71,13 +77,6 @@ export default function PoliticaTercerosPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      {/* Hub background — only shown on desktop where the blur overlay exists. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden select-none lg:block"
-      >
-        <LegalHubBackground animated={false} />
-      </div>
 
       <LegalArticleReader
         title="Política de Descargo de Responsabilidad por Uso de Logotipos, Imágenes e Identidad Visual Institucional de Terceros en Servicios de Confección y Canales Digitales Oficiales"
@@ -1026,7 +1025,23 @@ export default function PoliticaTercerosPage() {
           Dirección: Barrio La Merced, 5ª Calle Poniente y 1ª Avenida Sur, Casa
           #402, San Miguel, El Salvador.
           <br />
-          Horario: Lunes a Sábado, 8:00 AM – 5:00 PM
+          Horario: Lunes a Viernes, 8:00 a.m. – 5:00 p.m. · Sábados, 8:00 a.m. –
+          12:00 p.m.
+          <br />
+          Correo institucional y alianzas:{" "}
+          <a
+            href="mailto:negocios@confeccionesliss.com"
+            className="text-blue-600 hover:underline"
+          >
+            negocios@confeccionesliss.com
+          </a>{" "}
+          · Soporte general:{" "}
+          <a
+            href="mailto:soporte@confeccionesliss.com"
+            className="text-blue-600 hover:underline"
+          >
+            soporte@confeccionesliss.com
+          </a>
           <br />
           Encargado de Comunicaciones: Carlos José Molina Villacorta
           <br />

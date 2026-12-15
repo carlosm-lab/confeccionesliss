@@ -6,6 +6,7 @@ import { CATEGORIES } from "@/data/categories";
 import { SERVICE_PAGES } from "@/data/services";
 import type { Sector } from "@/data/types";
 import { logger } from "@/lib/logger";
+import { isCatalogSectorEnabled } from "@/config/catalogs";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
@@ -69,12 +70,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: "monthly" as const,
       priority: 0.7,
-    },
-    {
-      url: `${siteConfig.url}/updates`,
-      lastModified: now, // Changelog — se actualiza con cada deploy
-      changeFrequency: "monthly",
-      priority: 0.5,
     },
     {
       url: `${siteConfig.url}/empresa`,
@@ -143,12 +138,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     },
     {
-      url: `${siteConfig.url}/legal`,
-      lastModified: new Date("2026-06-25"),
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
       url: `${siteConfig.url}/legal/privacidad`,
       lastModified: new Date("2026-06-25"),
       changeFrequency: "yearly",
@@ -156,6 +145,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${siteConfig.url}/legal/terminos`,
+      lastModified: new Date("2026-06-25"),
+      changeFrequency: "yearly",
+      priority: 0.5,
+    },
+    {
+      url: `${siteConfig.url}/legal/cookies`,
       lastModified: new Date("2026-06-25"),
       changeFrequency: "yearly",
       priority: 0.5,
@@ -172,25 +167,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "yearly",
       priority: 0.5,
     },
-    {
-      url: `${siteConfig.url}/legal/garantia`,
-      lastModified: new Date("2026-06-25"),
-      changeFrequency: "yearly",
-      priority: 0.5,
-    },
-    {
-      url: `${siteConfig.url}/legal/mayoreo`,
-      lastModified: new Date("2026-06-25"),
-      changeFrequency: "yearly",
-      priority: 0.5,
-    },
   ];
 
   // Páginas de categoría del catálogo (una por sector)
   const sectorPages: MetadataRoute.Sitemap = (
     Object.keys(CATEGORIES) as Sector[]
   )
-    .filter((sector) => sector !== "universitario")
+    .filter(
+      (sector) =>
+        sector !== "universitario" &&
+        isCatalogSectorEnabled(sector, env.NODE_ENV)
+    )
     .map((sector) => ({
       url: `${siteConfig.url}/catalogo/${sector}`,
       lastModified: now,
@@ -216,7 +203,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           Boolean(p.slug) &&
           !p.university &&
           p.sector !== "universitario" &&
-          Boolean(CATEGORIES[p.sector as Sector])
+          Boolean(CATEGORIES[p.sector as Sector]) &&
+          isCatalogSectorEnabled(p.sector, env.NODE_ENV)
       )
       .map((p) => ({
         url: `${siteConfig.url}/catalogo/${p.sector}/${p.slug}`,

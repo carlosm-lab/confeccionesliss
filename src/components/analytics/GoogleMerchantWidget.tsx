@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Script from "next/script";
 
-export interface GoogleMerchantWidgetProps {
+interface GoogleMerchantWidgetProps {
   merchantId?: number;
   position?:
     | "BOTTOM_RIGHT"

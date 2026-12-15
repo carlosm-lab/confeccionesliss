@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { buildWebPageSchema, buildBreadcrumbSchema } from "@/lib/schemas";
 import LegalArticleReader from "@/components/legal/LegalArticleReader";
-import LegalHubBackground from "@/components/legal/LegalHubBackground";
+import { CookiePreferencesPanel } from "@/components/legal/CookiePreferencesPanel";
 import {
   Section,
   Hr,
@@ -69,7 +69,7 @@ export default function PrivacidadPage() {
         }),
         "@type": "Article",
         author: { "@id": `${siteConfig.url}/#business` },
-        datePublished: "2025-06-15",
+        datePublished: "2026-07-01",
       },
       buildBreadcrumbSchema([
         { name: "Inicio", item: siteConfig.url },
@@ -87,21 +87,12 @@ export default function PrivacidadPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      {/* Hub background — only shown on desktop where the blur overlay exists.
-          aria-hidden + pointer-events-none → invisible to screen readers and
-          mouse clicks; purely visual behind the LegalArticleReader modal.  */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden select-none lg:block"
-      >
-        <LegalHubBackground animated={false} />
-      </div>
 
       <LegalArticleReader
         title="Política de Privacidad"
         category="Regulación sobre cómo recopilamos, usamos, almacenamos y protegemos tus datos personales y privacidad."
-        date="15 Jun, 2025"
-        readingTime={14}
+        date="01 Jul, 2026"
+        readingTime={16}
       >
         <Section n={1} title="Introducción y ámbito de aplicación">
           <P>
@@ -116,12 +107,15 @@ export default function PrivacidadPage() {
             sus propios datos.
           </P>
           <P>
-            Al utilizar este servicio usted acepta las prácticas descritas en
-            este documento. Si no está de acuerdo con alguna de ellas, le
-            recomendamos no utilizar las funcionalidades que impliquen la
-            recopilación de datos personales. Las funcionalidades de navegación
-            y visualización del catálogo están disponibles sin necesidad de
-            proporcionar ningún dato personal.
+            Al utilizar este servicio usted acepta las prácticas esenciales
+            descritas en este documento. Si no está de acuerdo con alguna de
+            ellas, le recomendamos no utilizar las funcionalidades que impliquen
+            la recopilación de datos personales. Las funcionalidades de
+            navegación y visualización del catálogo están disponibles sin
+            necesidad de proporcionar ningún dato personal, y las herramientas
+            opcionales de analítica, experiencia de compra y medición de
+            conversiones permanecen bloqueadas por defecto hasta que usted
+            otorgue su consentimiento explícito previo.
           </P>
         </Section>
         <Hr />
@@ -132,9 +126,16 @@ export default function PrivacidadPage() {
             través de esta plataforma es Confecciones Liss, negocio de
             confección y venta de prendas operado en El Salvador. Las consultas
             relacionadas con el tratamiento de datos personales pueden dirigirse
-            a través del formulario de contacto disponible en la plataforma o
+            al correo oficial{" "}
+            <a
+              href="mailto:soporte@confeccionesliss.com"
+              className="text-blue-600 hover:underline"
+            >
+              soporte@confeccionesliss.com
+            </a>
+            , a través del formulario de contacto disponible en la plataforma o
             mediante el número de WhatsApp habilitado para comunicación
-            comercial.
+            comercial (+503 7331-7181).
           </P>
         </Section>
         <Hr />
@@ -157,21 +158,28 @@ export default function PrivacidadPage() {
             asociados a su cuenta, y marcas de tiempo de última modificación.
           </P>
 
-          <H3>Información técnica recopilada automáticamente</H3>
+          <H3>Información técnica y de medición recopilada automáticamente</H3>
           <P>
             El servicio utiliza Supabase como proveedor de base de datos y
             autenticación. Como parte de su funcionamiento normal, se registran
             datos técnicos de conexión incluyendo direcciones IP y marcas de
-            tiempo, gestionados por Supabase según sus propias políticas.
+            tiempo, gestionados por Supabase según sus propias políticas. De
+            forma adicional, únicamente si usted otorga su consentimiento
+            explícito previo a través del banner o panel de cookies, se cargarán
+            módulos opcionales de analítica web (con anonimización de IP),
+            medición de conversiones, insignia de calidad de tienda y encuesta
+            opcional post-compra.
           </P>
 
           <H3>Información que no recopilamos</H3>
           <InfoBox type="green">
-            Esta plataforma no recopila datos de pago de ningún tipo. No
-            almacena números de tarjetas, datos bancarios ni información
-            financiera. No realiza seguimiento del comportamiento de navegación
-            con fines publicitarios. No utiliza cookies de terceros para rastreo
-            entre sitios. No vende ni comercializa datos de usuarios.
+            Esta plataforma no recopila datos de pago ni información financiera
+            de ningún tipo (no almacena números de tarjetas ni datos bancarios)
+            y no vende ni comercializa datos personales de usuarios bajo ninguna
+            circunstancia. Las herramientas opcionales de analítica web,
+            experiencia de compra y medición de conversiones permanecen
+            bloqueadas por defecto durante su visita y solo se activan tras su
+            consentimiento explícito previo.
           </InfoBox>
         </Section>
         <Hr />
@@ -181,10 +189,27 @@ export default function PrivacidadPage() {
             La información de perfil se utiliza para identificarle dentro de la
             plataforma, mostrar su avatar y determinar si su cuenta tiene
             privilegios de administración. Su correo electrónico no se utiliza
-            para envío de comunicaciones comerciales. Los datos del carrito y
-            favoritos se utilizan para mantener la consistencia entre sesiones.
-            Los mensajes del formulario se utilizan exclusivamente para
-            responder a su consulta.
+            para envío de comunicaciones comerciales. Las notificaciones
+            automáticas o informativas vinculadas a la plataforma pueden
+            remitirse desde la dirección oficial{" "}
+            <strong>notificaciones@confeccionesliss.com</strong>, canal{" "}
+            <strong>
+              exclusivamente de envío que no admite respuestas (no-reply)
+            </strong>
+            ; cualquier consulta, duda o solicitud de atención debe dirigirse a{" "}
+            <a
+              href="mailto:soporte@confeccionesliss.com"
+              className="text-blue-600 hover:underline"
+            >
+              soporte@confeccionesliss.com
+            </a>
+            . Los datos del carrito y favoritos se utilizan para mantener la
+            consistencia entre sesiones. Los mensajes del formulario se utilizan
+            exclusivamente para responder a su consulta. Únicamente cuando usted
+            otorga consentimiento explícito previo, se emplean herramientas de
+            analítica agregada, medición de conversiones y encuestas opcionales
+            post-compra para evaluar el rendimiento del catálogo y la calidad
+            del servicio.
           </P>
         </Section>
         <Hr />
@@ -194,20 +219,76 @@ export default function PrivacidadPage() {
             El tratamiento de sus datos de perfil descansa sobre la ejecución
             del contrato de prestación del servicio. El tratamiento de los datos
             del formulario de contacto descansa sobre su consentimiento
-            explícito. El tratamiento de datos técnicos para el mantenimiento
-            del servicio descansa sobre el interés legítimo de la plataforma.
+            explícito. El tratamiento de datos técnicos estrictamente necesarios
+            para el mantenimiento y la seguridad del servicio descansa sobre el
+            interés legítimo de la plataforma.
+          </P>
+          <P>
+            Por su parte, la activación de herramientas de analítica web (Google
+            Analytics 4), medición de conversiones y eventos publicitarios (Meta
+            Pixel), insignia de calidad de tienda (Google Merchant / Store
+            Quality Widget) y encuestas post-compra opcionales (Google Customer
+            Reviews Opt-In) se fundamenta exclusivamente en el{" "}
+            <strong>consentimiento explícito y previo del usuario</strong>,
+            otorgado mediante acción afirmativa en el banner o panel de
+            preferencias. Usted tiene derecho a{" "}
+            <strong>
+              revocar o modificar dicho consentimiento en cualquier momento
+            </strong>{" "}
+            con efecto inmediato, sin que ello afecte la licitud del tratamiento
+            previo ni limite el acceso a las funciones esenciales de la
+            plataforma.
           </P>
         </Section>
         <Hr />
 
         <Section n={6} title="Con quién compartimos su información">
           <P>
-            La plataforma comparte información con: <strong>Supabase</strong>{" "}
-            (base de datos e infraestructura), <strong>Google</strong>{" "}
-            (autenticación OAuth), <strong>Vercel</strong> (alojamiento web). No
-            compartimos datos con ningún otro tercero ni los vendemos a
-            anunciantes.
+            Para la operación técnica esencial de la plataforma, compartimos
+            información con: <strong>Supabase</strong> (base de datos e
+            infraestructura), <strong>Google OAuth 2.0</strong> (autenticación
+            voluntaria de usuarios) y <strong>Vercel</strong> (alojamiento web y
+            red de distribución de contenido). No vendemos ni comercializamos
+            datos personales a terceros.
           </P>
+          <P>
+            Adicionalmente, a partir de julio de 2026, únicamente cuando usted
+            otorga su consentimiento explícito previo en las categorías
+            correspondientes, la plataforma habilita los siguientes cuatro
+            proveedores o módulos externos:
+          </P>
+          <div style={{ paddingLeft: "1.5rem" }}>
+            <P>
+              <strong>1. Google Analytics 4 (</strong>
+              <code>googletagmanager.com/gtag/js</code>
+              <strong>):</strong> analítica web agregada para medir visitas y
+              rendimiento de navegación, configurada con dirección IP
+              anonimizada (<code>anonymize_ip: true</code>).
+            </P>
+            <P>
+              <strong>2. Meta Pixel (</strong>
+              <code>connect.facebook.net</code>
+              <strong>):</strong> medición de conversiones y eventos
+              publicitarios (<code>PageView</code>) para evaluar el alcance de
+              campañas informativas.
+            </P>
+            <P>
+              <strong>3. Google Merchant / Store Quality Widget (</strong>
+              <code>merchantwidget.js</code>, Merchant ID{" "}
+              <code>5773588467</code>
+              <strong>):</strong> insignia de calidad de tienda y reputación
+              comercial exhibida en el sitio.
+            </P>
+            <P>
+              <strong>4. Google Customer Reviews Opt-In (</strong>
+              <code>apis.google.com/js/platform.js</code>
+              <strong>):</strong> encuesta opcional post-compra mostrada
+              únicamente en <code>/confirmacion-pedido</code>; solo cuando el
+              usuario otorgó consentimiento previo a analítica y experiencia,
+              envía <code>order_id</code>, <code>email</code>, país y fecha
+              estimada de entrega para invitarle a calificar su experiencia.
+            </P>
+          </div>
           <P>
             Cuando usted decide realizar un pedido y el sistema abre WhatsApp
             con el mensaje pre-formateado, ese mensaje abandona el entorno de la
@@ -231,27 +312,78 @@ export default function PrivacidadPage() {
             En caso de brecha de seguridad, notificaremos a los usuarios
             afectados en un plazo razonable.
           </P>
+          <P>
+            Como medida técnica estrictamente esencial de seguridad anti-bot y
+            prevención de spam, el formulario público de{" "}
+            <a href="/contacto" className="text-blue-600 hover:underline">
+              /contacto
+            </a>{" "}
+            utiliza <strong>Cloudflare Turnstile</strong> en modo invisible. El
+            tratamiento técnico asociado se rige conforme al{" "}
+            <a
+              href="https://www.cloudflare.com/turnstile-privacy-policy/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:underline"
+            >
+              Anexo de Privacidad de Cloudflare Turnstile
+            </a>
+            .
+          </P>
         </Section>
         <Hr />
 
         <Section n={8} title="Almacenamiento local en su navegador">
           <P>
-            La plataforma utiliza localStorage para persistir: ítems del carrito
-            de compras, marcas de tiempo de última modificación, identificadores
-            de favoritos, preferencia de modo visual oscuro/claro, y registro de
-            aceptación del aviso de cookies. El carrito se elimina
-            automáticamente tras siete días de inactividad.
+            La plataforma utiliza <code>localStorage</code> para persistir datos
+            estrictamente funcionales en su dispositivo: ítems del carrito de
+            compras, marcas de tiempo de última modificación, identificadores de
+            favoritos, preferencia de modo visual oscuro/claro y la clave{" "}
+            <code>__liss_cookie_consent__</code>, mediante la cual se guarda su
+            elección granular de preferencias y consentimiento de cookies. El
+            carrito se elimina automáticamente tras siete días de inactividad.
           </P>
         </Section>
         <Hr />
 
-        <Section n={9} title="Cookies">
+        <Section n={9} title="Cookies y gestión del consentimiento">
           <P>
-            Esta plataforma no utiliza cookies de seguimiento, publicitarias ni
-            de terceros para rastreo entre sitios. El único dato relacionado con
-            cookies es un registro binario en localStorage que indica si usted
-            ha interactuado con el aviso informativo de primera visita.
+            La plataforma distingue claramente entre tecnologías{" "}
+            <strong>estrictamente esenciales</strong> y cookies o scripts{" "}
+            <strong>no esenciales</strong>:
           </P>
+          <div style={{ paddingLeft: "1.5rem" }}>
+            <P>
+              <strong>— Esenciales y funcionales (siempre activas):</strong>{" "}
+              incluyen los tokens de sesión de Supabase / Google OAuth, el
+              almacenamiento local de carrito, favoritos y tema visual, y el
+              registro de preferencia de consentimiento{" "}
+              <code>__liss_cookie_consent__</code>.
+            </P>
+            <P>
+              <strong>
+                — No esenciales (bloqueadas por defecto hasta su consentimiento
+                explícito):
+              </strong>{" "}
+              incluyen las cookies analíticas de Google Analytics 4 (
+              <code>_ga</code>, <code>_ga_*</code>), los módulos opcionales de
+              experiencia comercial (Google Merchant / Store Quality Widget y
+              Google Customer Reviews Opt-In) y las cookies de marketing y
+              medición de conversiones de Meta Pixel (<code>_fbp</code>,{" "}
+              <code>_fbc</code>).
+            </P>
+          </div>
+          <P>
+            Usted puede otorgar, configurar, modificar o revocar su
+            consentimiento en cualquier momento desde nuestra{" "}
+            <a href="/legal/cookies" className="text-blue-600 hover:underline">
+              Política de Cookies (/legal/cookies)
+            </a>{" "}
+            o directamente desde el siguiente panel interactivo de preferencias:
+          </P>
+          <div className="my-4">
+            <CookiePreferencesPanel />
+          </div>
         </Section>
         <Hr />
 
@@ -272,8 +404,14 @@ export default function PrivacidadPage() {
             Tiene derecho a solicitar acceso a sus datos personales, corrección
             de datos inexactos, eliminación de su cuenta y datos asociados, y a
             revocar el acceso otorgado a través de Google OAuth. Para ejercer
-            estos derechos, contáctenos a través del formulario de contacto o
-            vía WhatsApp.
+            estos derechos, contáctenos al correo{" "}
+            <a
+              href="mailto:soporte@confeccionesliss.com"
+              className="text-blue-600 hover:underline"
+            >
+              soporte@confeccionesliss.com
+            </a>
+            , a través del formulario de contacto o vía WhatsApp.
           </InfoBox>
           <P>
             La eliminación de su cuenta implica la eliminación de su perfil,
@@ -297,12 +435,15 @@ export default function PrivacidadPage() {
 
         <Section n={13} title="Transferencias internacionales de datos">
           <P>
-            Los datos recopilados son procesados y almacenados por Supabase,
-            cuya infraestructura puede estar ubicada en servidores fuera de El
-            Salvador, incluyendo potencialmente servidores en los Estados
-            Unidos. Al utilizar esta plataforma usted acepta esta posibilidad.
-            Confecciones Liss selecciona proveedores que ofrecen garantías
-            contractuales razonables sobre la protección de los datos.
+            Los datos recopilados son procesados y almacenados por proveedores
+            tecnológicos como Supabase, Vercel y Cloudflare (verificación
+            anti-bot en el formulario de contacto) —y, únicamente cuando usted
+            otorga consentimiento previo a módulos opcionales, por Google LLC y
+            Meta Platforms, Inc.—, cuya infraestructura puede estar ubicada en
+            servidores fuera de El Salvador, incluyendo los Estados Unidos. Al
+            utilizar las funciones correspondientes usted acepta esta
+            posibilidad. Confecciones Liss selecciona proveedores que ofrecen
+            garantías contractuales razonables sobre la protección de los datos.
           </P>
         </Section>
         <Hr />
@@ -320,7 +461,22 @@ export default function PrivacidadPage() {
           Esta política de privacidad está vigente desde su publicación y
           refleja las prácticas de tratamiento de datos implementadas en la
           versión actual de la plataforma Confecciones Liss. Última
-          actualización: Junio 2025.
+          actualización: Julio 2026.
+          <br />
+          <strong>Horario de atención:</strong> Lunes a Viernes, 8:00 a.m. –
+          5:00 p.m. · Sábados, 8:00 a.m. – 12:00 p.m.
+          <br />
+          <strong>Soporte y privacidad:</strong>{" "}
+          <a
+            href="mailto:soporte@confeccionesliss.com"
+            className="text-blue-600 hover:underline"
+          >
+            soporte@confeccionesliss.com
+          </a>{" "}
+          · <strong>Notificaciones (no-reply):</strong>{" "}
+          notificaciones@confeccionesliss.com (canal oficial solo de envío, no
+          admite respuestas; redirigir cualquier consulta a
+          soporte@confeccionesliss.com).
         </LegalFootnote>
       </LegalArticleReader>
     </>

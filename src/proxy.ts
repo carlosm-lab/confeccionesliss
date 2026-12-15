@@ -19,6 +19,7 @@ import { createClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/env";
 import { getProductUrl } from "@/lib/productShared";
+import { isCatalogSectorEnabled } from "@/config/catalogs";
 
 const VALID_CATALOG_SECTORS = new Set([
   "scrubs",
@@ -127,9 +128,7 @@ async function isActiveProductRoute(
       return false;
     }
 
-    const canonical = rowToCanonicalPath(
-      single as unknown as ProxyProductRow
-    );
+    const canonical = rowToCanonicalPath(single as unknown as ProxyProductRow);
     if (canonical === expectedCanonicalPath) {
       productRoutesCache.routes.add(canonical);
       return true;
@@ -183,9 +182,20 @@ export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   // Rutas siempre accesibles (incluso con killswitch activo)
-  const ALWAYS_ALLOWED = ["/", "/links", "/mantenimiento", "/api/csp-report"];
+  const ALWAYS_ALLOWED = [
+    "/",
+    "/links",
+    "/mantenimiento",
+    "/api/csp-report",
+    "/admin",
+    "/admin/login",
+    "/auth/callback",
+  ];
   const isAlwaysAllowed =
     ALWAYS_ALLOWED.includes(pathname) ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    pathname.startsWith("/auth/") ||
     pathname.startsWith("/_next/") ||
     pathname.startsWith("/api/");
 
@@ -222,6 +232,13 @@ export async function proxy(request: NextRequest) {
     }
   }
 
+  if (pathname === "/sandbox" || pathname.startsWith("/sandbox/")) {
+    if (env.NODE_ENV === "production") {
+      url.pathname = "/not-found";
+      return NextResponse.rewrite(url, { status: 404 });
+    }
+  }
+
   // ── 1.6. VALIDACIÓN HTTP 404 REAL EN RUTAS DE CATÁLOGO (ANTI-SOFT-404) ──
   // Evita que los loading.tsx padres transmitan HTTP 200 (Soft 404) cuando
   // dynamicParams = true evalúa sectores, universidades o slugs inexistentes,
@@ -234,13 +251,18 @@ export async function proxy(request: NextRequest) {
     if (segments.length === 2) {
       const seg1 = segments[1];
       isValidCatalogPath =
-        seg1 === "universidades" || VALID_CATALOG_SECTORS.has(seg1);
+        seg1 === "universidades" ||
+        (VALID_CATALOG_SECTORS.has(seg1) &&
+          isCatalogSectorEnabled(seg1, env.NODE_ENV));
     } else if (segments.length === 3) {
       const seg1 = segments[1];
       const seg2 = segments[2];
       if (seg1 === "universidades") {
         isValidCatalogPath = VALID_UNIVERSITY_SLUGS.has(seg2);
-      } else if (!VALID_CATALOG_SECTORS.has(seg1)) {
+      } else if (
+        !VALID_CATALOG_SECTORS.has(seg1) ||
+        !isCatalogSectorEnabled(seg1, env.NODE_ENV)
+      ) {
         isValidCatalogPath = false;
       } else {
         isValidCatalogPath = await isActiveProductRoute(cleanPath, seg2);
@@ -266,7 +288,7 @@ export async function proxy(request: NextRequest) {
 
   // ── 2. PROTECCIÓN SERVER-SIDE DE /ADMIN ──────────────────────
   const isAdminLoginPage = pathname === "/admin/login";
-  const isAdminRoute = pathname.startsWith("/admin");
+  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
 
   if (isAdminRoute) {
     /**
@@ -295,7 +317,15 @@ export async function proxy(request: NextRequest) {
             supabaseResponse = NextResponse.next({ request });
             // Paso 3: setear cookies en la response para persistencia en browser
             cookiesToSet.forEach(({ name, value, options }) =>
-              supabaseResponse.cookies.set(name, value, options)
+              supabaseResponse.cookies.set(name, value, {
+                ...options,
+                path: options?.path ?? "/",
+                sameSite: options?.sameSite ?? "lax",
+                secure:
+                  process.env.NODE_ENV === "production"
+                    ? true
+                    : options?.secure,
+              })
             );
           },
         },

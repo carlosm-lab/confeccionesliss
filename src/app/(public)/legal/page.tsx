@@ -30,14 +30,11 @@ export const metadata: Metadata = {
     creator: siteConfig.twitterHandle,
   },
   robots: {
-    index: true,
+    index: false,
     follow: true,
     googleBot: {
-      index: true,
+      index: false,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
     },
   },
   other: {

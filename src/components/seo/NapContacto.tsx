@@ -100,12 +100,25 @@ export function NapContacto() {
                   </a>
                 </p>
                 <p>
-                  <strong className="text-on-surface">Correo:</strong>{" "}
+                  <strong className="text-on-surface">
+                    Soporte y clientes:
+                  </strong>{" "}
                   <a
-                    href={`mailto:${siteConfig.email}`}
+                    href={`mailto:${siteConfig.emails.support}`}
                     className="text-primary inline-block text-xs transition-transform hover:underline active:scale-[0.98]"
                   >
-                    {siteConfig.email}
+                    {siteConfig.emails.support}
+                  </a>
+                </p>
+                <p>
+                  <strong className="text-on-surface">
+                    Alianzas y ventas corporativas:
+                  </strong>{" "}
+                  <a
+                    href={`mailto:${siteConfig.emails.business}`}
+                    className="text-primary inline-block text-xs transition-transform hover:underline active:scale-[0.98]"
+                  >
+                    {siteConfig.emails.business}
                   </a>
                 </p>
                 <p>
@@ -135,9 +148,17 @@ export function NapContacto() {
               </h3>
               <div className="text-on-surface-variant space-y-1 text-sm">
                 <p>
-                  <strong className="text-on-surface">Lunes a sábado</strong>
+                  <strong className="text-on-surface">Lunes a viernes:</strong>{" "}
+                  {siteConfig.scheduleDetail.weekdays}
                 </p>
-                <p>8:00 a.m. — 5:00 p.m.</p>
+                <p>
+                  <strong className="text-on-surface">Sábados:</strong>{" "}
+                  {siteConfig.scheduleDetail.saturday}
+                </p>
+                <p className="text-xs">
+                  <strong className="text-on-surface">Domingos:</strong>{" "}
+                  {siteConfig.scheduleDetail.sunday}
+                </p>
                 <p className="text-secondary mt-2 text-xs">
                   También puedes escribirnos por WhatsApp
                   <br />

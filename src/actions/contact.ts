@@ -1,18 +1,20 @@
 "use server";
 
+import { isIP } from "node:net";
 import { headers } from "next/headers";
 import { createClient } from "@supabase/supabase-js";
-import { contactSchema } from "@/schemas/contactSchema";
-import type { ContactFormData } from "@/schemas/contactSchema";
 import { env } from "@/env";
+import { logger } from "@/lib/logger";
+import { checkIpRateLimit } from "@/lib/rateLimit";
+import { verifyTurnstileToken } from "@/lib/turnstile";
+import {
+  contactSubmissionSchema,
+  type ContactFormData,
+  type ContactSubmissionData,
+} from "@/schemas/contactSchema";
 
-// Rate limiting en memoria (por IP + email) - SEC-05
-const messageSubmissions = new Map<
-  string,
-  { count: number; resetAt: number }
->();
-const RATE_LIMIT_MAX = 5; // Máximo 5 mensajes
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutos
+const CONTACT_RATE_LIMIT_MAX = 5;
+const CONTACT_RATE_LIMIT_WINDOW_SECONDS = 600;
 
 type ActionResult =
   | { success: true }
@@ -22,33 +24,67 @@ type ActionResult =
       fieldErrors?: Partial<Record<keyof ContactFormData, string>>;
     };
 
+function normalizeIpCandidate(raw: string | undefined): string | null {
+  if (!raw) return null;
+  let candidate = raw.trim();
+  if (!candidate) return null;
+
+  // Strip IPv6 brackets and optional port: [2001:db8::1]:1234
+  if (candidate.startsWith("[")) {
+    const endBracket = candidate.indexOf("]");
+    if (endBracket > 1) {
+      candidate = candidate.slice(1, endBracket);
+    }
+  } else if (/^\d{1,3}(?:\.\d{1,3}){3}:\d+$/.test(candidate)) {
+    // Strip IPv4 port: 1.2.3.4:1234
+    candidate = candidate.slice(0, candidate.lastIndexOf(":"));
+  }
+
+  return isIP(candidate) !== 0 ? candidate : null;
+}
+
+function extractClientIp(headerStore: Headers): string {
+  const candidates = [
+    headerStore.get("x-vercel-forwarded-for")?.split(",")[0],
+    headerStore.get("x-real-ip") ?? undefined,
+  ];
+
+  for (const raw of candidates) {
+    const validIp = normalizeIpCandidate(raw);
+    if (validIp) {
+      return validIp;
+    }
+  }
+
+  return "unknown-client";
+}
+
 export async function sendContactMessage(
-  data: ContactFormData & { turnstileToken?: string }
+  data: ContactSubmissionData
 ): Promise<ActionResult> {
-  // Validate with Zod
-  const parsed = contactSchema.safeParse(data);
+  // 1. Strict server-side validation with Zod
+  const parsed = contactSubmissionSchema.safeParse(data);
   if (!parsed.success) {
     const fieldErrors: Partial<Record<keyof ContactFormData, string>> = {};
-    for (const [key, issues] of Object.entries(
-      parsed.error.flatten().fieldErrors
-    )) {
-      const k = key as keyof ContactFormData;
-      fieldErrors[k] = issues?.[0];
+    const flatErrors = parsed.error.flatten().fieldErrors;
+    const formKeys: Array<keyof ContactFormData> = [
+      "nombre",
+      "email",
+      "telefono",
+      "asunto",
+      "mensaje",
+    ];
+    for (const k of formKeys) {
+      const msg = flatErrors[k]?.[0];
+      if (msg) {
+        fieldErrors[k] = msg;
+      }
     }
     return { success: false, error: "Datos inválidos", fieldErrors };
   }
 
-  // Rate limit check por IP + email (SEC-05)
   const headerStore = await headers();
-  const clientIp =
-    headerStore.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
-    headerStore.get("x-real-ip") ||
-    "unknown-client";
-
-  const emailKey = parsed.data.email.toLowerCase().trim();
-  const rateKey = `${clientIp}:${emailKey}`;
-  const now = Date.now();
-  const rateRecord = messageSubmissions.get(rateKey);
+  const clientIp = extractClientIp(headerStore);
 
   // SEC-05: Usar estrictamente la clave anónima pública para respetar las directivas RLS
   const supabase = createClient(
@@ -59,45 +95,55 @@ export async function sendContactMessage(
     }
   );
 
-  if (rateRecord) {
-    if (now < rateRecord.resetAt) {
-      if (rateRecord.count >= RATE_LIMIT_MAX) {
-        // Auditoría OWASP A09: Registrar violación de rate limit en contacto (SEC-09)
-        try {
-          await supabase.from("security_events").insert({
-            event_type: "contact_rate_limit_exceeded",
-            payload: { email: emailKey, ip: clientIp, count: rateRecord.count },
-            url: "/contacto",
-          });
-        } catch {}
+  // 2. IP-only rate limit (Upstash Redis with bounded in-memory fallback)
+  const rateLimit = await checkIpRateLimit({
+    keyPrefix: "contact:ip",
+    ip: clientIp,
+    limit: CONTACT_RATE_LIMIT_MAX,
+    windowSeconds: CONTACT_RATE_LIMIT_WINDOW_SECONDS,
+  });
 
-        return {
-          success: false,
-          error:
-            "Has enviado varios mensajes recientemente. Por favor espera 10 minutos antes de intentar de nuevo.",
-        };
-      }
-      rateRecord.count++;
-    } else {
-      messageSubmissions.set(rateKey, {
-        count: 1,
-        resetAt: now + RATE_LIMIT_WINDOW_MS,
+  if (!rateLimit.allowed) {
+    try {
+      await supabase.from("security_events").insert({
+        event_type: "contact_rate_limit_exceeded",
+        payload: {
+          ip: clientIp,
+          count: CONTACT_RATE_LIMIT_MAX,
+          retryAfterSeconds: rateLimit.retryAfterSeconds,
+          backend: rateLimit.backend,
+        },
+        url: "/contacto",
       });
-    }
-  } else {
-    messageSubmissions.set(rateKey, {
-      count: 1,
-      resetAt: now + RATE_LIMIT_WINDOW_MS,
+    } catch {}
+
+    return {
+      success: false,
+      error:
+        "Has enviado varios mensajes recientemente. Por favor espera 10 minutos antes de intentar de nuevo.",
+    };
+  }
+
+  // 3. Cloudflare Turnstile verification (fail-closed in production)
+  const turnstileResult = await verifyTurnstileToken({
+    token: parsed.data.turnstileToken,
+    remoteIp: clientIp,
+  });
+
+  if (!turnstileResult.ok) {
+    logger.warn("[sendContactMessage] Turnstile verification failed", {
+      reason: turnstileResult.reason,
+      errorCodes: turnstileResult.errorCodes,
+      ip: clientIp,
     });
+    return {
+      success: false,
+      error:
+        "No pudimos verificar la validación anti-spam. Recarga la página e inténtalo de nuevo.",
+    };
   }
 
-  // Limpieza periódica de mapa de rate limiting
-  if (messageSubmissions.size > 500) {
-    for (const [k, v] of messageSubmissions.entries()) {
-      if (now > v.resetAt) messageSubmissions.delete(k);
-    }
-  }
-
+  // 4. Insert message via anon client respecting RLS
   const { error } = await supabase.from("messages").insert([
     {
       name: parsed.data.nombre,
@@ -109,18 +155,21 @@ export async function sendContactMessage(
   ]);
 
   if (error) {
-    console.error("[sendContactMessage] Supabase error:", error.message);
+    logger.error("[sendContactMessage] Supabase error:", error.message);
     return {
       success: false,
       error: "No pudimos enviar tu mensaje. Inténtalo de nuevo.",
     };
   }
 
-  // Registrar auditoría de mensaje enviado exitosamente (SEC-09)
+  // Best-effort security audit event
   try {
     await supabase.from("security_events").insert({
       event_type: "contact_message_sent",
-      payload: { email: emailKey, subject: parsed.data.asunto, ip: clientIp },
+      payload: {
+        subject: parsed.data.asunto,
+        ip: clientIp,
+      },
       url: "/contacto",
     });
   } catch {}

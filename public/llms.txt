@@ -16,17 +16,15 @@
 
 ## Catálogo de Productos y Sectores
 
-- [Catálogo General](https://www.confeccionesliss.com/catalogo): Exploración completa de prendas clasificadas por sectores y categorías.
-- [Uniformes Médicos y Scrubs](https://www.confeccionesliss.com/catalogo/medico): Blusas médicas, pantalones antifluido, gabanes y batas en tela Sincatex.
+- [Catálogo General](https://www.confeccionesliss.com/catalogo): Exploración completa de prendas clasificadas por sectores y categorías activas.
+- [Scrubs Médicos y de Enfermería](https://www.confeccionesliss.com/catalogo/scrubs): Blusas médicas, pantalones antifluido, gabanes y batas en tela Sincatex.
 - [Uniformes Universitarios](https://www.confeccionesliss.com/catalogo/universidades): Uniformes clínicos y académicos por institución de educación superior en El Salvador.
   - [UNIVO - Universidad de Oriente](https://www.confeccionesliss.com/catalogo/universidades/univo): Uniformes para enfermería, medicina, odontología y laboratorios UNIVO.
-  - [IEPROES - Instituto Especializado de Educación Superior de Profesionales de la Salud](https://www.confeccionesliss.com/catalogo/universidades/ieproes): Trajes y scrubs médicos institucionales IEPROES.
+  - [IEPROES - Instituto Especializado de Profesionales de la Salud](https://www.confeccionesliss.com/catalogo/universidades/ieproes): Trajes y scrubs médicos institucionales IEPROES.
   - [UGB - Universidad Gerardo Barrios](https://www.confeccionesliss.com/catalogo/universidades/ugb): Confección autorizada para carreras del área de salud y facultades UGB.
   - [UES - Universidad de El Salvador](https://www.confeccionesliss.com/catalogo/universidades/ues): Gabachas y scrubs para la Facultad Multidisciplinaria de Oriente UES.
   - [UNAB - Universidad Doctor Andrés Bello](https://www.confeccionesliss.com/catalogo/universidades/unab): Uniformes para la facultad de ciencias de la salud UNAB.
-- [Uniformes Corporativos](https://www.confeccionesliss.com/catalogo/corporativo): Camisas tipo Polo, camisas de vestir, blusas de oficina y pantalones de vestir corporativos con bordado.
-- [Uniformes Industriales](https://www.confeccionesliss.com/catalogo/industrial): Gabaches de trabajo, Overoles de protección, chalecos reflectivos y ropa de trabajo industrial.
-- [Uniformes Escolares](https://www.confeccionesliss.com/catalogo/escolar): Camisas, faldas, pantalones y ropa deportiva para centros educativos.
+  - [UMA - Universidad Modular Abierta](https://www.confeccionesliss.com/catalogo/universidades/uma): Uniformes clínicos y académicos para carreras de la UMA.
 
 ## Servicios Especializados
 

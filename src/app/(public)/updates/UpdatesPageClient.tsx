@@ -157,7 +157,7 @@ export function UpdatesPageClient({
             style={{ animationDelay: "200ms" }}
           >
             <strong className="text-gray-800">{totalEntries} cambios</strong>{" "}
-            documentados desde el primer commit.
+            documentados desde el lanzamiento de la plataforma.
           </p>
         </div>
       </section>
@@ -193,9 +193,9 @@ export function UpdatesPageClient({
                         "bg-[#143067]/5 text-[#143067] border-[#143067]/10",
                     },
                     {
-                      label: "Commits",
-                      value: "160+",
-                      icon: "terminal",
+                      label: "Actualizaciones",
+                      value: `${totalEntries}+`,
+                      icon: "auto_awesome",
                       colorClass:
                         "bg-[#143067]/5 text-[#143067] border-[#143067]/10",
                     },

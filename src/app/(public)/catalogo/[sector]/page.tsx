@@ -9,6 +9,7 @@ import {
   getCategoriesForSector,
 } from "@/lib/catalogService";
 import { OffersReadTracker } from "@/components/ui/OffersReadTracker";
+import { isCatalogSectorEnabled } from "@/config/catalogs";
 
 // ── SSG puro + On-Demand Revalidation ──────────────────────────────────────
 // No ISR por tiempo. Las páginas se regeneran on-demand vía revalidatePath()
@@ -20,7 +21,9 @@ export const dynamicParams = false;
 // "universitario" se excluye: la ruta fue eliminada, ahora existe /catalogo/universidades.
 export function generateStaticParams() {
   return (Object.keys(CATEGORIES) as Sector[])
-    .filter((sector) => sector !== "universitario")
+    .filter(
+      (sector) => sector !== "universitario" && isCatalogSectorEnabled(sector)
+    )
     .map((sector) => ({ sector }));
 }
 
@@ -33,7 +36,11 @@ export async function generateMetadata({
   const { sector } = await params;
   const config = CATEGORIES[sector as Sector];
 
-  if (!config) {
+  if (
+    !config ||
+    sector === "universitario" ||
+    !isCatalogSectorEnabled(sector)
+  ) {
     notFound();
   }
 
@@ -73,7 +80,11 @@ export default async function SectorCatalogPage({
   const { sector } = await params;
   const config = CATEGORIES[sector as Sector];
 
-  if (!config || sector === "universitario") {
+  if (
+    !config ||
+    sector === "universitario" ||
+    !isCatalogSectorEnabled(sector)
+  ) {
     notFound();
   }
 

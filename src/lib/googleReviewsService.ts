@@ -12,6 +12,20 @@ export interface GoogleReview {
   created_at: string;
 }
 
+function normalizeAuthorName(name: string): string {
+  return name.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+const EXCLUDED_REVIEW_AUTHORS = new Set(
+  [
+    "ツツ",
+    "pepa pig",
+    "Melisa López",
+    "Carlos Molina",
+    "Jackelline Lisseth Molina Villacorta",
+  ].map(normalizeAuthorName)
+);
+
 // Fallbacks de reseñas reales de Google Maps compartidas por el usuario
 const REAL_GOOGLE_REVIEWS_FALLBACK: GoogleReview[] = [
   {
@@ -73,15 +87,6 @@ const REAL_GOOGLE_REVIEWS_FALLBACK: GoogleReview[] = [
     created_at: "2026-07-01T12:00:00.000Z",
   },
   {
-    id: "e5f6a7b8-c9d0-1e2f-3a4b-5c6d7e8f9a0b",
-    author_name: "ツツ",
-    comment:
-      "¡Excelente servicio en Confección Liss! El trabajo que hacen es de primera calidad, con acabados impecables y mucha atención al detalle. Además, la atención al cliente es muy amable y cumplen con los tiempos de entrega. Totalmente recomendados.",
-    rating: 5,
-    author_avatar: null,
-    created_at: "2026-07-01T12:00:00.000Z",
-  },
-  {
     id: "f6a7b8c9-d0e1-2f3a-4b5c-6d7e8f9a0b1c",
     author_name: "Erick Josue fuentes",
     comment: "Buenos trabajos",
@@ -104,22 +109,6 @@ const REAL_GOOGLE_REVIEWS_FALLBACK: GoogleReview[] = [
     rating: 5,
     author_avatar: null,
     created_at: "2026-07-02T12:00:00.000Z",
-  },
-  {
-    id: "999c8d29-7498-454f-b859-8be5c17f7b9e",
-    author_name: "Jackelline Lisseth Molina Villacorta",
-    comment: null,
-    rating: 5,
-    author_avatar: null,
-    created_at: "2026-07-02T12:00:00.000Z",
-  },
-  {
-    id: "000c8d29-7498-454f-b859-8be5c17f7b9e",
-    author_name: "Carlos Molina",
-    comment: null,
-    rating: 5,
-    author_avatar: null,
-    created_at: "2026-07-01T12:00:00.000Z",
   },
   {
     id: "111d8d29-7498-454f-b859-8be5c17f7b9e",
@@ -146,28 +135,12 @@ const REAL_GOOGLE_REVIEWS_FALLBACK: GoogleReview[] = [
     created_at: "2026-07-01T12:00:00.000Z",
   },
   {
-    id: "444d8d29-7498-454f-b859-8be5c17f7b9e",
-    author_name: "pepa pig",
-    comment: null,
-    rating: 5,
-    author_avatar: null,
-    created_at: "2026-07-01T12:00:00.000Z",
-  },
-  {
     id: "555d8d29-7498-454f-b859-8be5c17f7b9e",
     author_name: "Kenia Yaritza Pérez Martínez",
     comment: null,
     rating: 5,
     author_avatar: null,
     created_at: "2026-07-01T12:00:00.000Z",
-  },
-  {
-    id: "666d8d29-7498-454f-b859-8be5c17f7b9e",
-    author_name: "Melisa López",
-    comment: null,
-    rating: 1,
-    author_avatar: null,
-    created_at: "2026-07-03T12:00:00.000Z",
   },
   {
     id: "eee1d8d2-7498-454f-b859-8be5c17f7b9e",
@@ -228,7 +201,22 @@ async function fetchGoogleReviews(): Promise<GoogleReview[]> {
       return REAL_GOOGLE_REVIEWS_FALLBACK;
     }
 
-    return data as GoogleReview[];
+    const filtered = (data as GoogleReview[])
+      .filter(
+        (review) =>
+          typeof review.author_name === "string" &&
+          !EXCLUDED_REVIEW_AUTHORS.has(normalizeAuthorName(review.author_name))
+      )
+      .slice(0, 17);
+
+    if (filtered.length === 0) {
+      logger.info(
+        "[googleReviewsService] No valid reviews after filtering, using fallback"
+      );
+      return REAL_GOOGLE_REVIEWS_FALLBACK;
+    }
+
+    return filtered;
   } catch (err: any) {
     logger.warn(
       "[googleReviewsService] Supabase offline/error, using fallback:",

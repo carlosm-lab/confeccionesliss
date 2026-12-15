@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { buildWebPageSchema, buildBreadcrumbSchema } from "@/lib/schemas";
 import LegalArticleReader from "@/components/legal/LegalArticleReader";
-import LegalHubBackground from "@/components/legal/LegalHubBackground";
 import Link from "next/link";
 import {
   Section,
@@ -88,13 +87,6 @@ export default function PoliticaEnviosPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      {/* Hub background — only shown on desktop where the blur overlay exists. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden select-none lg:block"
-      >
-        <LegalHubBackground animated={false} />
-      </div>
 
       <LegalArticleReader
         title="Política General de Envíos"
@@ -135,6 +127,16 @@ export default function PoliticaEnviosPage() {
             transporte. El Taller no garantiza cobertura en zonas de acceso
             restringido, comunidades remotas o sectores no atendidos por el
             proveedor de servicio de delivery utilizado.
+          </P>
+          <P>
+            1.4 La cobertura nacional comprende los 14 departamentos organizados
+            en tres zonas geográficas: Zona Oriental (San Miguel, Usulután, La
+            Unión, Morazán), Zona Central (San Salvador, La Libertad, Cuscatlán,
+            La Paz, San Vicente, Cabañas, Chalatenango) y Zona Occidental (Santa
+            Ana, Sonsonate, Ahuachapán). Como alternativa al envío a domicilio,
+            el Cliente puede optar por el retiro sin costo en nuestro taller en
+            Barrio La Merced, San Miguel, dentro del horario de atención
+            vigente.
           </P>
         </Section>
         <Hr />
@@ -181,7 +183,7 @@ export default function PoliticaEnviosPage() {
             Taller es de un (1) día hábil mínimo y dos (2) días hábiles máximo,
             contados a partir de la confirmación del pedido. La hora límite de
             corte diaria para recepción de pedidos es a las 17:00 (5:00 p.m.
-            GMT-08:00).
+            GMT-06:00, Hora de El Salvador).
           </P>
           <P>
             3.2 Los días de procesamiento y despacho por parte del Taller son de
@@ -192,7 +194,9 @@ export default function PoliticaEnviosPage() {
             3.3 El tiempo de transporte a cargo del proveedor de mensajería es
             de un (1) a tres (3) días hábiles para la Zona Oriental (San Miguel,
             Usulután, La Unión, Morazán) y de un (1) a siete (7) días hábiles
-            para el Resto del País, operando de lunes a sábado.
+            para la Zona Central (San Salvador, La Libertad, Cuscatlán, La Paz,
+            San Vicente, Cabañas, Chalatenango) y Zona Occidental (Santa Ana,
+            Sonsonate, Ahuachapán), operando de lunes a sábado.
           </P>
           <P>
             3.4 El tiempo total estimado de entrega al Cliente (preparación +
@@ -200,24 +204,37 @@ export default function PoliticaEnviosPage() {
           </P>
           <InfoBox
             type="blue"
-            title="Desglose oficial de tiempos de envío nacional:"
+            title="Desglose oficial de tiempos, zonas y modalidades de entrega:"
           >
             <span
               style={{
                 display: "block",
                 fontFamily: "'Courier New', Courier, monospace",
                 fontSize: "0.9rem",
-                lineHeight: "1.4",
+                lineHeight: "1.5",
               }}
             >
-              • Hora límite de corte diaria: 17:00 (5:00 p.m. GMT-08:00)
+              • Hora límite de corte diaria: 17:00 (5:00 p.m. GMT-06:00, Hora de
+              El Salvador)
               <br />
               • Tiempo de preparación general: 1 a 2 días hábiles (Lun-Sáb)
               <br />
-              • Entrega Zona Oriental (San Miguel, Usulután, La Unión, Morazán):
-              2 a 5 días hábiles total ($3.00 USD)
-              <br />• Entrega Resto del País (San Salvador, Santa Ana, etc.): 2
-              a 9 días hábiles total ($6.00 USD)
+              • Zona Oriental (San Miguel, Usulután, La Unión, Morazán): 2 a 5
+              días hábiles total ($3.00 USD)
+              <br />
+              • Zona Central (San Salvador, La Libertad, Cuscatlán, La Paz, San
+              Vicente, Cabañas, Chalatenango): 2 a 9 días hábiles total ($6.00
+              USD)
+              <br />
+              • Zona Occidental (Santa Ana, Sonsonate, Ahuachapán): 2 a 9 días
+              hábiles total ($6.00 USD)
+              <br />
+              • Envío gratuito: pedidos mayores a $350.00 USD en todo el país
+              <br />
+              • Retiro sin costo en nuestro taller (Barrio La Merced, San
+              Miguel)
+              <br />• Seguimiento del pedido: vía WhatsApp a través de nuestros
+              canales oficiales (/links)
             </span>
           </InfoBox>
           <P>
@@ -237,7 +254,7 @@ export default function PoliticaEnviosPage() {
           <Ul
             items={[
               "a) Zona Oriental (San Miguel, Usulután, La Unión, Morazán): Tres dólares exactos (USD $3.00).",
-              "b) Resto del País (San Salvador, Santa Ana, Sonsonate, La Libertad, etc.): Seis dólares exactos (USD $6.00).",
+              "b) Zona Central (San Salvador, La Libertad, Cuscatlán, La Paz, San Vicente, Cabañas, Chalatenango) y Zona Occidental (Santa Ana, Sonsonate, Ahuachapán): Seis dólares exactos (USD $6.00).",
             ]}
           />
           <P>

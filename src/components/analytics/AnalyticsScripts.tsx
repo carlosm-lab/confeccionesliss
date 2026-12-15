@@ -1,6 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  COOKIE_CONSENT_STORAGE_KEY,
+  COOKIE_CONSENT_UPDATED_EVENT,
+  cleanupNonEssentialTracking,
+  readCookieConsent,
+} from "@/lib/cookieConsent";
 import { GoogleAnalytics } from "./GoogleAnalytics";
 import { MetaPixel } from "./MetaPixel";
 import { GoogleMerchantWidget } from "./GoogleMerchantWidget";
@@ -11,45 +17,67 @@ interface AnalyticsScriptsProps {
 }
 
 export function AnalyticsScripts({ gaId, pixelId }: AnalyticsScriptsProps) {
-  const STORAGE_KEY = "__liss_cookie_consent__";
-  const [hasConsent, setHasConsent] = useState(false);
+  const [consent, setConsent] = useState<{
+    analytics: boolean;
+    marketing: boolean;
+  }>({
+    analytics: false,
+    marketing: false,
+  });
 
   useEffect(() => {
-    const checkConsent = () => {
-      try {
-        const consent = localStorage.getItem(STORAGE_KEY);
-        setHasConsent(consent === "accepted");
-      } catch {
-        setHasConsent(false);
+    const syncConsent = () => {
+      const prefs = readCookieConsent();
+      setConsent({
+        analytics: prefs.analytics,
+        marketing: prefs.marketing,
+      });
+    };
+
+    syncConsent();
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === COOKIE_CONSENT_STORAGE_KEY) {
+        syncConsent();
       }
     };
 
-    checkConsent();
+    window.addEventListener(COOKIE_CONSENT_UPDATED_EVENT, syncConsent);
+    window.addEventListener("storage", handleStorage);
 
-    const handleConsentUpdate = () => {
-      checkConsent();
-    };
-
-    window.addEventListener("liss_cookie_consent_updated", handleConsentUpdate);
     return () => {
-      window.removeEventListener(
-        "liss_cookie_consent_updated",
-        handleConsentUpdate
-      );
+      window.removeEventListener(COOKIE_CONSENT_UPDATED_EVENT, syncConsent);
+      window.removeEventListener("storage", handleStorage);
     };
   }, []);
 
-  if (!hasConsent) return null;
+  useEffect(() => {
+    if (!consent.analytics || !consent.marketing) {
+      cleanupNonEssentialTracking({
+        analytics: consent.analytics,
+        marketing: consent.marketing,
+        gaId,
+      });
+    }
+  }, [consent.analytics, consent.marketing, gaId]);
+
+  if (!consent.analytics && !consent.marketing) {
+    return null;
+  }
 
   return (
     <>
-      <GoogleAnalytics gaId={gaId} />
-      <MetaPixel pixelId={pixelId} />
-      <GoogleMerchantWidget
-        merchantId={5773588467}
-        position="BOTTOM_RIGHT"
-        region="SV"
-      />
+      {consent.analytics && (
+        <>
+          <GoogleAnalytics gaId={gaId} />
+          <GoogleMerchantWidget
+            merchantId={5773588467}
+            position="BOTTOM_RIGHT"
+            region="SV"
+          />
+        </>
+      )}
+      {consent.marketing && <MetaPixel pixelId={pixelId} />}
     </>
   );
 }

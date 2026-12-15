@@ -169,12 +169,22 @@ const CONTACT_CHANNELS = [
   },
   {
     icon: "mail",
-    label: "Correo electrónico",
-    value: siteConfig.email,
-    href: `mailto:${siteConfig.email}`,
-    description: "Cotizaciones formales",
+    label: "Clientes y soporte",
+    value: siteConfig.emails.support,
+    href: `mailto:${siteConfig.emails.support}`,
+    description: "Consultas, seguimiento de pedidos y atención al cliente",
     iconBg: "bg-blue-50",
     iconColor: "text-blue-600",
+  },
+  {
+    icon: "business_center",
+    label: "Alianzas y ventas corporativas",
+    value: siteConfig.emails.business,
+    href: `mailto:${siteConfig.emails.business}`,
+    description:
+      "Proveedores, convenios institucionales y cotizaciones empresariales",
+    iconBg: "bg-slate-100",
+    iconColor: "text-slate-700",
   },
   {
     icon: "location_on",
@@ -188,9 +198,10 @@ const CONTACT_CHANNELS = [
   {
     icon: "schedule",
     label: "Horario",
-    value: siteConfig.schedule,
+    value:
+      "Lunes a viernes 8:00 a.m. – 5:00 p.m. · Sábados 8:00 a.m. – 12:00 p.m.",
     href: undefined,
-    description: "Atención presencial y por WhatsApp",
+    description: "Atención presencial y por WhatsApp (domingos cerrado)",
     iconBg: "bg-indigo-50",
     iconColor: "text-indigo-600",
   },
@@ -226,7 +237,7 @@ export default function ContactoPage() {
         }}
       />
 
-      <main className="relative overflow-hidden px-5 pb-20 md:px-8">
+      <div className="relative overflow-hidden px-5 pb-20 md:px-8">
         {/* Subtle topographic background */}
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.035]"
@@ -326,6 +337,34 @@ export default function ContactoPage() {
                   </div>
                 ))}
               </div>
+
+              <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs leading-relaxed text-amber-950">
+                <p className="font-semibold">
+                  Aviso sobre correos de notificaciones (
+                  <span className="font-mono">
+                    {siteConfig.emails.notifications}
+                  </span>
+                  )
+                </p>
+                <p className="mt-1 text-amber-900">
+                  La dirección{" "}
+                  <span className="font-mono font-medium">
+                    {siteConfig.emails.notifications}
+                  </span>{" "}
+                  es un canal oficial{" "}
+                  <strong>
+                    solo de envío de notificaciones que no admite respuestas
+                  </strong>
+                  . Para consultas, soporte o seguimiento de pedidos, escribe a{" "}
+                  <a
+                    href={`mailto:${siteConfig.emails.support}`}
+                    className="text-primary font-semibold underline-offset-2 hover:underline"
+                  >
+                    {siteConfig.emails.support}
+                  </a>
+                  .
+                </p>
+              </div>
             </div>
 
             {/* Map with overlay card */}
@@ -387,6 +426,34 @@ export default function ContactoPage() {
                     </div>
                   </a>
                 ))}
+              </div>
+
+              <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs leading-relaxed text-amber-950">
+                <p className="font-semibold">
+                  Aviso sobre correos de notificaciones (
+                  <span className="font-mono">
+                    {siteConfig.emails.notifications}
+                  </span>
+                  )
+                </p>
+                <p className="mt-1 text-amber-900">
+                  La dirección{" "}
+                  <span className="font-mono font-medium">
+                    {siteConfig.emails.notifications}
+                  </span>{" "}
+                  es un canal oficial{" "}
+                  <strong>
+                    solo de envío de notificaciones que no admite respuestas
+                  </strong>
+                  . Para consultas, soporte o seguimiento de pedidos, escribe a{" "}
+                  <a
+                    href={`mailto:${siteConfig.emails.support}`}
+                    className="text-primary font-semibold underline-offset-2 hover:underline"
+                  >
+                    {siteConfig.emails.support}
+                  </a>
+                  .
+                </p>
               </div>
             </div>
 
@@ -517,7 +584,7 @@ export default function ContactoPage() {
             </div>
           </section>
         </div>
-      </main>
+      </div>
     </>
   );
 }
