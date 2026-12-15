@@ -58,6 +58,10 @@ export function buildWelcomeEmail({
   const logoUrl = `${siteConfig.url}/logo-white.png`;
   const catalogUrl = `${siteConfig.url}/catalogo`;
   const contactUrl = `${siteConfig.url}/contacto`;
+  const iconCheckroom = `${siteConfig.url}/images/email/checkroom-white.png`;
+  const iconSupport = `${siteConfig.url}/images/email/support-agent-navy.png`;
+  const iconHandshake = `${siteConfig.url}/images/email/handshake-navy.png`;
+  const iconInfo = `${siteConfig.url}/images/email/info-navy.png`;
 
   const subject = "Bienvenido/a a Confecciones Liss — Tu cuenta fue creada";
 
@@ -106,12 +110,12 @@ export function buildWelcomeEmail({
                   Tu cuenta ya fue creada correctamente con Google. Nos alegra tenerte aquí: desde hoy puedes explorar nuestro catálogo de scrubs médicos y uniformes a la medida, y solicitar cotizaciones cuando lo necesites.
                 </p>
 
-                <!-- Acción principal única -->
+                <!-- Acción principal única con ícono -->
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;">
                   <tr>
                     <td align="center" style="background-color:${STITCH_TOKENS.navy};border-radius:10px;">
-                      <a href="${catalogUrl}" target="_blank" rel="noopener noreferrer" style="display:block;width:100%;box-sizing:border-box;padding:16px 24px;font-family:'Lato',Arial,sans-serif;font-size:15px;line-height:20px;letter-spacing:0.2px;font-weight:700;color:${STITCH_TOKENS.onPrimary};text-decoration:none;text-align:center;">
-                        Explorar catálogo de uniformes
+                      <a href="${catalogUrl}" target="_blank" rel="noopener noreferrer" style="display:block;width:100%;box-sizing:border-box;padding:15px 24px;font-family:'Lato',Arial,sans-serif;font-size:15px;line-height:20px;letter-spacing:0.2px;font-weight:700;color:${STITCH_TOKENS.onPrimary};text-decoration:none;text-align:center;">
+                        <img src="${iconCheckroom}" alt="" width="18" height="18" style="display:inline-block;width:18px;height:18px;vertical-align:middle;margin-right:8px;border:0;" /><span style="vertical-align:middle;">Explorar catálogo de uniformes</span>
                       </a>
                     </td>
                   </tr>
@@ -131,7 +135,10 @@ export function buildWelcomeEmail({
                       <!-- Clientes y soporte -->
                       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid ${STITCH_TOKENS.outlineVariant};">
                         <tr>
-                          <td style="padding:0 0 12px 0;">
+                          <td width="28" valign="top" style="padding:2px 8px 14px 0;">
+                            <img src="${iconSupport}" alt="" width="20" height="20" style="display:block;width:20px;height:20px;border:0;" />
+                          </td>
+                          <td valign="top" style="padding:0 0 14px 0;">
                             <p style="margin:0 0 4px 0;font-family:'Lato',Arial,sans-serif;font-size:15px;line-height:20px;font-weight:700;color:${STITCH_TOKENS.onSurface};">
                               Clientes y soporte
                             </p>
@@ -148,7 +155,10 @@ export function buildWelcomeEmail({
                       <!-- Alianzas y ventas corporativas -->
                       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                         <tr>
-                          <td style="padding:12px 0 0 0;">
+                          <td width="28" valign="top" style="padding:14px 8px 0 0;">
+                            <img src="${iconHandshake}" alt="" width="20" height="20" style="display:block;width:20px;height:20px;border:0;" />
+                          </td>
+                          <td valign="top" style="padding:12px 0 0 0;">
                             <p style="margin:0 0 4px 0;font-family:'Lato',Arial,sans-serif;font-size:15px;line-height:20px;font-weight:700;color:${STITCH_TOKENS.onSurface};">
                               Alianzas y ventas corporativas
                             </p>
@@ -168,7 +178,10 @@ export function buildWelcomeEmail({
                 <!-- Aviso de buzón no monitoreado -->
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${STITCH_TOKENS.navySoft};border-radius:16px;">
                   <tr>
-                    <td style="padding:10px 16px;">
+                    <td width="28" valign="top" style="padding:12px 8px 12px 16px;">
+                      <img src="${iconInfo}" alt="" width="20" height="20" style="display:block;width:20px;height:20px;border:0;" />
+                    </td>
+                    <td valign="top" style="padding:10px 16px 10px 0;">
                       <p style="margin:0;font-family:'Lato',Arial,sans-serif;font-size:13px;line-height:19px;color:${STITCH_TOKENS.onPrimaryContainer};">
                         Este correo electrónico es solo informativo; <strong>${notificationsEmail}</strong> es un canal de envío que no recibe respuestas.
                       </p>

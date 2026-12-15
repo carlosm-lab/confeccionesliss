@@ -48,6 +48,18 @@ describe("Welcome Email template & Resend service", () => {
     expect(html).toContain("#FEFBFF");
     expect(html).toContain("#F7F7FC");
     expect(html).toContain("https://www.confeccionesliss.com/logo-white.png");
+    expect(html).toContain(
+      "https://www.confeccionesliss.com/images/email/checkroom-white.png"
+    );
+    expect(html).toContain(
+      "https://www.confeccionesliss.com/images/email/support-agent-navy.png"
+    );
+    expect(html).toContain(
+      "https://www.confeccionesliss.com/images/email/handshake-navy.png"
+    );
+    expect(html).toContain(
+      "https://www.confeccionesliss.com/images/email/info-navy.png"
+    );
     expect(html).toContain("https://www.confeccionesliss.com/catalogo");
     expect(html).toContain("María López");
     expect(html).not.toContain("Recibidos");
