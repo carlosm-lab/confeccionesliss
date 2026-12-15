@@ -1069,6 +1069,70 @@ describe("Tarea 7 — Seguridad Aplicativa, Cabeceras OWASP/CSP, Auth/RLS y Cier
         expect(screen.getByText("Ir al Panel Admin")).toBeInTheDocument();
       });
     });
+
+    it("keeps onAuthStateChange synchronous to avoid Supabase GoTrue Web Lock deadlocks and defers getUser() verification outside INITIAL_SESSION", async () => {
+      let authCallback:
+        | ((event: string, session: unknown) => unknown)
+        | undefined;
+      mockClientOnAuthStateChange.mockImplementation(
+        (cb: (event: string, session: unknown) => unknown) => {
+          authCallback = cb;
+          return { data: { subscription: { unsubscribe: vi.fn() } } };
+        }
+      );
+
+      mockClientGetUser.mockResolvedValue({
+        data: { user: null },
+        error: null,
+      });
+
+      render(
+        React.createElement(AuthProvider, null, React.createElement(AuthProbe))
+      );
+
+      await waitFor(() => {
+        expect(authCallback).toBeTypeOf("function");
+      });
+
+      const initialCallCount = mockClientGetUser.mock.calls.length;
+      const fakeSession = {
+        access_token: "tok",
+        user: { id: "user-sync-1" },
+      };
+
+      // INITIAL_SESSION must return synchronously (not a Promise) without calling getUser() again
+      const initResult = authCallback!("INITIAL_SESSION", fakeSession);
+      expect(initResult).toBeUndefined();
+      expect(mockClientGetUser.mock.calls.length).toBe(initialCallCount);
+
+      // SIGNED_IN must ALSO return synchronously (no Promise held inside Web Lock),
+      // not call getUser() synchronously inside the callback, and defer verification to setTimeout(..., 0)
+      mockClientGetUser.mockResolvedValue({
+        data: {
+          user: {
+            id: "user-sync-2",
+            email: "sync@ejemplo.com",
+            app_metadata: { role: "user" },
+          },
+        },
+        error: null,
+      });
+
+      const signInResult = authCallback!("SIGNED_IN", {
+        access_token: "tok2",
+        user: { id: "user-sync-2" },
+      });
+      expect(signInResult).toBeUndefined();
+      expect(mockClientGetUser.mock.calls.length).toBe(initialCallCount);
+
+      await waitFor(() => {
+        expect(screen.getByTestId("user-id")).toHaveTextContent("user-sync-2");
+      });
+      // Deferred verification runs in macrotask (+1) and Effect 2 fetchProfile also verifies (+1)
+      expect(mockClientGetUser.mock.calls.length).toBeGreaterThanOrEqual(
+        initialCallCount + 1
+      );
+    });
   });
 
   describe("9. src/lib/whatsapp.ts sanitization & encoding", () => {

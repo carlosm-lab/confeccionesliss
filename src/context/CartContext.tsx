@@ -179,6 +179,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     cartItemsRef.current = cartItems;
   }, [cartItems]);
 
+  // Ref para evitar invocaciones concurrentes de refreshCartPrices
+  const isRefreshingRef = useRef(false);
+
   // Ref para llamar refreshCartPrices desde el sync effect sin añadirla a sus deps.
   // Se actualiza en render (síncrono) para que el effect siempre vea el valor actual.
   const refreshCartPricesRef = useRef<() => Promise<void>>(() =>
@@ -401,16 +404,28 @@ export function CartProvider({ children }: { children: ReactNode }) {
     // (no el ref, que puede estar stale si este effect corre antes de que el ref se actualice).
     const snapshotCart = cartItemsRef.current;
     if (snapshotCart.length === 0) return;
+    if (isRefreshingRef.current) return;
 
+    isRefreshingRef.current = true;
     setIsRefreshingPrices(true);
+    let refreshTimeoutId: ReturnType<typeof setTimeout> | undefined;
     try {
       const { getSupabaseClient } = await import("@/lib/supabaseClient");
       const supabase = getSupabaseClient();
       const idsToCheck = [...new Set(snapshotCart.map((i) => i.product.id))];
-      const { data, error } = await supabase
-        .from("products")
-        .select(CART_SELECT_COLUMNS)
-        .in("id", idsToCheck);
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        refreshTimeoutId = setTimeout(
+          () => reject(new Error("Cart price refresh timed out")),
+          10000
+        );
+      });
+      const { data, error } = await Promise.race([
+        supabase
+          .from("products")
+          .select(CART_SELECT_COLUMNS)
+          .in("id", idsToCheck),
+        timeoutPromise,
+      ]);
 
       if (error) throw error;
 
@@ -539,6 +554,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setConsecutiveRefreshFailures((prev) => prev + 1);
       // IMPORTANTE: NO modificar cartItems cuando hay error — mantener estado actual
     } finally {
+      if (refreshTimeoutId !== undefined) clearTimeout(refreshTimeoutId);
+      isRefreshingRef.current = false;
       setIsRefreshingPrices(false);
     }
   }, [user]);
@@ -684,14 +701,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [cartItems]
   );
 
-  // Precios se consideran stale si: 3+ fallos consecutivos
-  // O más de 5 minutos sin refresh exitoso.
-  // NOTA: Solo se muestra como advertencia — NO bloquea el checkout.
-  // Los usuarios guest no pueden hacer refresh via Supabase (RLS), por eso
-  // no queremos bloquear su carrito solo porque no tienen auth.
+  // Precios se consideran stale si: usuario autenticado con 3+ fallos consecutivos
+  // o más de 5 minutos sin refresh exitoso. Guests quedan excluidos de advertencias.
   const arePricesStale =
-    consecutiveRefreshFailures >= 3 ||
-    Date.now() - lastSuccessfulRefresh > 5 * 60 * 1000;
+    Boolean(user) &&
+    (consecutiveRefreshFailures >= 3 ||
+      Date.now() - lastSuccessfulRefresh > 5 * 60 * 1000);
 
   const contextValue = useMemo<CartContextValue>(
     () => ({

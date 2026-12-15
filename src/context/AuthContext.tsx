@@ -162,6 +162,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let mounted = true;
     let subscription: { unsubscribe: () => void } | null = null;
+    let verifyTimer: ReturnType<typeof setTimeout> | null = null;
+    let verifySeq = 0;
 
     const resetUnauthenticatedState = () => {
       setSession(null);
@@ -224,16 +226,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (!mounted) return;
 
-        // Suscribirse a cambios y verificar siempre con getUser() antes de elevar estado
+        // Suscribirse a cambios y verificar siempre con getUser() antes de elevar estado.
+        // El callback debe ser estrictamente síncrono (sin async/await directo) para no
+        // provocar deadlock con el Web Lock interno (navigator.locks) de Supabase GoTrue.
         const {
           data: { subscription: sub },
         } = supabase.auth.onAuthStateChange(
-          async (event: AuthChangeEvent, currentSession: Session | null) => {
+          (event: AuthChangeEvent, currentSession: Session | null) => {
             if (!mounted) return;
 
             if (event === "SIGNED_OUT" || !currentSession) {
+              if (verifyTimer) {
+                clearTimeout(verifyTimer);
+                verifyTimer = null;
+              }
+              verifySeq += 1;
               resetUnauthenticatedState();
               setLoading(false);
+              return;
+            }
+
+            if (event === "INITIAL_SESSION") {
+              setSession(currentSession);
               return;
             }
 
@@ -241,33 +255,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               event === "SIGNED_IN" ||
               event === "TOKEN_REFRESHED" ||
               event === "USER_UPDATED" ||
-              event === "INITIAL_SESSION" ||
               event === "MFA_CHALLENGE_VERIFIED" ||
               currentSession
             ) {
-              try {
-                const {
-                  data: { user: verifiedSessionUser },
-                  error: verifyError,
-                } = await supabase.auth.getUser();
-
-                if (!mounted) return;
-
-                if (verifyError || !verifiedSessionUser) {
-                  resetUnauthenticatedState();
-                  setLoading(false);
-                  return;
-                }
-
-                setSession(currentSession);
-                setUser(verifiedSessionUser);
-                setIsAdmin(verifiedSessionUser.app_metadata?.role === "admin");
-                setLoading(false);
-              } catch {
-                if (!mounted) return;
-                resetUnauthenticatedState();
-                setLoading(false);
+              if (verifyTimer) {
+                clearTimeout(verifyTimer);
               }
+              const seq = ++verifySeq;
+              verifyTimer = setTimeout(() => {
+                verifyTimer = null;
+                void (async () => {
+                  try {
+                    const {
+                      data: { user: verifiedSessionUser },
+                      error: verifyError,
+                    } = await supabase.auth.getUser();
+
+                    if (!mounted || seq !== verifySeq) return;
+
+                    if (verifyError || !verifiedSessionUser) {
+                      resetUnauthenticatedState();
+                      setLoading(false);
+                      return;
+                    }
+
+                    setSession(currentSession);
+                    setUser(verifiedSessionUser);
+                    setIsAdmin(
+                      verifiedSessionUser.app_metadata?.role === "admin"
+                    );
+                    setLoading(false);
+                  } catch {
+                    if (!mounted || seq !== verifySeq) return;
+                    resetUnauthenticatedState();
+                    setLoading(false);
+                  }
+                })();
+              }, 0);
             }
           }
         );
@@ -307,6 +331,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     return () => {
       mounted = false;
+      verifySeq += 1;
+      if (verifyTimer) {
+        clearTimeout(verifyTimer);
+        verifyTimer = null;
+      }
       if (subscription) subscription.unsubscribe();
     };
   }, []);
