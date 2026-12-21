@@ -409,12 +409,51 @@ export default function AdminSettingsPage() {
                       </span>
                     </div>
                     {event.payload && (
-                      <div className="mt-1 truncate opacity-70">
-                        {event.payload.blocked_uri
-                          ? `Recurso bloqueado: ${event.payload.blocked_uri}`
-                          : event.payload.violated_directive
-                            ? `Directiva: ${event.payload.violated_directive}`
-                            : JSON.stringify(event.payload).slice(0, 120)}
+                      <div className="mt-1 space-y-0.5 opacity-80">
+                        {typeof event.payload.blocked_uri === "string" &&
+                          event.payload.blocked_uri && (
+                            <div className="truncate font-mono">
+                              Recurso bloqueado: {event.payload.blocked_uri}
+                            </div>
+                          )}
+                        {typeof event.payload.violated_directive === "string" &&
+                          event.payload.violated_directive && (
+                            <div className="truncate">
+                              Directiva: {event.payload.violated_directive}
+                            </div>
+                          )}
+                        {(typeof event.payload.document_uri === "string" &&
+                        event.payload.document_uri
+                          ? event.payload.document_uri
+                          : event.url) && (
+                          <div className="truncate">
+                            Página:{" "}
+                            {typeof event.payload.document_uri === "string" &&
+                            event.payload.document_uri
+                              ? event.payload.document_uri
+                              : event.url}
+                          </div>
+                        )}
+                        {typeof event.payload.source_file === "string" &&
+                          event.payload.source_file && (
+                            <div className="truncate font-mono">
+                              Origen: {event.payload.source_file}
+                              {typeof event.payload.line_number === "number"
+                                ? `:${event.payload.line_number}`
+                                : ""}
+                            </div>
+                          )}
+                        {!event.payload.blocked_uri &&
+                          !event.payload.violated_directive && (
+                            <div className="truncate">
+                              {JSON.stringify(event.payload).slice(0, 120)}
+                            </div>
+                          )}
+                      </div>
+                    )}
+                    {event.user_agent && (
+                      <div className="mt-0.5 truncate opacity-50">
+                        UA: {event.user_agent.slice(0, 120)}
                       </div>
                     )}
                     {event.ip && (

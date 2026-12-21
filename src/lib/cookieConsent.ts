@@ -46,15 +46,9 @@ function parseCookieConsent(raw: string | null): CookieConsentPreferences {
     return createUnsetPreferences();
   }
 
+  // Invalidar el formato legado v1 ("accepted") para exigir consentimiento granular explícito v2
   if (trimmed === "accepted") {
-    return {
-      version: COOKIE_CONSENT_VERSION,
-      status: "accepted",
-      essential: true,
-      analytics: true,
-      marketing: true,
-      updatedAt: null,
-    };
+    return createUnsetPreferences();
   }
 
   if (trimmed === "declined") {
@@ -129,6 +123,7 @@ type WindowWithTrackers = Window &
     fbq?: ((...args: unknown[]) => void) | undefined;
     _fbq?: unknown;
     renderOptIn?: (() => void) | undefined;
+    merchantwidget?: unknown;
   };
 
 function extractGaIdFromScriptSrc(src: string): string | null {
@@ -264,6 +259,7 @@ function revokeSignalsAndCookies(options?: {
 
     try {
       win.renderOptIn = undefined;
+      win.merchantwidget = undefined;
     } catch {
       // noop
     }
@@ -322,6 +318,8 @@ function removeTrackedDomElements(options?: {
       'script[src*="apis.google.com/js/platform.js"]',
       'iframe[src*="merchantwidget"]',
       '[id*="merchantwidget"]',
+      'iframe[src*="merchantverse"]',
+      '[id*="merchantverse"]',
     ]);
   }
 

@@ -7,6 +7,7 @@ import {
   cleanupNonEssentialTracking,
   readCookieConsent,
 } from "@/lib/cookieConsent";
+import { clientEnv } from "@/lib/clientEnv";
 import { GoogleAnalytics } from "./GoogleAnalytics";
 import { MetaPixel } from "./MetaPixel";
 import { GoogleMerchantWidget } from "./GoogleMerchantWidget";
@@ -65,13 +66,16 @@ export function AnalyticsScripts({ gaId, pixelId }: AnalyticsScriptsProps) {
     return null;
   }
 
+  const merchantId =
+    Number(clientEnv.NEXT_PUBLIC_GOOGLE_MERCHANT_ID) || 5773588467;
+
   return (
     <>
       {consent.analytics && (
         <>
-          <GoogleAnalytics gaId={gaId} />
+          <GoogleAnalytics gaId={gaId} marketingConsent={consent.marketing} />
           <GoogleMerchantWidget
-            merchantId={5773588467}
+            merchantId={merchantId}
             position="BOTTOM_RIGHT"
             region="SV"
           />

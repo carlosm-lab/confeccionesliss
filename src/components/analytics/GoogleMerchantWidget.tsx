@@ -43,6 +43,10 @@ export function GoogleMerchantWidget({
     if (window.merchantwidget) {
       startWidget();
     }
+
+    return () => {
+      isStartedRef.current = false;
+    };
   }, [merchantId, position, region]);
 
   const handleScriptLoad = () => {

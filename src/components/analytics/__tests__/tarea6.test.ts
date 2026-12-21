@@ -243,10 +243,10 @@ describe("Tarea 6 — Consentimiento granular, bloqueo previo de scripts, limpie
       window.localStorage.setItem(COOKIE_CONSENT_STORAGE_KEY, "accepted");
       expect(readCookieConsent()).toEqual({
         version: COOKIE_CONSENT_VERSION,
-        status: "accepted",
+        status: "unset",
         essential: true,
-        analytics: true,
-        marketing: true,
+        analytics: false,
+        marketing: false,
         updatedAt: null,
       });
 
@@ -311,6 +311,9 @@ describe("Tarea 6 — Consentimiento granular, bloqueo previo de scripts, limpie
         "https://www.gstatic.com/shopping/merchant/merchantwidget.js";
       const merchantIframe = document.createElement("iframe");
       merchantIframe.src = "https://www.gstatic.com/merchantwidget/frame";
+      const merchantverseIframe = document.createElement("iframe");
+      merchantverseIframe.src =
+        "https://www.google.com/shopping/merchantverse/widget?merchant_id=5773588467";
       const optInScript = document.createElement("script");
       optInScript.id = "google-customer-reviews-opt-in";
       optInScript.src =
@@ -324,7 +327,7 @@ describe("Tarea 6 — Consentimiento granular, bloqueo previo de scripts, limpie
         merchantScript,
         optInScript
       );
-      document.body.append(merchantIframe);
+      document.body.append(merchantIframe, merchantverseIframe);
 
       const win = window as unknown as MutableWindow;
       const gtagMock = vi.fn();
@@ -333,6 +336,7 @@ describe("Tarea 6 — Consentimiento granular, bloqueo previo de scripts, limpie
       win.fbq = fbqMock;
       win._fbq = fbqMock;
       win.renderOptIn = vi.fn();
+      win.merchantwidget = { start: vi.fn() };
 
       document.cookie = "_ga=GA1.2.123456.789; path=/";
       document.cookie = "_fbp=fb.1.1700000000.999; path=/";
@@ -366,9 +370,13 @@ describe("Tarea 6 — Consentimiento granular, bloqueo previo de scripts, limpie
         expect(
           document.querySelector('iframe[src*="merchantwidget"]')
         ).toBeNull();
+        expect(
+          document.querySelector('iframe[src*="merchantverse"]')
+        ).toBeNull();
       });
 
       // Flags y APIs revocadas/limpiadas
+      expect(win.merchantwidget).toBeUndefined();
       expect(win["ga-disable-G-TEST12345"]).toBe(true);
       expect(gtagMock).toHaveBeenCalledWith("consent", "update", {
         analytics_storage: "denied",
@@ -453,6 +461,12 @@ describe("Tarea 6 — Consentimiento granular, bloqueo previo de scripts, limpie
         )
       ).toBeInTheDocument();
       expect(screen.getByTestId("ga-init")).toBeInTheDocument();
+      expect(screen.getByTestId("ga-init").textContent).toContain(
+        "ad_storage: 'denied'"
+      );
+      expect(screen.getByTestId("ga-init").textContent).toContain(
+        "allow_google_signals: false"
+      );
       expect(screen.getByTestId("merchantWidgetScript")).toBeInTheDocument();
       expect(screen.queryByTestId("meta-pixel-init")).toBeNull();
     });
@@ -491,6 +505,12 @@ describe("Tarea 6 — Consentimiento granular, bloqueo previo de scripts, limpie
         )
       ).toBeInTheDocument();
       expect(screen.getByTestId("ga-init")).toBeInTheDocument();
+      expect(screen.getByTestId("ga-init").textContent).toContain(
+        "ad_storage: 'granted'"
+      );
+      expect(screen.getByTestId("ga-init").textContent).toContain(
+        "allow_google_signals: true"
+      );
       expect(screen.getByTestId("merchantWidgetScript")).toBeInTheDocument();
       expect(screen.getByTestId("meta-pixel-init")).toBeInTheDocument();
 

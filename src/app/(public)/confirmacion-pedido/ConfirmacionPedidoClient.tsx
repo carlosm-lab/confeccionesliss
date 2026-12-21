@@ -5,6 +5,7 @@ import { useSearchParams, ReadonlyURLSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Icon } from "@/components/ui/icons/Icon";
 import { siteConfig } from "@/config/site";
+import { clientEnv } from "@/lib/clientEnv";
 import { GoogleCustomerReviewsOptIn } from "@/components/analytics/GoogleCustomerReviewsOptIn";
 import {
   COOKIE_CONSENT_STORAGE_KEY,
@@ -198,7 +199,9 @@ function OrderConfirmationContent() {
       {/* Módulo Opt-In oficial de Reseñas de Clientes en Google (solo con consentimiento de analítica) */}
       {hasAnalyticsConsent && (
         <GoogleCustomerReviewsOptIn
-          merchantId={5773588467}
+          merchantId={
+            Number(clientEnv.NEXT_PUBLIC_GOOGLE_MERCHANT_ID) || 5773588467
+          }
           orderId={orderData.orderId}
           email={orderData.email}
           deliveryCountry={orderData.deliveryCountry}

@@ -89,9 +89,20 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   // Ignorar reports de extensiones del navegador (son ruido)
   const blockedUri = report["blocked-uri"] ?? "";
+  const sourceFile = report["source-file"] ?? "";
+  const isExtensionSource =
+    sourceFile.startsWith("chrome-extension://") ||
+    sourceFile.startsWith("moz-extension://") ||
+    sourceFile.startsWith("safari-extension://") ||
+    sourceFile.startsWith("safari-web-extension://");
+
   if (
     blockedUri.startsWith("chrome-extension://") ||
     blockedUri.startsWith("moz-extension://") ||
+    blockedUri.startsWith("safari-extension://") ||
+    blockedUri.startsWith("safari-web-extension://") ||
+    ((blockedUri === "eval" || blockedUri === "wasm-eval") &&
+      isExtensionSource) ||
     blockedUri === "about" ||
     blockedUri === "inline" // inline scripts propios — ya manejados con 'unsafe-inline' permitido
   ) {

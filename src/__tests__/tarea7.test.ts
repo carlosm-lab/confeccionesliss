@@ -872,6 +872,14 @@ describe("Tarea 7 — Seguridad Aplicativa, Cabeceras OWASP/CSP, Auth/RLS y Cier
 
         const connectSrc = csp.match(/connect-src\s+([^;]+)/)?.[1] ?? "";
         expect(connectSrc).toContain("wss://cvbdqsxjfrbwovzpydng.supabase.co");
+        expect(connectSrc).toContain("https://www.google.com");
+        expect(connectSrc).toContain("https://www.google.com.sv");
+        expect(connectSrc).toContain("https://www.confeccionesliss.com");
+
+        const imgSrc = csp.match(/img-src\s+([^;]+)/)?.[1] ?? "";
+        expect(imgSrc).toContain("https://www.google.com");
+        expect(imgSrc).toContain("https://www.google.com.sv");
+        expect(imgSrc).toContain("https://www.confeccionesliss.com");
 
         if (nodeEnv === "production") {
           expect(headerMap.get("Strict-Transport-Security")).toBe(
