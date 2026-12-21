@@ -41,6 +41,246 @@ export interface VersionGroup {
 
 export const CHANGELOG: VersionGroup[] = [
   {
+    version: "v1.8.0",
+    label: "Control de Privacidad Reforzado · Monitoreo de Seguridad",
+    dateRange: "20 de diciembre de 2026",
+    entries: [
+      {
+        id: "e-198",
+        date: "2026-12-20",
+        category: "security",
+        title: "Confirmación estricta de preferencias de privacidad",
+        description:
+          "Se reforzó el control de consentimiento para que las herramientas opcionales de medición permanezcan desactivadas hasta recibir aceptación explícita del visitante, realizando una limpieza completa de preferencias al revocar el permiso.",
+      },
+      {
+        id: "e-197",
+        date: "2026-12-20",
+        category: "security",
+        title: "Mejoras en la supervisión interna de seguridad",
+        description:
+          "Se optimizó el registro interno de incidencias de seguridad para filtrar ruido externo ajeno al sitio y mantener una visibilidad más clara y precisa.",
+      },
+    ],
+  },
+  {
+    version: "v1.7.0",
+    label: "Correo de Bienvenida · Mejoras en Contacto y Entrega de Imágenes",
+    dateRange: "15 de diciembre de 2026",
+    entries: [
+      {
+        id: "e-196",
+        date: "2026-12-15",
+        category: "feat",
+        title: "Correo automático de bienvenida para nuevas cuentas",
+        description:
+          "Se incorporó el envío automático de un correo de bienvenida al crear una cuenta en el sitio, con un diseño sobrio adaptado a teléfonos móviles que detalla los canales oficiales de atención y cotización.",
+      },
+      {
+        id: "e-195",
+        date: "2026-12-15",
+        category: "perf",
+        title: "Entrega más rápida de fotografías bajo dominio propio",
+        description:
+          "Se optimizó la distribución de las fotografías públicas del catálogo directamente bajo el dominio oficial de Confecciones Liss, mejorando la velocidad de carga y la consistencia visual.",
+      },
+      {
+        id: "e-194",
+        date: "2026-12-15",
+        category: "style",
+        title: "Rediseño del aviso de notificaciones en Contacto",
+        description:
+          "Se renovó la presentación del aviso sobre correos informativos en la sección de Contacto con una estética limpia, plana y alineada con la paleta institucional.",
+      },
+      {
+        id: "e-193",
+        date: "2026-12-15",
+        category: "chore",
+        title: "Consolidación de correos corporativos oficiales",
+        description:
+          "Se habilitaron y organizaron las direcciones oficiales de correo para atención al cliente, alianzas corporativas y envío de notificaciones informativas.",
+      },
+    ],
+  },
+  {
+    version: "v1.6.0",
+    label: "Remediación Integral de Catálogo, Privacidad, Ayuda y Seguridad",
+    dateRange: "14 de diciembre de 2026",
+    entries: [
+      {
+        id: "e-192",
+        date: "2026-12-14",
+        category: "fix",
+        title: "Corrección en la verificación de precios al agregar al carrito",
+        description:
+          "Se resolvió un inconveniente intermitente que podía detener la validación de precios al añadir prendas al carrito de compras.",
+      },
+      {
+        id: "e-191",
+        date: "2026-12-14",
+        category: "feat",
+        title: "Enfoque del catálogo en líneas principales activas",
+        description:
+          "Se concentró la navegación pública del catálogo en las líneas activas de uniformes médicos y universitarios para ofrecer una experiencia más clara y ordenada.",
+      },
+      {
+        id: "e-190",
+        date: "2026-12-14",
+        category: "docs",
+        title: "Renovación del Centro de Ayuda y contenido de portada",
+        description:
+          "Se depuraron las preguntas frecuentes del Centro de Ayuda para priorizar consultas reales de clientes y se actualizó la redacción de la portada con un enfoque más natural y directo.",
+      },
+      {
+        id: "e-189",
+        date: "2026-12-14",
+        category: "a11y",
+        title: "Lectura unificada de documentos legales",
+        description:
+          "Se eliminó la duplicación de contenido entre vistas en las políticas legales para brindar una lectura más fluida y accesible en cualquier dispositivo.",
+      },
+      {
+        id: "e-188",
+        date: "2026-12-14",
+        category: "docs",
+        title: "Actualización de horarios, reseñas y correos oficiales",
+        description:
+          "Se actualizó el horario de atención de los sábados de 8:00 a. m. a 12:00 p. m., se sincronizó el conteo real de 17 reseñas y se incorporaron los correos corporativos oficiales en todo el sitio.",
+      },
+      {
+        id: "e-187",
+        date: "2026-12-14",
+        category: "feat",
+        title: "Banner interactivo de preferencias de privacidad",
+        description:
+          "Se integró un panel de consentimiento para aceptar, rechazar o revocar preferencias opcionales de privacidad, junto con la actualización de las políticas de privacidad y cookies.",
+      },
+      {
+        id: "e-186",
+        date: "2026-12-14",
+        category: "security",
+        title: "Protección reforzada en formularios y navegación",
+        description:
+          "Se añadieron controles contra envíos automatizados en el formulario de contacto, validaciones más estrictas en las entradas y un endurecimiento general de la seguridad del sitio.",
+      },
+    ],
+  },
+  {
+    version: "v1.5.0",
+    label:
+      "Carga Resiliente de Imágenes · Estabilidad Visual · Narrativa Institucional",
+    dateRange: "10 de diciembre de 2026",
+    entries: [
+      {
+        id: "e-185",
+        date: "2026-12-10",
+        category: "docs",
+        title:
+          "Actualización de narrativa institucional en secciones de Empresa",
+        description:
+          "Se renovaron los textos institucionales en las páginas de Empresa, historia, filosofía, equipo, certificaciones, responsabilidad social y transparencia para reflejar la identidad familiar y profesional de la marca.",
+      },
+      {
+        id: "e-184",
+        date: "2026-12-10",
+        category: "fix",
+        title: "Estado activo del botón Inicio en la barra de navegación",
+        description:
+          "Se corrigió el resaltado visual del botón Inicio al cargar el sitio por primera vez en escritorio, tableta y teléfono móvil.",
+      },
+      {
+        id: "e-183",
+        date: "2026-12-10",
+        category: "fix",
+        title: "Eliminación de parpadeo inicial al cargar páginas",
+        description:
+          "Se corrigió un destello en blanco que aparecía brevemente tras la carga inicial, logrando una visualización continua desde el primer instante.",
+      },
+      {
+        id: "e-182",
+        date: "2026-12-10",
+        category: "perf",
+        title: "Carga más rápida y resiliente de imágenes del catálogo",
+        description:
+          "Se mejoró el almacenamiento temporal y el respaldo automático de las fotografías del catálogo para asegurar que siempre se muestren correctamente incluso ante imprevistos de red.",
+      },
+    ],
+  },
+  {
+    version: "v1.4.4",
+    label: "Flujo de Pedidos · Validaciones del Carrito · Mejoras del Catálogo",
+    dateRange: "Agosto – noviembre de 2026",
+    entries: [
+      {
+        id: "e-181",
+        date: "2026-11-11",
+        category: "security",
+        title: "Fortalecimiento general de la seguridad del sitio",
+        description:
+          "Se aplicaron mejoras de protección y validaciones adicionales para resguardar la integridad de la plataforma y los datos de los clientes.",
+      },
+      {
+        id: "e-180",
+        date: "2026-11-01",
+        category: "fix",
+        title:
+          "Validación de dirección de envío y precios por talla en el carrito",
+        description:
+          "Se ajustaron las validaciones de dirección de entrega y la verificación de precios según la talla seleccionada al preparar un pedido.",
+      },
+      {
+        id: "e-179",
+        date: "2026-10-16",
+        category: "seo",
+        title:
+          "Mejoras de visibilidad y organización en el catálogo universitario",
+        description:
+          "Se optimizaron la navegación y la presentación de las páginas de uniformes universitarios para facilitar su búsqueda y consulta.",
+      },
+      {
+        id: "e-178",
+        date: "2026-10-13",
+        category: "chore",
+        title: "Estabilización general de la plataforma",
+        description:
+          "Se consolidó la base operativa del sitio para asegurar un funcionamiento estable y consistente en todas sus secciones.",
+      },
+      {
+        id: "e-177",
+        date: "2026-08-06",
+        category: "fix",
+        title: "Limpieza de secciones no públicas en navegación",
+        description:
+          "Se ocultaron de la navegación pública las áreas en preparación para mantener el sitio enfocado en el contenido disponible para los clientes.",
+      },
+      {
+        id: "e-176",
+        date: "2026-08-03",
+        category: "style",
+        title: "Unificación de enlaces de ubicación en mapas",
+        description:
+          "Se estandarizaron los enlaces hacia el mapa de ubicación del taller para garantizar una apertura directa y consistente.",
+      },
+      {
+        id: "e-175",
+        date: "2026-08-03",
+        category: "style",
+        title: "Transición más fluida en la confirmación de pedidos",
+        description:
+          "Se suavizó la transición visual de la pantalla de confirmación tras enviar un pedido.",
+      },
+      {
+        id: "e-174",
+        date: "2026-08-02",
+        category: "feat",
+        title:
+          "Campo opcional de correo para seguimiento post-compra en entregas",
+        description:
+          "Se agregó un campo opcional de correo electrónico en el formulario de entrega para facilitar la comunicación y el seguimiento posterior a la compra.",
+      },
+    ],
+  },
+  {
     version: "v1.4.3",
     label:
       "Animación de Cálculo Localizada · Reordenación de Campos · Enlaces de WhatsApp",
