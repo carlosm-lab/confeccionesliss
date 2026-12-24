@@ -26,6 +26,9 @@ export const env = createEnv({
     UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
     // Resend API key (server-side only — envíos transaccionales)
     RESEND_API_KEY: z.string().min(1).optional(),
+    // Resend Inbound Webhook & Receiving API (server-side only)
+    RESEND_WEBHOOK_SECRET: z.string().min(1).optional(),
+    RESEND_RECEIVING_API_KEY: z.string().min(1).optional(),
   },
   client: {
     NEXT_PUBLIC_SUPABASE_URL: z
